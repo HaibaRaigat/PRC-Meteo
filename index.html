@@ -21,11 +21,11 @@
     <link rel="icon" type="image/jpeg" href="/assets/aistudio/logo_d06e70cd.jpeg" />
     <link rel="apple-touch-icon" href="/assets/aistudio/logo_d06e70cd.jpeg" />
 
-    <!-- Google Fonts: Cairo & Tajawal -->
+    <!-- Google Fonts: Cairo, Tajawal & Orbitron (wordmark) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Orbitron:wght@700;800&family=Tajawal:wght@400;500;700&display=swap"
       rel="stylesheet"
     />
 
@@ -99,27 +99,123 @@
       }
 
       .decision-card {
-        transition: background-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
-          border-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
-          color 220ms cubic-bezier(0.16, 1, 0.3, 1);
-        border-radius: 22px;
-        border: 1px solid var(--border);
-        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 30px -18px rgba(15, 23, 42, 0.16);
+        position: relative;
+        overflow: hidden;
+        border-radius: 26px;
+        border: 1px solid rgba(15, 23, 42, 0.1);
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06), 0 18px 40px -22px rgba(15, 23, 42, 0.34);
+        background-color: #0b1f3a;
+        color: #ffffff;
+        isolation: isolate;
       }
 
       .decision-go {
-        background: linear-gradient(135deg, #ecfdf5 0%, #f0f9ff 52%, #ffffff 100%);
-        border-color: var(--go-border);
+        border-color: rgba(16, 185, 129, 0.38);
       }
 
       .decision-caution {
-        background: linear-gradient(135deg, #fffbeb 0%, #fff7ed 50%, #ffffff 100%);
-        border-color: var(--caution-border);
+        border-color: rgba(245, 158, 11, 0.45);
       }
 
       .decision-avoid {
-        background: linear-gradient(135deg, #fef2f2 0%, #fff1f2 48%, #ffffff 100%);
-        border-color: var(--avoid-border);
+        border-color: rgba(239, 68, 68, 0.48);
+      }
+
+      .scene-layer-img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        max-height: none;
+        object-fit: cover;
+        object-position: 26% 42%;
+        opacity: 0;
+        transition: opacity 720ms cubic-bezier(0.16, 1, 0.3, 1);
+        will-change: opacity, transform;
+        pointer-events: none;
+        user-select: none;
+      }
+
+      @media (min-width: 640px) {
+        .scene-layer-img {
+          object-position: 20% 44%;
+        }
+      }
+
+      .scene-layer-img.is-active {
+        opacity: 1;
+      }
+
+      @keyframes sceneDrift {
+        0% {
+          transform: scale(1.05) translate3d(0, 0, 0);
+        }
+        50% {
+          transform: scale(1.09) translate3d(-0.9%, -0.5%, 0);
+        }
+        100% {
+          transform: scale(1.05) translate3d(0, 0, 0);
+        }
+      }
+
+      @keyframes sceneWindSway {
+        0% {
+          transform: scale(1.06) translate3d(0.4%, 0, 0);
+        }
+        50% {
+          transform: scale(1.1) translate3d(-0.9%, -0.3%, 0);
+        }
+        100% {
+          transform: scale(1.06) translate3d(0.4%, 0, 0);
+        }
+      }
+
+      .animate-scene-drift {
+        animation: sceneDrift 22s ease-in-out infinite;
+      }
+
+      .animate-scene-wind {
+        animation: sceneWindSway 9s ease-in-out infinite;
+      }
+
+      .hero-glass-strip {
+        background: rgba(8, 20, 40, 0.34);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 8px 24px -16px rgba(2, 6, 23, 0.45);
+      }
+
+      .hero-verdict-chip {
+        background: rgba(11, 23, 42, 0.36);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+      }
+
+      .hero-text-shadow {
+        text-shadow: 0 2px 14px rgba(2, 6, 23, 0.48), 0 1px 2px rgba(2, 6, 23, 0.35);
+      }
+
+      .scene-scrim {
+        transition: background 600ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      @media (max-width: 639px) {
+        .scene-scrim::before {
+          content: '';
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(
+            to bottom,
+            rgba(7, 17, 34, 0.52) 0%,
+            rgba(7, 17, 34, 0.22) 34%,
+            rgba(7, 17, 34, 0.0) 56%,
+            rgba(7, 17, 34, 0.42) 100%
+          );
+          pointer-events: none;
+        }
       }
 
       .header-glass {
@@ -272,6 +368,12 @@
           animation-iteration-count: 1 !important;
           transition-duration: 0.01ms !important;
         }
+        .scene-layer-img {
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          transform: none !important;
+        }
       }
 
       /* Safe utility fallback if CDN is blocked */
@@ -301,99 +403,12 @@
               class="w-full h-full object-cover scale-[1.18]"
             />
           </div>
-          <h1 dir="ltr" class="flex items-center shrink-0 m-0 leading-none">
-            <span class="sr-only">PRC-RADAR</span>
-            <svg
-              width="202"
-              height="35"
-              viewBox="0 0 372 64"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              aria-hidden="true"
-              class="h-7 sm:h-9 w-auto block shrink-0"
-              style="overflow: visible;"
-            >
-              <defs>
-                <!-- Metallic silver letterface gradient -->
-                <linearGradient id="prcSilver" x1="0" y1="15" x2="0" y2="57" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#FFFFFF" />
-                  <stop offset="48%" stop-color="#E2E8F0" />
-                  <stop offset="100%" stop-color="#BAC5D3" />
-                </linearGradient>
-                <!-- Rich brushed gold rim gradient -->
-                <linearGradient id="prcGoldRim" x1="0" y1="12" x2="0" y2="58" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#E8CB7D" />
-                  <stop offset="45%" stop-color="#C89E44" />
-                  <stop offset="100%" stop-color="#9A7225" />
-                </linearGradient>
-                <!-- Dynamic orbital swoosh gold gradient -->
-                <linearGradient id="prcSwooshGold" x1="200" y1="52" x2="358" y2="4" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#9E7423" />
-                  <stop offset="35%" stop-color="#DFBA63" />
-                  <stop offset="72%" stop-color="#F6E1A1" />
-                  <stop offset="100%" stop-color="#C49A3E" />
-                </linearGradient>
-                <!-- Soft navy drop shadow so silver+gold reads crisply on light header -->
-                <filter id="prcBadgeShadow" x="-4%" y="-12%" width="108%" height="130%">
-                  <feDropShadow dx="0" dy="1.2" stdDeviation="1.1" flood-color="#0F172A" flood-opacity="0.32" />
-                </filter>
-                <!-- Exact wide chamfered aerospace letterforms -->
-                <g id="prcLetters">
-                  <!-- P -->
-                  <path fill-rule="evenodd" d="M10 16 H33 C40 16 43 20 43 26 V30 C43 36 40 40 33 40 H18 V56 H10 Z M18 23.5 V32.5 H31.5 C34.2 32.5 35.4 31 35.4 28 C35.4 25 34.2 23.5 31.5 23.5 Z" />
-                  <!-- R -->
-                  <path fill-rule="evenodd" d="M51 16 H75 C82 16 85 20 85 26 V29.5 C85 34.5 82.5 38 77.5 39 L86.5 56 H77.5 L69.5 39.8 H59 V56 H51 Z M59 23.5 V32.5 H73.5 C76.2 32.5 77.4 31 77.4 28 C77.4 25 76.2 23.5 73.5 23.5 Z" />
-                  <!-- C -->
-                  <path d="M126 24.5 H108 C103.5 24.5 101.8 27 101.8 36 C101.8 45 103.5 47.5 108 47.5 H126 V56 H106 C97 56 93.2 50 93.2 36 C93.2 22 97 16 106 16 H126 Z" />
-                  <!-- Hyphen -->
-                  <rect x="134" y="32" width="16" height="8" rx="1.8" />
-                  <!-- R -->
-                  <path fill-rule="evenodd" d="M158 16 H182 C189 16 192 20 192 26 V29.5 C192 34.5 189.5 38 184.5 39 L193.5 56 H184.5 L176.5 39.8 H166 V56 H158 Z M166 23.5 V32.5 H180.5 C183.2 32.5 184.4 31 184.4 28 C184.4 25 183.2 23.5 180.5 23.5 Z" />
-                  <!-- A (first) -->
-                  <path fill-rule="evenodd" d="M214.5 16 H223.5 L240 56 H231 L227.6 47.2 H210.4 L207 56 H198 Z M219 25.5 L213 40 H225 Z" />
-                  <!-- D -->
-                  <path fill-rule="evenodd" d="M247 16 H267 C276.5 16 281.5 22 281.5 36 C281.5 50 276.5 56 267 56 H247 Z M255 24 V48 H266 C271.2 48 273.3 44.5 273.3 36 C273.3 27.5 271.2 24 266 24 Z" />
-                  <!-- A (second) -->
-                  <path fill-rule="evenodd" d="M303.5 16 H312.5 L329 56 H320 L316.6 47.2 H299.4 L296 56 H287 Z M308 25.5 L302 40 H314 Z" />
-                  <!-- R (final) -->
-                  <path fill-rule="evenodd" d="M334 16 H356.5 C363.2 16 366.2 20 366.2 26 V29.5 C366.2 34.5 363.8 38 359 39 L367.5 56 H358.8 L351 39.8 H341.8 V56 H334 Z M341.8 23.5 V32.5 H355.2 C357.8 32.5 359 31 359 28 C359 25 357.8 23.5 355.2 23.5 Z" />
-                </g>
-              </defs>
-
-              <g filter="url(#prcBadgeShadow)">
-                <!-- Pass 1: subtle dark navy outer definition line -->
-                <use href="#prcLetters" fill="#0F172A" stroke="#1E293B" stroke-width="5.6" stroke-linejoin="round" />
-                <!-- Pass 2: brushed gold metallic outline -->
-                <use href="#prcLetters" fill="url(#prcGoldRim)" stroke="url(#prcGoldRim)" stroke-width="3.6" stroke-linejoin="round" />
-                <!-- Pass 3: crisp brushed silver letterface -->
-                <use href="#prcLetters" fill="url(#prcSilver)" />
-
-                <!-- Signature gold curved swoosh 1 (across first A toward D) -->
-                <path
-                  d="M207 49.5 C216 40.5 227 31 241.5 21.5 C231 34 221 44.5 211.5 54 Z"
-                  fill="url(#prcSwooshGold)"
-                  stroke="#1E293B"
-                  stroke-width="1.3"
-                  stroke-linejoin="round"
-                />
-                <!-- Signature gold curved swoosh 2 (sweeping across second A & soaring past top of R) -->
-                <path
-                  d="M294 50.5 C312 37.5 337 22.5 367.5 2.5 C345 25.5 322 41.5 301.5 55.2 Z"
-                  fill="url(#prcSwooshGold)"
-                  stroke="#1E293B"
-                  stroke-width="1.35"
-                  stroke-linejoin="round"
-                />
-                <!-- Crisp inner light highlight sheen along large swoosh -->
-                <path
-                  d="M300 50.2 C317 37.8 339 24 361 8.5"
-                  stroke="#FFF7DF"
-                  stroke-width="1.05"
-                  stroke-linecap="round"
-                  opacity="0.82"
-                />
-              </g>
-            </svg>
+          <h1
+            dir="ltr"
+            class="text-[17px] sm:text-[21px] font-extrabold tracking-[0.07em] whitespace-nowrap shrink-0 leading-none select-none"
+            style="font-family: 'Orbitron', 'Cairo', sans-serif; color: #0B1F3A;"
+          >
+            PRC<span style="color: #C49A3E;">-</span>RADAR
           </h1>
         </div>
 
@@ -559,68 +574,109 @@
 
         <!-- 1. HERO: Decision Card + Clothing Advice -->
         <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch" aria-label="القرار الرئيسي وتوصية الملابس">
-          <!-- Main Going-Out Decision Card -->
-          <article id="decisionCard" class="lg:col-span-7 decision-card decision-go p-5 sm:p-7 flex flex-col justify-between gap-5">
-            <div class="flex items-start justify-between gap-4">
-              <div class="min-w-0">
-                <p id="selectedContextMeta" class="text-xs sm:text-sm font-medium text-slate-600 tabular mb-2.5">
+          <!-- Main Going-Out Decision Card (Full-frame Samsung-style animated Guelmim desert scene) -->
+          <article
+            id="decisionCard"
+            data-scene="dust_wind"
+            class="lg:col-span-8 decision-card decision-go min-h-[505px] sm:min-h-[410px] p-4 sm:p-6 flex flex-col justify-between gap-6"
+          >
+            <!-- Layer 1: Dual crossfading Guelmim desert scene photographs -->
+            <div class="absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
+              <img
+                id="sceneImgA"
+                alt=""
+                referrerpolicy="no-referrer"
+                class="scene-layer-img animate-scene-drift"
+              />
+              <img
+                id="sceneImgB"
+                alt=""
+                referrerpolicy="no-referrer"
+                class="scene-layer-img animate-scene-drift"
+              />
+            </div>
+
+            <!-- Layer 2: Live 60fps Canvas Weather FX (sandstorm, wind ribbons, rain, sunbeams, stars, frost) -->
+            <canvas
+              id="weatherFxCanvas"
+              class="absolute inset-0 z-[2] w-full h-full pointer-events-none"
+              aria-hidden="true"
+            ></canvas>
+
+            <!-- Layer 3: Measured RTL contrast scrim (keeps right two-thirds crisp, leaves camel & Sahrawi figure vivid on left) -->
+            <div
+              id="sceneScrim"
+              class="scene-scrim absolute inset-0 z-[3] pointer-events-none"
+              aria-hidden="true"
+            ></div>
+
+            <!-- Layer 4: Foreground UI (top weather header, unobstructed middle desert stage, bottom frosted glass strip) -->
+            <div class="relative z-10 flex flex-col justify-between gap-5 flex-1">
+              <!-- Upper clear sky zone -->
+              <div class="w-full sm:max-w-[58%] space-y-2.5 sm:space-y-3">
+                <p id="selectedContextMeta" class="text-xs sm:text-sm font-semibold text-white/95 tabular hero-text-shadow">
                   الآن · كلميم، المغرب
                 </p>
-                <div class="flex items-center gap-3">
-                  <div id="decisionIconBox" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center shrink-0" aria-hidden="true"></div>
+
+                <!-- Big Samsung-style temperature + sky condition -->
+                <div class="flex items-end justify-between sm:justify-start gap-3">
+                  <div class="flex items-end gap-2.5 sm:gap-3">
+                    <span id="mainTemp" class="text-[52px] sm:text-[66px] font-extrabold text-white tabular leading-[0.88] tracking-tight hero-text-shadow">--°</span>
+                    <div class="pb-1 flex items-center gap-1.5 sm:gap-2">
+                      <span id="weatherConditionIcon" class="w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center shrink-0 drop-shadow-[0_2px_8px_rgba(2,6,23,0.45)]" aria-hidden="true"></span>
+                      <div class="min-w-0">
+                        <span id="weatherConditionText" class="block text-sm sm:text-base font-bold text-white leading-tight hero-text-shadow whitespace-nowrap">—</span>
+                        <span id="sceneAtmosphereLabel" class="block text-[11px] sm:text-xs font-medium text-white/90 leading-tight mt-0.5 hero-text-shadow whitespace-nowrap">—</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Compact semantic decision verdict -->
+                <div class="hero-verdict-chip inline-flex items-center gap-2 sm:gap-2.5 rounded-2xl px-3 py-2 max-w-full">
+                  <div id="decisionIconBox" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center shrink-0" aria-hidden="true"></div>
                   <div class="min-w-0">
-                    <span id="decisionLevelLabel" class="block text-xs font-bold mb-0.5">قرار الخروج</span>
-                    <h2 id="decisionTitle" class="text-2xl sm:text-3xl font-extrabold leading-tight tracking-tight text-slate-900">
+                    <span id="decisionLevelLabel" class="block text-[11px] font-bold leading-tight">قرار الخروج</span>
+                    <h2 id="decisionTitle" class="text-base sm:text-[21px] font-extrabold leading-tight tracking-tight text-white">
                       اخرج براحتك
                     </h2>
                   </div>
                 </div>
               </div>
 
-              <!-- Current / Selected Temperature Block -->
-              <div class="text-left shrink-0 flex flex-col items-end">
-                <div class="flex items-center gap-2">
-                  <span id="weatherConditionIcon" class="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center" aria-hidden="true"></span>
-                  <span id="mainTemp" class="text-4xl sm:text-5xl font-extrabold text-slate-900 tabular leading-none tracking-tight">--°</span>
-                </div>
-                <span id="weatherConditionText" class="text-xs sm:text-sm font-semibold text-slate-600 mt-1.5 whitespace-nowrap">
+              <!-- Bottom frosted glass strip (Samsung One UI Weather style) -->
+              <div class="hero-glass-strip rounded-2xl p-3.5 sm:px-4 sm:py-3.5 space-y-2.5">
+                <p id="decisionReason" class="text-xs sm:text-[13px] text-white/95 leading-relaxed font-semibold">
                   —
-                </span>
-              </div>
-            </div>
+                </p>
 
-            <div class="space-y-4">
-              <p id="decisionReason" class="text-sm sm:text-base text-slate-700 leading-relaxed font-medium">
-                —
-              </p>
-
-              <!-- Quiet unboxed inline telemetry summary strip (zero pills) -->
-              <div class="pt-4 border-t border-slate-900/10 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs sm:text-sm text-slate-700 tabular">
-                <div class="flex items-center gap-1.5">
-                  <span class="text-slate-500">الإحساس:</span>
-                  <strong id="metaFeelsLike" class="font-bold text-slate-900">--°</strong>
-                </div>
-                <span class="text-slate-300" aria-hidden="true">·</span>
-                <div class="flex items-center gap-1.5">
-                  <span class="text-slate-500">الغبار PM10:</span>
-                  <strong id="metaPm10" class="font-bold text-slate-900">-- µg/m³</strong>
-                </div>
-                <span class="text-slate-300" aria-hidden="true">·</span>
-                <div class="flex items-center gap-1.5">
-                  <span class="text-slate-500">الرياح:</span>
-                  <strong id="metaWind" class="font-bold text-slate-900">-- كم/س</strong>
-                </div>
-                <span class="text-slate-300" aria-hidden="true">·</span>
-                <div class="flex items-center gap-1.5">
-                  <span class="text-slate-500">الهبات:</span>
-                  <strong id="metaGusts" class="font-bold text-slate-900">-- كم/س</strong>
+                <div class="pt-2 border-t border-white/20 flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs sm:text-[13px] text-white/90 tabular">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-white/75">الإحساس:</span>
+                    <strong id="metaFeelsLike" class="font-bold text-white">--°</strong>
+                  </div>
+                  <span class="text-white/35" aria-hidden="true">·</span>
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-white/75">الغبار PM10:</span>
+                    <strong id="metaPm10" class="font-bold text-white">-- µg/m³</strong>
+                  </div>
+                  <span class="text-white/35" aria-hidden="true">·</span>
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-white/75">الرياح:</span>
+                    <strong id="metaWind" class="font-bold text-white">-- كم/س</strong>
+                  </div>
+                  <span class="text-white/35" aria-hidden="true">·</span>
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-white/75">الهبات:</span>
+                    <strong id="metaGusts" class="font-bold text-white">-- كم/س</strong>
+                  </div>
                 </div>
               </div>
             </div>
           </article>
 
           <!-- Clothing Recommendation Card -->
-          <article class="lg:col-span-5 card-surface p-5 sm:p-7 flex flex-col justify-between gap-5">
+          <article class="lg:col-span-4 card-surface p-5 sm:p-6 flex flex-col justify-between gap-5">
             <div>
               <div class="flex items-center justify-between gap-3 mb-4">
                 <h2 class="text-base sm:text-lg font-extrabold text-slate-900">ماذا أرتدي؟</h2>
@@ -946,22 +1002,22 @@
           title = 'يُفضّل البقاء بالداخل';
           shortLabel = 'تحذير مرتفع';
           if (pm10 > 100) {
-            reasons.push('موجة غبار صحراوي/شركي كثيفة (PM10: ' + Math.round(pm10) + ' µg/m³)');
+            reasons.push('موجة غبار صحراوي/شركي كثيفة (\u2066PM10:\u00a0' + Math.round(pm10) + '\u00a0µg/m³\u2069)');
           }
           if (windGusts > 40) {
-            reasons.push('هبات رياح قوية (' + Math.round(windGusts) + ' كم/س)');
+            reasons.push('هبات رياح قوية (' + Math.round(windGusts) + '\u00a0كم/س)');
           }
         } else if (pm10 >= 50 || windGusts >= 25 || windSpeed >= 25) {
           level = 'caution';
           title = 'اخرج بحذر';
           shortLabel = 'تنبيه متوسط';
           if (pm10 >= 50) {
-            reasons.push('غبار متوسط في الجو (PM10: ' + Math.round(pm10) + ' µg/m³)');
+            reasons.push('غبار متوسط في الجو (\u2066PM10:\u00a0' + Math.round(pm10) + '\u00a0µg/m³\u2069)');
           }
           if (windGusts >= 25) {
-            reasons.push('هبات رياح نشطة (' + Math.round(windGusts) + ' كم/س)');
+            reasons.push('هبات رياح نشطة (' + Math.round(windGusts) + '\u00a0كم/س)');
           } else if (windSpeed >= 25) {
-            reasons.push('رياح نشطة (' + Math.round(windSpeed) + ' كم/س)');
+            reasons.push('رياح نشطة (' + Math.round(windSpeed) + '\u00a0كم/س)');
           }
         } else {
           reasons.push('نسبة الغبار منخفضة والرياح هادئة، وقت ممتاز للمشي والأنشطة الخارجية في كلميم.');
@@ -1125,6 +1181,113 @@
         return { label: 'طقس متقلب', icon: 'cloud' };
       }
 
+      const WEATHER_SCENE_ASSETS = {
+        clear_day: {
+          image: '/src/assets/images/guelmim_clear_day_1798116552168.jpg',
+          label: 'صحراء صافية · واحة كلميم',
+          scrim:
+            'linear-gradient(to left, rgba(8, 30, 62, 0.72) 0%, rgba(12, 42, 82, 0.44) 48%, rgba(12, 42, 82, 0.08) 78%, rgba(8, 25, 48, 0.0) 100%), linear-gradient(to top, rgba(8, 20, 38, 0.58) 0%, rgba(8, 20, 38, 0.14) 38%, rgba(8, 20, 38, 0.0) 65%)',
+        },
+        hot_sun: {
+          image: '/src/assets/images/guelmim_hot_sun_1798116552728.jpg',
+          label: 'حرارة صحراوية ساطعة',
+          scrim:
+            'linear-gradient(to left, rgba(66, 28, 7, 0.72) 0%, rgba(92, 42, 10, 0.44) 48%, rgba(120, 56, 12, 0.08) 78%, rgba(120, 56, 12, 0.0) 100%), linear-gradient(to top, rgba(46, 20, 6, 0.6) 0%, rgba(46, 20, 6, 0.14) 38%, rgba(46, 20, 6, 0.0) 65%)',
+        },
+        dust_wind: {
+          image: '/src/assets/images/guelmim_dust_wind_1798116554209.jpg',
+          label: 'رياح شركي وغبار متحرك',
+          scrim:
+            'linear-gradient(to left, rgba(58, 28, 8, 0.76) 0%, rgba(78, 38, 12, 0.48) 48%, rgba(78, 38, 12, 0.1) 78%, rgba(58, 28, 8, 0.0) 100%), linear-gradient(to top, rgba(38, 18, 6, 0.66) 0%, rgba(38, 18, 6, 0.18) 40%, rgba(38, 18, 6, 0.0) 68%)',
+        },
+        cloudy: {
+          image: '/src/assets/images/guelmim_cloudy_1798116552222.jpg',
+          label: 'سحب متفرقة فوق الأطلس الصغير',
+          scrim:
+            'linear-gradient(to left, rgba(15, 29, 52, 0.74) 0%, rgba(22, 41, 70, 0.44) 48%, rgba(22, 41, 70, 0.08) 78%, rgba(15, 29, 52, 0.0) 100%), linear-gradient(to top, rgba(10, 20, 38, 0.62) 0%, rgba(10, 20, 38, 0.15) 38%, rgba(10, 20, 38, 0.0) 65%)',
+        },
+        rain: {
+          image: '/src/assets/images/guelmim_rain_1798116556348.jpg',
+          label: 'زخات مطرية فوق الكثبان',
+          scrim:
+            'linear-gradient(to left, rgba(10, 28, 46, 0.78) 0%, rgba(16, 40, 62, 0.48) 48%, rgba(16, 40, 62, 0.1) 78%, rgba(10, 28, 46, 0.0) 100%), linear-gradient(to top, rgba(7, 19, 34, 0.66) 0%, rgba(7, 19, 34, 0.18) 40%, rgba(7, 19, 34, 0.0) 68%)',
+        },
+        clear_night: {
+          image: '/src/assets/images/guelmim_clear_night_1798116553810.jpg',
+          label: 'ليل صحراوي صافٍ بالنجوم',
+          scrim:
+            'linear-gradient(to left, rgba(6, 14, 34, 0.74) 0%, rgba(9, 20, 46, 0.4) 48%, rgba(9, 20, 46, 0.06) 78%, rgba(6, 14, 34, 0.0) 100%), linear-gradient(to top, rgba(4, 10, 26, 0.64) 0%, rgba(4, 10, 26, 0.14) 38%, rgba(4, 10, 26, 0.0) 65%)',
+        },
+      };
+
+      function selectWeatherScene(metrics) {
+        const temp = safeNum(metrics && metrics.temp, 20);
+        const pm10 = safeNum(metrics && metrics.pm10, 0);
+        const windSpeed = safeNum(metrics && metrics.windSpeed, 0);
+        const windGusts = safeNum(metrics && metrics.windGusts, windSpeed);
+        const windDirection = safeNum(metrics && metrics.windDirection, 90);
+        const precipProb = safeNum(metrics && metrics.precipProb, 0);
+        const weatherCode = safeNum(metrics && metrics.weatherCode, 0);
+        const isDay = metrics && metrics.isDay !== undefined ? Boolean(metrics.isDay) : true;
+
+        const isRain =
+          (weatherCode >= 51 && weatherCode <= 67) ||
+          (weatherCode >= 80 && weatherCode <= 82) ||
+          weatherCode >= 95 ||
+          precipProb > 50;
+        const isDustWind =
+          pm10 >= 50 ||
+          windGusts >= 28 ||
+          windSpeed >= 25 ||
+          weatherCode === 45 ||
+          weatherCode === 48;
+        const isCloudy = weatherCode === 2 || weatherCode === 3;
+        const isHot = isDay && temp >= 26;
+
+        let key = 'clear_day';
+        if (isRain) {
+          key = 'rain';
+        } else if (isDustWind) {
+          key = 'dust_wind';
+        } else if (!isDay) {
+          key = 'clear_night';
+        } else if (isCloudy) {
+          key = 'cloudy';
+        } else if (isHot) {
+          key = 'hot_sun';
+        }
+
+        const asset = WEATHER_SCENE_ASSETS[key];
+        const normDir = ((windDirection % 360) + 360) % 360;
+        const windFromEast = normDir >= 20 && normDir <= 170;
+        const dustDensity = Math.max(0.25, Math.min(1, pm10 / 260));
+        const windStrength = Math.max(0.2, Math.min(1, Math.max(windSpeed, windGusts * 0.72) / 55));
+        const frost = temp < 12;
+        const storm = weatherCode >= 95;
+
+        let label = asset.label;
+        if (frost && key !== 'rain' && key !== 'dust_wind') {
+          label = isDay ? 'أجواء باردة صافية' : 'ليلة صحراوية باردة';
+        } else if (storm) {
+          label = 'عاصفة رعدية صحراوية';
+        }
+
+        return {
+          key,
+          label,
+          image: asset.image,
+          scrim: asset.scrim,
+          effects: {
+            frost,
+            storm,
+            dustDensity,
+            windStrength,
+            isNight: !isDay,
+            windFromEast,
+          },
+        };
+      }
+
       function mergeOpenMeteoData(weatherJson, aqJson, nowIsoHour) {
         const wh = (weatherJson && weatherJson.hourly) || {};
         const aqh = (aqJson && aqJson.hourly) || {};
@@ -1215,6 +1378,7 @@
           getAqiRating,
           getUvRating,
           getWeatherCondition,
+          selectWeatherScene,
           mergeOpenMeteoData,
         };
       }
@@ -1235,6 +1399,14 @@
           haze: '<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="1.8" stroke-linecap="round"><path d="M3 10h18M5 14h14M4 18h12M7 6h10"/></svg>',
           rain: '<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 15h10a3.8 3.8 0 0 0 .4-7.6A5.2 5.2 0 0 0 6.8 6.3 4.3 4.3 0 0 0 6.5 15z" fill="#E0F2FE" stroke="#0284C7"/><path d="M9 18l-1 3M13 18l-1 3M17 18l-1 3" stroke="#0284C7"/></svg>',
           storm: '<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 15h10a3.8 3.8 0 0 0 .4-7.6A5.2 5.2 0 0 0 6.8 6.3 4.3 4.3 0 0 0 6.5 15z" fill="#E2E8F0" stroke="#475569"/><path d="M13 14l-3 4.5h3.5L11 22" stroke="#D97706"/></svg>',
+          heroSun: '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#FDE68A" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="#FBBF24" stroke="#FEF08A"/><path d="M12 2v2.4M12 19.6V22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M2 12h2.4M19.6 12H22M4.9 19.1l1.7-1.7M17.4 6.6l1.7-1.7"/></svg>',
+          heroMoon: '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#E0F2FE" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="rgba(224,242,254,0.38)"/></svg>',
+          heroPartlyCloudy: '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="8" r="3.2" fill="#FBBF24" stroke="#FEF08A"/><path d="M15 2.5v1M20.5 8h-1M18.8 4.2l-.7.7" stroke="#FEF08A"/><path d="M7.5 19h8.8a3.2 3.2 0 0 0 .4-6.4A5 5 0 0 0 7 11.2a3.9 3.9 0 0 0 .5 7.8z" fill="rgba(255,255,255,0.88)" stroke="#FFFFFF"/></svg>',
+          heroCloudyNight: '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18.5 9.5A4 4 0 0 1 13 4a5 5 0 0 0 5.5 5.5z" fill="#BAE6FD" stroke="#E0F2FE"/><path d="M6.5 19h9a3.2 3.2 0 0 0 .4-6.4A5 5 0 0 0 6.2 11.2a3.9 3.9 0 0 0 .3 7.8z" fill="rgba(255,255,255,0.82)" stroke="#FFFFFF"/></svg>',
+          heroCloud: '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 18h10a4 4 0 0 0 .5-8A5.5 5.5 0 0 0 6.4 8.7 4.7 4.7 0 0 0 6.5 18z" fill="rgba(255,255,255,0.85)"/></svg>',
+          heroHaze: '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#FCD34D" stroke-width="2" stroke-linecap="round"><path d="M3 10h18M5 14h14M4 18h12M7 6h10"/></svg>',
+          heroRain: '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 15h10a3.8 3.8 0 0 0 .4-7.6A5.2 5.2 0 0 0 6.8 6.3 4.3 4.3 0 0 0 6.5 15z" fill="rgba(255,255,255,0.85)" stroke="#FFFFFF"/><path d="M9 18l-1 3M13 18l-1 3M17 18l-1 3" stroke="#7DD3FC" stroke-width="2"/></svg>',
+          heroStorm: '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 15h10a3.8 3.8 0 0 0 .4-7.6A5.2 5.2 0 0 0 6.8 6.3 4.3 4.3 0 0 0 6.5 15z" fill="rgba(226,232,240,0.85)" stroke="#FFFFFF"/><path d="M13 14l-3 4.5h3.5L11 22" stroke="#FDE047" stroke-width="2"/></svg>',
           clothingWinter: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6l3 3 3 4-3 2-1.5-2V21h-9V10L6 12 3 10l3-4 3-3z"/><path d="M12 3v18"/><path d="M9 7l3 2 3-2"/></svg>',
           clothingMedium: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5a3.5 3.5 0 0 0 7 0l3.5 2 2 5-3 1.5-1-2.5V20.5H7V9.5L6 12 3 10.5l2-5 3.5-2z"/><path d="M12 7v5"/></svg>',
           clothingLight: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4l4 2 4-2 4 3-2.5 4L16 10v10H8V10l-1.5 1L4 7l4-3z"/></svg>',
@@ -1253,6 +1425,8 @@
           chartMetric: 'pm10',
           lastUpdated: null,
           isLoading: false,
+          activeSceneKey: null,
+          activeImgLayer: 'A',
         };
 
         const el = {
@@ -1269,6 +1443,11 @@
           lastUpdatedDesktop: document.getElementById('lastUpdatedDesktop'),
           lastUpdatedMobile: document.getElementById('lastUpdatedMobile'),
           decisionCard: document.getElementById('decisionCard'),
+          sceneImgA: document.getElementById('sceneImgA'),
+          sceneImgB: document.getElementById('sceneImgB'),
+          weatherFxCanvas: document.getElementById('weatherFxCanvas'),
+          sceneScrim: document.getElementById('sceneScrim'),
+          sceneAtmosphereLabel: document.getElementById('sceneAtmosphereLabel'),
           decisionIconBox: document.getElementById('decisionIconBox'),
           decisionLevelLabel: document.getElementById('decisionLevelLabel'),
           decisionTitle: document.getElementById('decisionTitle'),
@@ -1560,6 +1739,553 @@
           }
         }
 
+        // --- Live Full-Frame Weather FX Canvas Engine ---
+        const prefersReducedMotion =
+          typeof window !== 'undefined' &&
+          window.matchMedia &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        const weatherFx = (function () {
+          const canvas = el.weatherFxCanvas;
+          const ctx = canvas ? canvas.getContext('2d') : null;
+          let width = 720;
+          let height = 390;
+          let dpr = 1;
+          let rafId = 0;
+          let lastTime = 0;
+          let elapsed = 0;
+          let scene = null;
+          let particles = [];
+          let ribbons = [];
+          let ripples = [];
+          let stars = [];
+          let clouds = [];
+          let motes = [];
+          let shootingStar = null;
+          let nextShootTime = 4.5;
+          let lightningAlpha = 0;
+          let nextLightningTime = 5.5;
+
+          function rand(min, max) {
+            return min + Math.random() * (max - min);
+          }
+
+          function resize() {
+            if (!canvas || !el.decisionCard) return;
+            const rect = el.decisionCard.getBoundingClientRect();
+            width = Math.max(240, rect.width || 720);
+            height = Math.max(240, rect.height || 390);
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = Math.round(width * dpr);
+            canvas.height = Math.round(height * dpr);
+            if (ctx) {
+              ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+          }
+
+          function seedPools(nextScene) {
+            scene = nextScene;
+            const fx = nextScene.effects;
+            particles = [];
+            ribbons = [];
+            ripples = [];
+            stars = [];
+            clouds = [];
+            motes = [];
+
+            if (nextScene.key === 'dust_wind') {
+              const count = Math.round(70 + fx.dustDensity * 105);
+              for (let i = 0; i < count; i++) {
+                const depth = rand(0.35, 1.0);
+                particles.push({
+                  x: rand(0, width),
+                  y: rand(0, height),
+                  vx: rand(190, 440) * (0.65 + fx.windStrength * 0.9) * depth,
+                  vy: rand(-22, 42) * depth,
+                  size: rand(0.9, 2.9) * depth,
+                  streak: rand(6, 26) * (0.6 + fx.windStrength * 0.9) * depth,
+                  alpha: rand(0.22, 0.72) * depth,
+                  phase: rand(0, Math.PI * 2),
+                  warm: Math.random() > 0.35,
+                });
+              }
+              const ribbonCount = Math.round(5 + fx.windStrength * 5);
+              for (let i = 0; i < ribbonCount; i++) {
+                ribbons.push({
+                  x: rand(-width * 0.4, width * 1.2),
+                  y: rand(height * 0.14, height * 0.88),
+                  len: rand(140, 290),
+                  amp: rand(8, 22),
+                  speed: rand(150, 290) * (0.65 + fx.windStrength * 0.8),
+                  alpha: rand(0.14, 0.34),
+                  width: rand(1.1, 2.4),
+                  phase: rand(0, Math.PI * 2),
+                });
+              }
+            } else if (nextScene.key === 'rain') {
+              const count = Math.round(fx.storm ? 150 : 105);
+              for (let i = 0; i < count; i++) {
+                const depth = rand(0.4, 1.0);
+                particles.push({
+                  x: rand(-40, width + 40),
+                  y: rand(-height, height),
+                  vy: rand(440, 740) * depth,
+                  vx: rand(-110, -55) * (0.6 + fx.windStrength * 0.65) * depth,
+                  len: rand(14, 28) * depth,
+                  alpha: rand(0.24, 0.65) * depth,
+                  lw: rand(0.75, 1.45) * depth,
+                });
+              }
+              for (let i = 0; i < 14; i++) {
+                ripples.push({
+                  x: rand(width * 0.04, width * 0.96),
+                  y: rand(height * 0.72, height * 0.95),
+                  r: rand(1, 14),
+                  maxR: rand(10, 22),
+                  alpha: rand(0.2, 0.5),
+                });
+              }
+            } else if (nextScene.key === 'cloudy') {
+              for (let i = 0; i < 7; i++) {
+                clouds.push({
+                  x: rand(-width * 0.25, width * 1.15),
+                  y: rand(height * 0.06, height * 0.52),
+                  rx: rand(110, 240),
+                  ry: rand(22, 48),
+                  speed: rand(8, 22),
+                  alpha: rand(0.08, 0.19),
+                });
+              }
+              for (let i = 0; i < 24; i++) {
+                motes.push({
+                  x: rand(0, width),
+                  y: rand(height * 0.25, height * 0.92),
+                  vx: rand(12, 34),
+                  vy: rand(-4, 6),
+                  r: rand(1, 2.2),
+                  alpha: rand(0.14, 0.34),
+                  phase: rand(0, Math.PI * 2),
+                });
+              }
+            } else if (nextScene.key === 'clear_night') {
+              for (let i = 0; i < 64; i++) {
+                stars.push({
+                  x: rand(0, width),
+                  y: rand(height * 0.03, height * 0.58),
+                  r: rand(0.7, 1.9),
+                  baseAlpha: rand(0.32, 0.92),
+                  speed: rand(1.1, 3.2),
+                  phase: rand(0, Math.PI * 2),
+                });
+              }
+            } else {
+              // clear_day or hot_sun
+              const count = nextScene.key === 'hot_sun' ? 38 : 26;
+              for (let i = 0; i < count; i++) {
+                motes.push({
+                  x: rand(0, width),
+                  y: rand(height * 0.08, height * 0.92),
+                  vx: rand(6, 20),
+                  vy: nextScene.key === 'hot_sun' ? rand(-16, -4) : rand(-6, 4),
+                  r: rand(1, 2.6),
+                  alpha: rand(0.18, 0.52),
+                  phase: rand(0, Math.PI * 2),
+                });
+              }
+            }
+
+            if (fx.frost) {
+              for (let i = 0; i < 6; i++) {
+                clouds.push({
+                  x: rand(-width * 0.2, width * 1.1),
+                  y: rand(height * 0.66, height * 0.95),
+                  rx: rand(120, 260),
+                  ry: rand(26, 50),
+                  speed: rand(10, 24),
+                  alpha: rand(0.08, 0.16),
+                  frost: true,
+                });
+              }
+            }
+          }
+
+          function drawDustWind(dt) {
+            const dir = scene.effects.windFromEast ? -1 : 1;
+            const gustWave = 0.86 + 0.34 * Math.sin(elapsed * 1.35) + 0.14 * Math.sin(elapsed * 3.1);
+
+            // Rolling warm amber haze waves along the horizon
+            ctx.save();
+            const grad = ctx.createLinearGradient(0, height * 0.52, 0, height);
+            grad.addColorStop(0, 'rgba(217, 155, 84, 0)');
+            grad.addColorStop(0.55, 'rgba(196, 130, 58, ' + (0.08 + scene.effects.dustDensity * 0.12).toFixed(3) + ')');
+            grad.addColorStop(1, 'rgba(154, 88, 30, ' + (0.14 + scene.effects.dustDensity * 0.14).toFixed(3) + ')');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, height * 0.52, width, height * 0.48);
+            ctx.restore();
+
+            // Sweeping translucent wind ribbons
+            ctx.save();
+            ctx.lineCap = 'round';
+            for (const r of ribbons) {
+              r.x += dir * r.speed * gustWave * dt;
+              if (dir < 0 && r.x + r.len < -40) {
+                r.x = width + rand(20, 120);
+                r.y = rand(height * 0.14, height * 0.88);
+              } else if (dir > 0 && r.x > width + 40) {
+                r.x = -r.len - rand(20, 120);
+                r.y = rand(height * 0.14, height * 0.88);
+              }
+
+              const rg = ctx.createLinearGradient(r.x, r.y, r.x + r.len, r.y);
+              rg.addColorStop(0, 'rgba(255, 236, 200, 0)');
+              rg.addColorStop(0.45, 'rgba(255, 230, 185, ' + (r.alpha * (0.85 + 0.15 * gustWave)).toFixed(3) + ')');
+              rg.addColorStop(1, 'rgba(255, 236, 200, 0)');
+              ctx.strokeStyle = rg;
+              ctx.lineWidth = r.width;
+              ctx.beginPath();
+              ctx.moveTo(r.x, r.y);
+              ctx.bezierCurveTo(
+                r.x + r.len * 0.35,
+                r.y + Math.sin(elapsed * 2 + r.phase) * r.amp,
+                r.x + r.len * 0.68,
+                r.y - Math.cos(elapsed * 1.8 + r.phase) * r.amp * 0.85,
+                r.x + r.len,
+                r.y + Math.sin(elapsed * 1.5 + r.phase) * r.amp * 0.4
+              );
+              ctx.stroke();
+            }
+            ctx.restore();
+
+            // Flying desert sand streaks & grains
+            ctx.save();
+            ctx.lineCap = 'round';
+            for (const p of particles) {
+              p.x += dir * p.vx * gustWave * dt;
+              p.y += (p.vy + Math.sin(elapsed * 2.5 + p.phase) * 18) * dt;
+
+              if (dir < 0 && p.x < -40) {
+                p.x = width + rand(5, 45);
+                p.y = rand(0, height);
+              } else if (dir > 0 && p.x > width + 40) {
+                p.x = -rand(5, 45);
+                p.y = rand(0, height);
+              }
+              if (p.y < -20) p.y = height + 10;
+              if (p.y > height + 20) p.y = -10;
+
+              ctx.strokeStyle = p.warm
+                ? 'rgba(253, 215, 148, ' + p.alpha.toFixed(3) + ')'
+                : 'rgba(255, 245, 224, ' + (p.alpha * 0.82).toFixed(3) + ')';
+              ctx.lineWidth = p.size * 0.72;
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(p.x - dir * p.streak * (0.75 + 0.25 * gustWave), p.y - p.vy * 0.045);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+
+          function drawRain(dt) {
+            // Optional gentle lightning flash on thunderstorm codes
+            if (scene.effects.storm) {
+              if (elapsed >= nextLightningTime) {
+                lightningAlpha = 0.42;
+                nextLightningTime = elapsed + rand(4.5, 9.0);
+              }
+              if (lightningAlpha > 0.005) {
+                ctx.fillStyle = 'rgba(224, 242, 254, ' + lightningAlpha.toFixed(3) + ')';
+                ctx.fillRect(0, 0, width, height);
+                lightningAlpha *= Math.pow(0.06, dt);
+              }
+            }
+
+            // Rain streaks
+            ctx.save();
+            ctx.lineCap = 'round';
+            for (const p of particles) {
+              p.x += p.vx * dt;
+              p.y += p.vy * dt;
+              if (p.y > height + 20 || p.x < -60) {
+                p.x = rand(-20, width + 110);
+                p.y = rand(-40, -10);
+              }
+              ctx.strokeStyle = 'rgba(214, 238, 255, ' + p.alpha.toFixed(3) + ')';
+              ctx.lineWidth = p.lw;
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(p.x - p.vx * 0.036, p.y - p.len);
+              ctx.stroke();
+            }
+            ctx.restore();
+
+            // Micro ground splash ripples
+            ctx.save();
+            for (const rp of ripples) {
+              rp.r += 24 * dt;
+              if (rp.r >= rp.maxR) {
+                rp.x = rand(width * 0.04, width * 0.96);
+                rp.y = rand(height * 0.72, height * 0.95);
+                rp.r = 1;
+                rp.maxR = rand(10, 22);
+              }
+              const life = 1 - rp.r / rp.maxR;
+              ctx.strokeStyle = 'rgba(224, 242, 254, ' + (life * rp.alpha).toFixed(3) + ')';
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.28, 0, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+
+          function drawClouds(dt, onlyFrost) {
+            ctx.save();
+            for (const c of clouds) {
+              if (onlyFrost && !c.frost) continue;
+              if (!onlyFrost && c.frost) continue;
+              c.x += c.speed * dt;
+              if (c.x - c.rx > width + 60) {
+                c.x = -c.rx - 40;
+              }
+              const g = ctx.createRadialGradient(c.x, c.y, c.ry * 0.1, c.x, c.y, c.rx);
+              if (c.frost) {
+                g.addColorStop(0, 'rgba(186, 230, 253, ' + c.alpha.toFixed(3) + ')');
+                g.addColorStop(1, 'rgba(186, 230, 253, 0)');
+              } else {
+                g.addColorStop(0, 'rgba(255, 255, 255, ' + c.alpha.toFixed(3) + ')');
+                g.addColorStop(1, 'rgba(255, 255, 255, 0)');
+              }
+              ctx.fillStyle = g;
+              ctx.beginPath();
+              ctx.ellipse(c.x, c.y, c.rx, c.ry, 0, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+
+          function drawSunRays(isHot) {
+            const originX = width * 0.16;
+            const originY = height * -0.06;
+            const pulse = 0.85 + 0.15 * Math.sin(elapsed * 0.9);
+            ctx.save();
+            const bloom = ctx.createRadialGradient(originX, originY + 26, 8, originX, originY + 26, isHot ? 250 : 190);
+            bloom.addColorStop(0, 'rgba(255, 245, 200, ' + (isHot ? 0.34 : 0.24) * pulse + ')');
+            bloom.addColorStop(0.5, 'rgba(253, 210, 120, ' + (isHot ? 0.13 : 0.08) * pulse + ')');
+            bloom.addColorStop(1, 'rgba(253, 210, 120, 0)');
+            ctx.fillStyle = bloom;
+            ctx.fillRect(0, 0, width, height);
+
+            // Diagonal volumetric rays
+            const rayAngles = [0.22, 0.42, 0.64, 0.84];
+            rayAngles.forEach((ang, idx) => {
+              const drift = Math.sin(elapsed * 0.45 + idx * 1.4) * 0.04;
+              const a = ang + drift;
+              const rLen = Math.max(width, height) * 0.95;
+              const spread = isHot ? 0.095 : 0.07;
+              ctx.fillStyle = 'rgba(255, 244, 210, ' + ((isHot ? 0.07 : 0.045) * (0.7 + 0.3 * Math.sin(elapsed * 0.8 + idx))).toFixed(3) + ')';
+              ctx.beginPath();
+              ctx.moveTo(originX, originY);
+              ctx.lineTo(originX + Math.cos(a - spread) * rLen, originY + Math.sin(a - spread) * rLen);
+              ctx.lineTo(originX + Math.cos(a + spread) * rLen, originY + Math.sin(a + spread) * rLen);
+              ctx.closePath();
+              ctx.fill();
+            });
+
+            // Subtle rising heat-shimmer waves for hot_sun
+            if (isHot) {
+              ctx.strokeStyle = 'rgba(255, 234, 182, 0.14)';
+              ctx.lineWidth = 1.6;
+              for (let i = 0; i < 4; i++) {
+                const yBase = height * (0.64 + i * 0.075);
+                ctx.beginPath();
+                for (let x = 0; x <= width; x += 18) {
+                  const y = yBase + Math.sin(x * 0.025 + elapsed * 2.8 + i * 1.8) * 3.2;
+                  if (x === 0) ctx.moveTo(x, y);
+                  else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+              }
+            }
+            ctx.restore();
+          }
+
+          function drawNight(dt) {
+            ctx.save();
+            // Subtle moon halo pulse on left sky
+            const pulse = 0.85 + 0.15 * Math.sin(elapsed * 1.1);
+            const moonHalo = ctx.createRadialGradient(width * 0.24, height * 0.22, 6, width * 0.24, height * 0.22, 110);
+            moonHalo.addColorStop(0, 'rgba(224, 242, 254, ' + (0.22 * pulse).toFixed(3) + ')');
+            moonHalo.addColorStop(1, 'rgba(224, 242, 254, 0)');
+            ctx.fillStyle = moonHalo;
+            ctx.fillRect(0, 0, width, height);
+
+            // Twinkling stars
+            for (const s of stars) {
+              const a = s.baseAlpha * (0.45 + 0.55 * (0.5 + 0.5 * Math.sin(elapsed * s.speed + s.phase)));
+              ctx.fillStyle = 'rgba(241, 245, 255, ' + a.toFixed(3) + ')';
+              ctx.beginPath();
+              ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            // Occasional graceful shooting star
+            if (!shootingStar && elapsed >= nextShootTime) {
+              shootingStar = {
+                x: rand(width * 0.18, width * 0.72),
+                y: rand(height * 0.06, height * 0.22),
+                vx: rand(-260, -190),
+                vy: rand(75, 115),
+                life: 0,
+                maxLife: 0.9,
+              };
+              nextShootTime = elapsed + rand(6.5, 11.5);
+            }
+            if (shootingStar) {
+              shootingStar.x += shootingStar.vx * dt;
+              shootingStar.y += shootingStar.vy * dt;
+              shootingStar.life += dt;
+              const p = 1 - shootingStar.life / shootingStar.maxLife;
+              if (p <= 0) {
+                shootingStar = null;
+              } else {
+                const tg = ctx.createLinearGradient(
+                  shootingStar.x,
+                  shootingStar.y,
+                  shootingStar.x - shootingStar.vx * 0.24,
+                  shootingStar.y - shootingStar.vy * 0.24
+                );
+                tg.addColorStop(0, 'rgba(255, 255, 255, ' + (p * 0.92).toFixed(3) + ')');
+                tg.addColorStop(1, 'rgba(186, 230, 253, 0)');
+                ctx.strokeStyle = tg;
+                ctx.lineWidth = 1.8;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(shootingStar.x, shootingStar.y);
+                ctx.lineTo(shootingStar.x - shootingStar.vx * 0.24, shootingStar.y - shootingStar.vy * 0.24);
+                ctx.stroke();
+              }
+            }
+            ctx.restore();
+          }
+
+          function drawMotes(dt) {
+            ctx.save();
+            for (const m of motes) {
+              m.x += m.vx * dt;
+              m.y += (m.vy + Math.sin(elapsed * 1.4 + m.phase) * 5) * dt;
+              if (m.x > width + 10) m.x = -10;
+              if (m.y < -10) m.y = height + 10;
+              if (m.y > height + 10) m.y = -10;
+              const a = m.alpha * (0.65 + 0.35 * Math.sin(elapsed * 2 + m.phase));
+              ctx.fillStyle = 'rgba(255, 248, 224, ' + a.toFixed(3) + ')';
+              ctx.beginPath();
+              ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+
+          function renderFrame(dt) {
+            if (!ctx || !scene) return;
+            elapsed += dt;
+            ctx.clearRect(0, 0, width, height);
+
+            if (scene.key === 'dust_wind') {
+              drawDustWind(dt);
+            } else if (scene.key === 'rain') {
+              drawRain(dt);
+            } else if (scene.key === 'cloudy') {
+              drawClouds(dt, false);
+              drawMotes(dt);
+            } else if (scene.key === 'clear_night') {
+              drawNight(dt);
+            } else {
+              drawSunRays(scene.key === 'hot_sun');
+              drawMotes(dt);
+            }
+
+            if (scene.effects.frost) {
+              drawClouds(dt, true);
+            }
+          }
+
+          function tick(ts) {
+            if (!lastTime) lastTime = ts;
+            const dt = Math.min(0.05, Math.max(0.001, (ts - lastTime) / 1000));
+            lastTime = ts;
+            if (!document.hidden) {
+              renderFrame(dt);
+            }
+            rafId = requestAnimationFrame(tick);
+          }
+
+          function start() {
+            if (prefersReducedMotion) {
+              renderFrame(0.016);
+              return;
+            }
+            if (!rafId) {
+              lastTime = 0;
+              rafId = requestAnimationFrame(tick);
+            }
+          }
+
+          function setScene(nextScene) {
+            resize();
+            seedPools(nextScene);
+            if (prefersReducedMotion) {
+              renderFrame(0.016);
+            } else {
+              start();
+            }
+          }
+
+          if (typeof ResizeObserver !== 'undefined' && el.decisionCard) {
+            const ro = new ResizeObserver(() => resize());
+            ro.observe(el.decisionCard);
+          } else {
+            window.addEventListener('resize', resize);
+          }
+
+          document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) lastTime = 0;
+          });
+
+          return { setScene, resize };
+        })();
+
+        function updateWeatherScene(slot) {
+          const scene = selectWeatherScene(slot);
+          el.decisionCard.setAttribute('data-scene', scene.key);
+          el.sceneScrim.style.background = scene.scrim;
+          el.sceneAtmosphereLabel.textContent = scene.label;
+
+          const useWindMotion = scene.key === 'dust_wind' || scene.key === 'rain';
+          const motionClass = useWindMotion ? 'animate-scene-wind' : 'animate-scene-drift';
+
+          if (state.activeSceneKey !== scene.key) {
+            const nextLayer = state.activeImgLayer === 'A' ? el.sceneImgB : el.sceneImgA;
+            const prevLayer = state.activeImgLayer === 'A' ? el.sceneImgA : el.sceneImgB;
+
+            nextLayer.classList.remove('animate-scene-drift', 'animate-scene-wind');
+            nextLayer.classList.add(motionClass);
+            if (nextLayer.getAttribute('src') !== scene.image) {
+              nextLayer.setAttribute('src', scene.image);
+            }
+            nextLayer.classList.add('is-active');
+            prevLayer.classList.remove('is-active');
+
+            state.activeImgLayer = state.activeImgLayer === 'A' ? 'B' : 'A';
+            state.activeSceneKey = scene.key;
+          } else {
+            const activeLayer = state.activeImgLayer === 'A' ? el.sceneImgA : el.sceneImgB;
+            activeLayer.classList.remove('animate-scene-drift', 'animate-scene-wind');
+            activeLayer.classList.add(motionClass);
+          }
+
+          weatherFx.setScene(scene);
+        }
+
         function renderSelectedHour() {
           const slot = state.hourly[state.selectedIndex];
           if (!slot) return;
@@ -1570,26 +2296,26 @@
           const aqiInfo = getAqiRating(slot.aqi);
           const uvInfo = getUvRating(slot.uv);
 
-          // Hero Decision Card styling
+          // Hero Decision Card semantic styling & full-frame desert scene
           el.decisionCard.classList.remove('decision-go', 'decision-caution', 'decision-avoid');
           el.decisionCard.classList.add('decision-' + result.decision.level);
 
           if (result.decision.level === 'go') {
-            el.decisionIconBox.className = 'w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0';
+            el.decisionIconBox.className = 'w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/85 text-white flex items-center justify-center shrink-0';
             el.decisionIconBox.innerHTML = SVG_ICONS.go;
-            el.decisionLevelLabel.className = 'block text-xs font-bold mb-0.5 text-emerald-800';
+            el.decisionLevelLabel.className = 'block text-[11px] font-bold leading-tight text-emerald-200';
             el.aqBadgeText.className = 'text-xs font-bold text-emerald-700';
             el.aqBadgeText.textContent = slot.pm10 < 50 ? 'هواء نقي' : 'جيد';
           } else if (result.decision.level === 'caution') {
-            el.decisionIconBox.className = 'w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0';
+            el.decisionIconBox.className = 'w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-500/90 text-white flex items-center justify-center shrink-0';
             el.decisionIconBox.innerHTML = SVG_ICONS.caution;
-            el.decisionLevelLabel.className = 'block text-xs font-bold mb-0.5 text-amber-800';
+            el.decisionLevelLabel.className = 'block text-[11px] font-bold leading-tight text-amber-200';
             el.aqBadgeText.className = 'text-xs font-bold text-amber-700';
             el.aqBadgeText.textContent = slot.pm10 >= 50 ? 'غبار متوسط' : 'تنبيه رياح';
           } else {
-            el.decisionIconBox.className = 'w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-red-100 text-red-700 flex items-center justify-center shrink-0';
+            el.decisionIconBox.className = 'w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-red-600/90 text-white flex items-center justify-center shrink-0';
             el.decisionIconBox.innerHTML = SVG_ICONS.avoid;
-            el.decisionLevelLabel.className = 'block text-xs font-bold mb-0.5 text-red-800';
+            el.decisionLevelLabel.className = 'block text-[11px] font-bold leading-tight text-red-200';
             el.aqBadgeText.className = 'text-xs font-bold text-red-700';
             el.aqBadgeText.textContent = slot.pm10 > 100 ? 'غبار كثيف' : 'رياح قوية';
           }
@@ -1601,14 +2327,27 @@
           el.decisionTitle.textContent = result.decision.title;
           el.decisionReason.textContent = result.decision.reason;
 
+          const heroIconMap = {
+            sun: SVG_ICONS.heroSun,
+            moon: SVG_ICONS.heroMoon,
+            partlyCloudy: SVG_ICONS.heroPartlyCloudy,
+            cloudyNight: SVG_ICONS.heroCloudyNight,
+            cloud: SVG_ICONS.heroCloud,
+            haze: SVG_ICONS.heroHaze,
+            rain: SVG_ICONS.heroRain,
+            storm: SVG_ICONS.heroStorm,
+          };
+
           el.mainTemp.textContent = Math.round(slot.temp) + '°';
-          el.weatherConditionIcon.innerHTML = SVG_ICONS[condition.icon] || SVG_ICONS.cloud;
+          el.weatherConditionIcon.innerHTML = heroIconMap[condition.icon] || SVG_ICONS.heroCloud;
           el.weatherConditionText.textContent = condition.label;
 
           el.metaFeelsLike.textContent = Math.round(slot.feelsLike) + '°';
           el.metaPm10.textContent = Math.round(slot.pm10) + ' µg/m³';
           el.metaWind.textContent = Math.round(slot.windSpeed) + ' كم/س';
           el.metaGusts.textContent = Math.round(slot.windGusts) + ' كم/س';
+
+          updateWeatherScene(slot);
 
           // Clothing card
           const clothIconMap = {

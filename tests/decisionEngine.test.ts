@@ -21,6 +21,7 @@ const {
   evaluateGuelmimDecision,
   getWindDirectionArabic,
   getAqiRating,
+  selectWeatherScene,
   mergeOpenMeteoData,
 } = loadDecisionEngine();
 
@@ -172,4 +173,40 @@ test('mergeOpenMeteoData aligns 48 hours by timestamp and computes preset indice
   assert.equal(merged.presets.today17, 17);
   assert.equal(merged.presets.tomorrow08, 32);
   assert.equal(merged.presets.tomorrow14, 38);
+});
+
+test('selectWeatherScene picks the correct Guelmim desert scene and atmospheric flags', () => {
+  const rain = selectWeatherScene({ temp: 16, pm10: 120, windSpeed: 30, windGusts: 45, precipProb: 80, weatherCode: 61, isDay: true });
+  assert.equal(rain.key, 'rain');
+  assert.ok(rain.image.includes('guelmim_rain_'));
+  assert.equal(rain.effects.storm, false);
+
+  const storm = selectWeatherScene({ temp: 18, pm10: 20, windSpeed: 22, windGusts: 35, precipProb: 90, weatherCode: 95, isDay: false });
+  assert.equal(storm.key, 'rain');
+  assert.equal(storm.effects.storm, true);
+  assert.equal(storm.effects.isNight, true);
+
+  const dustWind = selectWeatherScene({ temp: 20, pm10: 438, windSpeed: 45, windGusts: 77, windDirection: 95, precipProb: 0, weatherCode: 0, isDay: true });
+  assert.equal(dustWind.key, 'dust_wind');
+  assert.ok(dustWind.image.includes('guelmim_dust_wind_'));
+  assert.equal(dustWind.effects.windFromEast, true);
+  assert.equal(dustWind.effects.dustDensity, 1);
+
+  const clearNight = selectWeatherScene({ temp: 9, pm10: 20, windSpeed: 10, windGusts: 16, precipProb: 5, weatherCode: 0, isDay: false });
+  assert.equal(clearNight.key, 'clear_night');
+  assert.ok(clearNight.image.includes('guelmim_clear_night_'));
+  assert.equal(clearNight.effects.frost, true);
+
+  const cloudy = selectWeatherScene({ temp: 21, pm10: 22, windSpeed: 14, windGusts: 20, precipProb: 15, weatherCode: 3, isDay: true });
+  assert.equal(cloudy.key, 'cloudy');
+  assert.ok(cloudy.image.includes('guelmim_cloudy_'));
+
+  const hotSun = selectWeatherScene({ temp: 33, pm10: 30, windSpeed: 12, windGusts: 18, precipProb: 0, weatherCode: 0, isDay: true });
+  assert.equal(hotSun.key, 'hot_sun');
+  assert.ok(hotSun.image.includes('guelmim_hot_sun_'));
+
+  const clearDay = selectWeatherScene({ temp: 22, pm10: 20, windSpeed: 10, windGusts: 15, precipProb: 0, weatherCode: 0, isDay: true });
+  assert.equal(clearDay.key, 'clear_day');
+  assert.ok(clearDay.image.includes('guelmim_clear_day_'));
+  assert.equal(clearDay.effects.frost, false);
 });
