@@ -965,7 +965,7 @@
         longitude: -10.0574,
         timezone: 'Africa/Casablanca',
         weatherUrl:
-          'https://api.open-meteo.com/v1/forecast?latitude=28.9870&longitude=-10.0574&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code,uv_index,is_day,precipitation&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,uv_index,precipitation_probability,weather_code,is_day&timezone=Africa%2FCasablanca&forecast_days=3',
+          'https://api.open-meteo.com/v1/forecast?latitude=28.9870&longitude=-10.0574&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code,uv_index,is_day,precipitation,cloud_cover&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,uv_index,precipitation_probability,weather_code,is_day,cloud_cover&daily=sunrise,sunset&timezone=Africa%2FCasablanca&forecast_days=3',
         airQualityUrl:
           'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=28.9870&longitude=-10.0574&current=pm10,pm2_5,us_aqi,european_aqi,dust&hourly=pm10,pm2_5,us_aqi,european_aqi,dust&timezone=Africa%2FCasablanca&forecast_days=3',
       };
@@ -1241,6 +1241,163 @@
         },
       };
 
+      function parseIsoHour(isoStr, fallback) {
+        if (typeof isoStr !== 'string') return fallback;
+        const m = isoStr.match(/T(\d{2}):(\d{2})/);
+        if (!m) return fallback;
+        const hh = parseInt(m[1], 10);
+        const mm = parseInt(m[2], 10);
+        if (!Number.isFinite(hh) || !Number.isFinite(mm)) return fallback;
+        return hh + mm / 60;
+      }
+
+      function inferCloudCover(weatherCode, isRain) {
+        if (isRain) return 92;
+        if (weatherCode === 3) return 88;
+        if (weatherCode === 2) return 52;
+        if (weatherCode === 1) return 22;
+        if (weatherCode === 45 || weatherCode === 48) return 70;
+        return 8;
+      }
+
+      function clamp01(v) {
+        return Math.max(0, Math.min(1, v));
+      }
+
+      function computeCelestialState(metrics) {
+        const isDayFlag = metrics && metrics.isDay !== undefined ? Boolean(metrics.isDay) : null;
+        const sunriseHour = safeNum(metrics && metrics.sunriseHour, 7.25);
+        const sunsetHour = safeNum(metrics && metrics.sunsetHour, 18.5);
+        const hour = safeNum(metrics && metrics.hour, isDayFlag === false ? 22 : 12);
+        const weatherCode = safeNum(metrics && metrics.weatherCode, 0);
+        const precipProb = safeNum(metrics && metrics.precipProb, 0);
+        const pm10 = safeNum(metrics && metrics.pm10, 0);
+        const isRain =
+          (weatherCode >= 51 && weatherCode <= 67) ||
+          (weatherCode >= 80 && weatherCode <= 82) ||
+          weatherCode >= 95 ||
+          precipProb > 50;
+
+        const cloudCoverRaw =
+          metrics && typeof metrics.cloudCover === 'number' && Number.isFinite(metrics.cloudCover)
+            ? metrics.cloudCover
+            : inferCloudCover(weatherCode, isRain);
+        const cloudCover = Math.max(0, Math.min(100, cloudCoverRaw));
+        const cloudAmount = cloudCover / 100;
+
+        const dayLen = Math.max(8, sunsetHour - sunriseHour);
+        const normHour = ((hour % 24) + 24) % 24;
+        const hasHour = metrics && typeof metrics.hour === 'number' && Number.isFinite(metrics.hour);
+
+        // Determine daylight progress & time-of-day phase (morning, noon, afternoon, sunset, dawn, night)
+        let phase = 'noon';
+        let progress = -1;
+        let darkness = 0;
+
+        if (!hasHour && isDayFlag === false) {
+          phase = 'night';
+          progress = -1;
+          darkness = 1;
+        } else if (!hasHour && isDayFlag === true) {
+          phase = 'noon';
+          progress = 0.5;
+          darkness = 0;
+        } else if (normHour < sunriseHour - 0.85 || normHour > sunsetHour + 0.85) {
+          phase = 'night';
+          progress = -1;
+          darkness = 1;
+        } else if (normHour < sunriseHour + 1.0) {
+          // Dawn / sunrise glow around real Open-Meteo sunrise
+          phase = 'dawn';
+          const t = clamp01((normHour - (sunriseHour - 0.85)) / 1.85);
+          progress = Math.max(0.01, (normHour - sunriseHour) / dayLen);
+          darkness = (1 - t) * 0.88;
+        } else if (normHour > sunsetHour - 1.25) {
+          // Afternoon-to-sunset golden hour & dusk around real Open-Meteo sunset
+          phase = 'sunset';
+          const t = clamp01((normHour - (sunsetHour - 1.25)) / 2.1);
+          progress = Math.min(0.99, (normHour - sunriseHour) / dayLen);
+          darkness = Math.pow(t, 1.15) * 0.96;
+        } else {
+          progress = clamp01((normHour - sunriseHour) / dayLen);
+          darkness = 0;
+          if (progress < 0.36) {
+            phase = 'morning';
+          } else if (progress <= 0.64) {
+            phase = 'noon';
+          } else {
+            phase = 'afternoon';
+          }
+        }
+
+        // Respect explicit isDay=false if hour sits near edge
+        if (isDayFlag === false && phase !== 'night' && phase !== 'dawn' && phase !== 'sunset') {
+          phase = 'night';
+          darkness = 1;
+          progress = -1;
+        }
+
+        // Sun parabolic arc across hero sky: East/right-center -> high apex -> West/left horizon
+        // Positioned left of the top-right temperature badge so the sun never collides with the 20° readout
+        const sunClamped = progress >= 0 ? clamp01(progress) : -1;
+        const sunXNorm = sunClamped >= 0 ? 0.60 - sunClamped * 0.50 : 0.17;
+        const sunAlt = sunClamped >= 0 ? Math.sin(sunClamped * Math.PI) : 0;
+        const sunYNorm = sunClamped >= 0 ? 0.52 - sunAlt * 0.37 : 0.72;
+
+        // Night moon arc across sky from sunset -> next sunrise
+        const nightLen = 24 - dayLen;
+        let nightProgress = 0.5;
+        if (normHour >= sunsetHour) {
+          nightProgress = clamp01((normHour - sunsetHour) / nightLen);
+        } else if (normHour < sunriseHour) {
+          nightProgress = clamp01((normHour + (24 - sunsetHour)) / nightLen);
+        }
+        const moonXNorm = 0.56 - nightProgress * 0.42;
+        const moonYNorm = 0.40 - Math.sin(nightProgress * Math.PI) * 0.22;
+
+        // 100% weather-linked visibility factors
+        const dustHaze = clamp01(Math.max(0, pm10 - 30) / 260);
+        const sunVisible =
+          progress >= 0 && darkness < 0.9
+            ? clamp01((1 - cloudAmount * 0.80) * (1 - dustHaze * 0.48) * (isRain ? 0.04 : 1) * (1 - Math.max(0, darkness - 0.5) * 1.9))
+            : 0;
+        const darkForStars = clamp01((darkness - 0.48) / 0.42);
+        const cloudClear = clamp01(1 - cloudCover / 78);
+        const dustClear = clamp01(1 - Math.max(0, pm10 - 35) / 240);
+        const starVisibility = isRain ? 0 : darkForStars * cloudClear * dustClear;
+        const moonVisibility =
+          darkness > 0.38
+            ? clamp01(((darkness - 0.38) / 0.45) * (1 - cloudAmount * 0.82) * (1 - dustHaze * 0.45) * (isRain ? 0.08 : 1))
+            : 0;
+
+        const phaseLabelMap = {
+          night: 'ليل',
+          dawn: 'شروق',
+          morning: 'صباح',
+          noon: 'ظهيرة',
+          afternoon: 'عصر',
+          sunset: 'غروب',
+        };
+
+        return {
+          phase,
+          phaseLabel: phaseLabelMap[phase] || 'نهار',
+          hour: normHour,
+          sunriseHour,
+          sunsetHour,
+          progress: sunClamped,
+          darkness,
+          isDark: darkness >= 0.52,
+          cloudCover,
+          cloudAmount,
+          sunPos: { xNorm: sunXNorm, yNorm: sunYNorm, altitude: sunAlt },
+          moonPos: { xNorm: moonXNorm, yNorm: moonYNorm },
+          sunVisibility: sunVisible,
+          moonVisibility,
+          starVisibility,
+        };
+      }
+
       function selectWeatherScene(metrics) {
         const temp = safeNum(metrics && metrics.temp, 20);
         const pm10 = safeNum(metrics && metrics.pm10, 0);
@@ -1250,6 +1407,7 @@
         const precipProb = safeNum(metrics && metrics.precipProb, 0);
         const weatherCode = safeNum(metrics && metrics.weatherCode, 0);
         const isDay = metrics && metrics.isDay !== undefined ? Boolean(metrics.isDay) : true;
+        const celestial = computeCelestialState(metrics);
 
         const isRain =
           (weatherCode >= 51 && weatherCode <= 67) ||
@@ -1262,7 +1420,7 @@
           windSpeed >= 25 ||
           weatherCode === 45 ||
           weatherCode === 48;
-        const isCloudy = weatherCode === 2 || weatherCode === 3;
+        const isCloudy = weatherCode === 2 || weatherCode === 3 || celestial.cloudCover >= 65;
         const isHot = isDay && temp >= 26;
 
         let key = 'clear_day';
@@ -1271,7 +1429,7 @@
         } else if (isDustWind) {
           key = 'dust_wind';
         } else if (!isDay) {
-          key = 'clear_night';
+          key = isCloudy ? 'cloudy' : 'clear_night';
         } else if (isCloudy) {
           key = 'cloudy';
         } else if (isHot) {
@@ -1291,6 +1449,16 @@
           label = isDay ? 'أجواء باردة صافية' : 'ليلة صحراوية باردة';
         } else if (storm) {
           label = 'عاصفة رعدية صحراوية';
+        } else if (!isDay && key === 'dust_wind') {
+          label = 'ليل مغبر برياح شركي';
+        } else if (!isDay && key === 'cloudy') {
+          label = 'ليل غائم فوق كلميم';
+        } else if (key === 'clear_day' && celestial.phase === 'sunset') {
+          label = 'غروب صافٍ فوق كلميم';
+        } else if (key === 'clear_day' && celestial.phase === 'dawn') {
+          label = 'شروق صافٍ فوق كلميم';
+        } else if (key === 'clear_day' && celestial.phase === 'afternoon') {
+          label = 'عصر صافٍ في واحة كلميم';
         }
 
         return {
@@ -1298,6 +1466,7 @@
           label,
           image: asset.image,
           scrim: asset.scrim,
+          celestial,
           effects: {
             frost,
             storm,
@@ -1305,6 +1474,9 @@
             windStrength,
             isNight: !isDay,
             windFromEast,
+            cloudCover: celestial.cloudCover,
+            starVisibility: celestial.starVisibility,
+            sunVisibility: celestial.sunVisibility,
           },
         };
       }
@@ -1320,24 +1492,34 @@
           }
         }
 
+        const wd = (weatherJson && weatherJson.daily) || {};
         const times = Array.isArray(wh.time) ? wh.time.slice(0, 48) : [];
         const hourly = times.map((timeStr, i) => {
+          const dayIdx = Math.floor(i / 24);
           const aqIdx = aqIndexByTime.has(timeStr) ? aqIndexByTime.get(timeStr) : -1;
           const pm10Val = aqIdx >= 0 ? safeNum(aqh.pm10 && aqh.pm10[aqIdx], 0) : 0;
           const pm25Val = aqIdx >= 0 ? safeNum(aqh.pm2_5 && aqh.pm2_5[aqIdx], 0) : 0;
           const usAqi = aqIdx >= 0 ? aqh.us_aqi && aqh.us_aqi[aqIdx] : null;
           const euAqi = aqIdx >= 0 ? aqh.european_aqi && aqh.european_aqi[aqIdx] : null;
           const dustVal = aqIdx >= 0 ? safeNum(aqh.dust && aqh.dust[aqIdx], 0) : 0;
-          const isDayVal = wh.is_day && wh.is_day[i] !== undefined ? wh.is_day[i] === 1 : (() => {
-            const hr = parseInt(timeStr.slice(11, 13), 10);
-            return hr >= 7 && hr < 19;
-          })();
+          const hr = parseInt(timeStr.slice(11, 13), 10) || 0;
+          const sunriseHour = parseIsoHour(wd.sunrise && wd.sunrise[dayIdx], 7.25);
+          const sunsetHour = parseIsoHour(wd.sunset && wd.sunset[dayIdx], 18.5);
+          const isDayVal = wh.is_day && wh.is_day[i] !== undefined ? wh.is_day[i] === 1 : hr >= Math.floor(sunriseHour) && hr < Math.ceil(sunsetHour);
+          const wCode = safeNum(wh.weather_code && wh.weather_code[i], 0);
+          const pProb = safeNum(wh.precipitation_probability && wh.precipitation_probability[i], 0);
+          const cloudVal = wh.cloud_cover && wh.cloud_cover[i] !== undefined
+            ? safeNum(wh.cloud_cover[i], inferCloudCover(wCode, pProb > 50 || wCode >= 51))
+            : inferCloudCover(wCode, pProb > 50 || wCode >= 51);
 
           return {
             index: i,
             time: timeStr,
-            dayOffset: Math.floor(i / 24),
-            hour: parseInt(timeStr.slice(11, 13), 10) || 0,
+            dayOffset: dayIdx,
+            hour: hr,
+            sunriseHour,
+            sunsetHour,
+            cloudCover: Math.max(0, Math.min(100, cloudVal)),
             temp: safeNum(wh.temperature_2m && wh.temperature_2m[i], 20),
             feelsLike: safeNum(wh.apparent_temperature && wh.apparent_temperature[i], safeNum(wh.temperature_2m && wh.temperature_2m[i], 20)),
             humidity: safeNum(wh.relative_humidity_2m && wh.relative_humidity_2m[i], 0),
@@ -1345,8 +1527,8 @@
             windGusts: safeNum(wh.wind_gusts_10m && wh.wind_gusts_10m[i], safeNum(wh.wind_speed_10m && wh.wind_speed_10m[i], 0)),
             windDirection: safeNum(wh.wind_direction_10m && wh.wind_direction_10m[i], 0),
             uv: safeNum(wh.uv_index && wh.uv_index[i], 0),
-            precipProb: safeNum(wh.precipitation_probability && wh.precipitation_probability[i], 0),
-            weatherCode: safeNum(wh.weather_code && wh.weather_code[i], 0),
+            precipProb: pProb,
+            weatherCode: wCode,
             isDay: isDayVal,
             pm10: pm10Val,
             pm25: pm25Val,
@@ -1373,6 +1555,7 @@
             windDirection: wc ? safeNum(wc.wind_direction_10m, base.windDirection) : base.windDirection,
             uv: wc ? safeNum(wc.uv_index, base.uv) : base.uv,
             weatherCode: wc ? safeNum(wc.weather_code, base.weatherCode) : base.weatherCode,
+            cloudCover: wc && wc.cloud_cover !== undefined ? Math.max(0, Math.min(100, safeNum(wc.cloud_cover, base.cloudCover))) : base.cloudCover,
             isDay: wc && wc.is_day !== undefined ? wc.is_day === 1 : base.isDay,
             pm10: aqc ? safeNum(aqc.pm10, base.pm10) : base.pm10,
             pm25: aqc ? safeNum(aqc.pm2_5, base.pm25) : base.pm25,
@@ -1399,6 +1582,7 @@
           getAqiRating,
           getUvRating,
           getWeatherCondition,
+          computeCelestialState,
           selectWeatherScene,
           mergeOpenMeteoData,
         };
@@ -1951,6 +2135,184 @@
             },
           };
 
+          function parseHexRgb(hex) {
+            if (typeof hex !== 'string' || !hex.startsWith('#')) return null;
+            const h = hex.length === 4 ? '#' + hex[1] + hex[1] + hex[2] + hex[2] + hex[3] + hex[3] : hex;
+            const n = parseInt(h.slice(1), 16);
+            return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+          }
+
+          function lerpHex(a, b, t) {
+            const k = Math.max(0, Math.min(1, t));
+            if (k <= 0.001) return a;
+            if (k >= 0.999) return b;
+            const ra = parseHexRgb(a);
+            const rb = parseHexRgb(b);
+            if (!ra || !rb) return k < 0.5 ? a : b;
+            const r = Math.round(ra[0] + (rb[0] - ra[0]) * k);
+            const g = Math.round(ra[1] + (rb[1] - ra[1]) * k);
+            const bl = Math.round(ra[2] + (rb[2] - ra[2]) * k);
+            return '#' + ((1 << 24) + (r << 16) + (g << 8) + bl).toString(16).slice(1);
+          }
+
+          function blendPaletteColors(base, target, amount) {
+            const out = { ...base };
+            if (Array.isArray(base.sky) && Array.isArray(target.sky)) {
+              out.sky = base.sky.map((c, i) => lerpHex(c, target.sky[i] || c, amount));
+            }
+            for (const key of ['mesaFar', 'mesaFarLit', 'mesaMid', 'mesaMidLit', 'duneFar', 'duneMid', 'duneMidShade', 'duneNear', 'duneNearShade', 'palmTrunk', 'palmTrunkLit', 'palmLeaf', 'palmLeafLit', 'camelBase', 'camelLight', 'camelShade', 'camelRim']) {
+              if (target[key] && base[key]) {
+                out[key] = lerpHex(base[key], target[key], amount);
+              }
+            }
+            return out;
+          }
+
+          const TIME_TINTS = {
+            dawn: {
+              sky: ['#1f2a57', '#7b4c7a', '#e28f72', '#f7cca0'],
+              mesaFar: '#7d4d58',
+              mesaFarLit: '#b57268',
+              mesaMid: '#633742',
+              mesaMidLit: '#945452',
+              duneFar: '#c88c6c',
+              duneMid: '#a66948',
+              duneMidShade: '#7d4830',
+              duneNear: '#8b4e32',
+              duneNearShade: '#5d301d',
+              camelBase: '#b87c54',
+              camelLight: '#dda37c',
+              camelShade: '#72462d',
+            },
+            afternoon: {
+              sky: ['#1a5c9e', '#4c8dc4', '#e5b884', '#f8d29c'],
+              mesaFar: '#b56e54',
+              mesaFarLit: '#dd9470',
+              mesaMid: '#984e38',
+              mesaMidLit: '#c97252',
+              duneFar: '#dfab68',
+              duneMid: '#c68340',
+              duneMidShade: '#995c26',
+              duneNear: '#ad692a',
+              duneNearShade: '#7c4518',
+            },
+            sunset: {
+              sky: ['#26234e', '#7f3e63', '#dc7548', '#f8b96a'],
+              mesaFar: '#6e3a42',
+              mesaFarLit: '#b25c4c',
+              mesaMid: '#522630',
+              mesaMidLit: '#8d433e',
+              duneFar: '#b86c42',
+              duneMid: '#964e2b',
+              duneMidShade: '#693218',
+              duneNear: '#7a3a1e',
+              duneNearShade: '#4f2210',
+              camelBase: '#a8643a',
+              camelLight: '#d48d59',
+              camelShade: '#62351b',
+            },
+            nightDust: {
+              sky: ['#16100c', '#2b1c12', '#472d1b', '#633d24'],
+              mesaFar: '#2e1d13',
+              mesaFarLit: '#492f1e',
+              mesaMid: '#21140d',
+              mesaMidLit: '#382215',
+              duneFar: '#3d2616',
+              duneMid: '#2d1c10',
+              duneMidShade: '#1d120a',
+              duneNear: '#24150c',
+              duneNearShade: '#140c07',
+              palmTrunk: '#1a110b',
+              palmTrunkLit: '#2b1d12',
+              palmLeaf: '#1c2415',
+              palmLeafLit: '#313d22',
+              camelBase: '#5d4732',
+              camelLight: '#806246',
+              camelShade: '#322419',
+              camelRim: '#d9b48a',
+            },
+            nightCloudy: {
+              sky: ['#0b1220', '#162136', '#24344d', '#344963'],
+              mesaFar: '#162030',
+              mesaFarLit: '#26344a',
+              mesaMid: '#0e1624',
+              mesaMidLit: '#1c293d',
+              duneFar: '#1e2838',
+              duneMid: '#151e2b',
+              duneMidShade: '#0d131c',
+              duneNear: '#111824',
+              duneNearShade: '#080c14',
+              palmTrunk: '#0e1218',
+              palmTrunkLit: '#1c2430',
+              palmLeaf: '#122429',
+              palmLeafLit: '#223d42',
+              camelBase: '#546175',
+              camelLight: '#76869e',
+              camelShade: '#2e3745',
+              camelRim: '#bcd3ec',
+            },
+            nightRain: {
+              sky: ['#080f18', '#111d29', '#1b2e3d', '#283f52'],
+              mesaFar: '#101d28',
+              mesaFarLit: '#1e303f',
+              mesaMid: '#0a141c',
+              mesaMidLit: '#152531',
+              duneFar: '#152026',
+              duneMid: '#0f181d',
+              duneMidShade: '#080e11',
+              duneNear: '#0b1216',
+              duneNearShade: '#060a0d',
+              palmTrunk: '#0b0e10',
+              palmTrunkLit: '#181e21',
+              palmLeaf: '#0c1f1e',
+              palmLeafLit: '#193634',
+              camelBase: '#454e57',
+              camelLight: '#616d78',
+              camelShade: '#252b30',
+              camelRim: '#9ec4d9',
+            },
+          };
+
+          function getDynamicPalette(sceneObj) {
+            const base = PALETTES[sceneObj.key] || PALETTES.clear_day;
+            const cel = sceneObj.celestial;
+            if (!cel) return base;
+
+            let pal = base;
+            const isDust = sceneObj.key === 'dust_wind';
+            const isRain = sceneObj.key === 'rain';
+            const isCloudy = sceneObj.key === 'cloudy';
+
+            // Apply daytime time-of-day atmospheric color shifts (dawn / afternoon / sunset)
+            if (cel.phase === 'dawn') {
+              pal = blendPaletteColors(pal, TIME_TINTS.dawn, isRain ? 0.25 : isDust ? 0.42 : 0.68);
+            } else if (cel.phase === 'afternoon' && !isRain) {
+              pal = blendPaletteColors(pal, TIME_TINTS.afternoon, isCloudy ? 0.25 : isDust ? 0.28 : 0.46);
+            } else if (cel.phase === 'sunset') {
+              pal = blendPaletteColors(pal, TIME_TINTS.sunset, isRain ? 0.32 : isDust ? 0.46 : 0.72);
+            }
+
+            // Apply true darkness at twilight & night across EVERY weather state (no bright daytime orange at 2 AM!)
+            if (cel.darkness > 0.04) {
+              const nightTarget = isRain
+                ? TIME_TINTS.nightRain
+                : isDust
+                  ? TIME_TINTS.nightDust
+                  : isCloudy
+                    ? TIME_TINTS.nightCloudy
+                    : PALETTES.clear_night;
+              const k = Math.min(1, Math.pow(cel.darkness, 0.92));
+              pal = blendPaletteColors(pal, nightTarget, k);
+              if (cel.isDark) {
+                pal.haze = isDust ? 'rgba(130, 88, 48, 0.18)' : isRain ? 'rgba(54, 82, 108, 0.16)' : 'rgba(64, 106, 166, 0.16)';
+                pal.duneRim = isDust ? 'rgba(218, 178, 128, 0.24)' : 'rgba(186, 230, 253, 0.42)';
+                pal.scrimDesk = 'linear-gradient(to left, rgba(4, 10, 24, 0.60) 0%, rgba(8, 18, 38, 0.28) 42%, rgba(8, 18, 38, 0.0) 66%)';
+                pal.scrimMob = 'linear-gradient(to bottom, rgba(4, 10, 24, 0.52) 0%, rgba(4, 10, 24, 0.18) 30%, rgba(4, 10, 24, 0.0) 54%, rgba(4, 10, 22, 0.42) 100%)';
+              }
+            }
+            return pal;
+          }
+
           function resize() {
             if (!canvas || !el.decisionCard) return;
             const rect = el.decisionCard.getBoundingClientRect();
@@ -1963,7 +2325,7 @@
               ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             }
             if (scene && el.sceneScrim) {
-              const pal = PALETTES[scene.key] || PALETTES.clear_day;
+              const pal = getDynamicPalette(scene);
               el.sceneScrim.style.background = width < 640 ? pal.scrimMob : pal.scrimDesk;
             }
           }
@@ -1972,6 +2334,7 @@
             scene = nextScene;
             slotMetrics = slot || {};
             const fx = nextScene.effects;
+            const cel = nextScene.celestial || { cloudCover: 10, starVisibility: nextScene.key === 'clear_night' ? 1 : 0, isDark: nextScene.key === 'clear_night' };
             particles = [];
             ribbons = [];
             ripples = [];
@@ -1982,7 +2345,7 @@
             umbrellaSparks = [];
             breathPuffs = [];
 
-            const pal = PALETTES[nextScene.key] || PALETTES.clear_day;
+            const pal = getDynamicPalette(nextScene);
             if (el.sceneScrim) {
               el.sceneScrim.style.background = width < 640 ? pal.scrimMob : pal.scrimDesk;
             }
@@ -2041,42 +2404,33 @@
               }
             }
 
-            if (nextScene.key === 'cloudy' || nextScene.key === 'rain') {
-              const cCount = nextScene.key === 'rain' ? 8 : 7;
-              for (let i = 0; i < cCount; i++) {
-                clouds.push({
-                  x: rand(-width * 0.2, width * 1.15),
-                  y: rand(height * 0.08, height * 0.42),
-                  scale: rand(0.75, 1.35),
-                  speed: rand(10, 28) * (0.7 + fx.windStrength * 0.7),
-                  alpha: nextScene.key === 'rain' ? rand(0.28, 0.5) : rand(0.42, 0.72),
-                });
-              }
-            } else if (nextScene.key === 'clear_day') {
-              for (let i = 0; i < 4; i++) {
-                clouds.push({
-                  x: rand(-width * 0.1, width * 1.1),
-                  y: rand(height * 0.1, height * 0.34),
-                  scale: rand(0.6, 1.0),
-                  speed: rand(7, 15),
-                  alpha: rand(0.22, 0.38),
-                });
-              }
+            // Clouds strictly driven by real Open-Meteo cloud_cover (0% -> spotless sky, 100% -> full overcast!)
+            const cc = safeNum(cel.cloudCover, 0);
+            const cloudCount = cc < 8 ? 0 : Math.min(10, Math.max(1, Math.round((cc / 100) * 10)));
+            for (let i = 0; i < cloudCount; i++) {
+              clouds.push({
+                x: rand(-width * 0.15, width * 1.12),
+                y: rand(height * 0.08, height * 0.40),
+                scale: rand(0.65, 1.28) * (0.75 + (cc / 100) * 0.38),
+                speed: rand(8, 25) * (0.65 + fx.windStrength * 0.72),
+                alpha: (nextScene.key === 'rain' ? rand(0.32, 0.54) : rand(0.28, 0.64)) * (0.55 + (cc / 100) * 0.45),
+              });
             }
 
-            if (nextScene.key === 'clear_night') {
-              for (let i = 0; i < 72; i++) {
-                stars.push({
-                  x: rand(0, width),
-                  y: rand(height * 0.03, height * 0.56),
-                  r: rand(0.6, 2.0),
-                  baseAlpha: rand(0.35, 0.95),
-                  speed: rand(1.1, 3.2),
-                  phase: rand(0, Math.PI * 2),
-                });
-              }
-            } else {
-              const mCount = nextScene.key === 'hot_sun' ? 34 : 22;
+            // Always seed starfield — opacity is strictly controlled by cel.starVisibility (100% weather-linked!)
+            for (let i = 0; i < 86; i++) {
+              stars.push({
+                x: rand(0, width),
+                y: rand(height * 0.03, height * 0.56),
+                r: rand(0.6, 2.05),
+                baseAlpha: rand(0.32, 0.96),
+                speed: rand(1.1, 3.2),
+                phase: rand(0, Math.PI * 2),
+              });
+            }
+
+            if (!cel.isDark && nextScene.key !== 'rain') {
+              const mCount = nextScene.key === 'hot_sun' ? 34 : 20;
               for (let i = 0; i < mCount; i++) {
                 motes.push({
                   x: rand(0, width),
@@ -2101,18 +2455,29 @@
             ctx.fillRect(0, 0, width, height);
 
             const isMob = width < 640;
+            const cel = scene.celestial || {
+              phase: scene.key === 'clear_night' ? 'night' : 'noon',
+              darkness: scene.key === 'clear_night' ? 1 : 0,
+              sunPos: { xNorm: 0.24, yNorm: 0.20, altitude: 0.85 },
+              moonPos: { xNorm: 0.20, yNorm: 0.20 },
+              sunVisibility: scene.key === 'clear_night' || scene.key === 'rain' ? 0 : 1,
+              moonVisibility: scene.key === 'clear_night' ? 1 : 0,
+              starVisibility: scene.key === 'clear_night' ? 1 : 0,
+            };
 
-            if (scene.key === 'clear_night') {
-              // Twinkling starfield
+            // Weather-gated twinkling starfield (visible ONLY when dark & clear of heavy clouds/dust/rain!)
+            if (cel.starVisibility > 0.02) {
               for (const s of stars) {
-                const a = s.baseAlpha * (0.42 + 0.58 * (0.5 + 0.5 * Math.sin(elapsed * s.speed + s.phase)));
+                const a = s.baseAlpha * cel.starVisibility * (0.42 + 0.58 * (0.5 + 0.5 * Math.sin(elapsed * s.speed + s.phase)));
                 ctx.fillStyle = 'rgba(241, 245, 255, ' + a.toFixed(3) + ')';
                 ctx.beginPath();
                 ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
                 ctx.fill();
               }
+            }
 
-              // Occasional shooting star
+            // Shooting stars only appear on genuinely clear starry nights
+            if (cel.starVisibility > 0.65) {
               if (!shootingStar && elapsed >= nextShootTime) {
                 shootingStar = {
                   x: rand(width * 0.25, width * 0.75),
@@ -2132,7 +2497,7 @@
                 if (p <= 0) shootingStar = null;
                 else {
                   const tg = ctx.createLinearGradient(shootingStar.x, shootingStar.y, shootingStar.x - shootingStar.vx * 0.22, shootingStar.y - shootingStar.vy * 0.22);
-                  tg.addColorStop(0, 'rgba(255,255,255,' + (p * 0.92).toFixed(3) + ')');
+                  tg.addColorStop(0, 'rgba(255,255,255,' + (p * 0.92 * cel.starVisibility).toFixed(3) + ')');
                   tg.addColorStop(1, 'rgba(186,230,253,0)');
                   ctx.strokeStyle = tg;
                   ctx.lineWidth = 1.9;
@@ -2143,22 +2508,29 @@
                   ctx.stroke();
                 }
               }
+            } else {
+              shootingStar = null;
+            }
 
-              // Sculpted crescent moon with pulsing halo
-              const mx = isMob ? width * 0.2 : width * 0.19;
-              const my = isMob ? height * 0.37 : height * 0.2;
+            // Dynamic crescent moon along its real sunset->sunrise arc (dimmed by clouds/dust/rain)
+            if (cel.moonVisibility > 0.04) {
+              const mx = isMob ? width * (0.18 + (cel.moonPos.xNorm - 0.14) * 0.85) : width * cel.moonPos.xNorm;
+              const my = isMob ? height * (0.30 + (cel.moonPos.yNorm - 0.18) * 0.55) : height * cel.moonPos.yNorm;
               const pulse = 0.88 + 0.12 * Math.sin(elapsed * 1.15);
+              const mv = cel.moonVisibility;
+
               const halo = ctx.createRadialGradient(mx, my, 8, mx, my, 92);
-              halo.addColorStop(0, 'rgba(224,242,254,' + (0.34 * pulse).toFixed(3) + ')');
-              halo.addColorStop(0.5, 'rgba(147,197,253,' + (0.12 * pulse).toFixed(3) + ')');
+              halo.addColorStop(0, 'rgba(224,242,254,' + (0.34 * pulse * mv).toFixed(3) + ')');
+              halo.addColorStop(0.5, 'rgba(147,197,253,' + (0.12 * pulse * mv).toFixed(3) + ')');
               halo.addColorStop(1, 'rgba(147,197,253,0)');
               ctx.fillStyle = halo;
               ctx.beginPath();
               ctx.arc(mx, my, 92, 0, Math.PI * 2);
               ctx.fill();
 
-              // True translucent-free crescent moon path (no dark eclipse disk!)
+              // True translucent-free crescent moon path
               ctx.save();
+              ctx.globalAlpha = mv;
               ctx.translate(mx, my);
               ctx.rotate(-0.42);
               ctx.fillStyle = '#f8fafc';
@@ -2168,31 +2540,50 @@
               ctx.closePath();
               ctx.fill();
               ctx.restore();
-            } else if (scene.key === 'clear_day' || scene.key === 'hot_sun' || scene.key === 'dust_wind') {
-              const sx = isMob ? width * 0.22 : width * 0.17;
-              const sy = isMob ? height * 0.38 : height * 0.2;
+            }
+
+            // Dynamic sun following real Open-Meteo sunrise->noon->afternoon->sunset arc!
+            if (cel.sunVisibility > 0.04) {
+              const sx = isMob ? width * (0.12 + (cel.sunPos.xNorm - 0.10) * 1.45) : width * cel.sunPos.xNorm;
+              const sy = isMob ? height * (0.32 + (cel.sunPos.yNorm - 0.15) * 0.58) : height * cel.sunPos.yNorm;
               const isHot = scene.key === 'hot_sun';
               const isDust = scene.key === 'dust_wind';
+              const isLowSun = cel.phase === 'dawn' || cel.phase === 'sunset';
+              const isAfternoon = cel.phase === 'afternoon';
+              const sv = cel.sunVisibility;
               const pulse = 0.88 + 0.12 * Math.sin(elapsed * 1.1);
-              const radius = isHot ? 30 : isDust ? 22 : 24;
+              const radius = isHot ? 30 : isLowSun ? 28 : isDust ? 22 : 24;
 
-              const halo = ctx.createRadialGradient(sx, sy, radius * 0.5, sx, sy, isHot ? 180 : 135);
-              halo.addColorStop(0, isDust ? 'rgba(253, 210, 128, ' + (0.48 * pulse).toFixed(3) + ')' : 'rgba(255, 248, 200, ' + (isHot ? 0.65 : 0.48) * pulse + ')');
-              halo.addColorStop(0.45, isDust ? 'rgba(235, 155, 65, 0.16)' : 'rgba(253, 214, 110, 0.18)');
+              const haloColor = isLowSun
+                ? 'rgba(255, 168, 92, ' + (0.62 * pulse * sv).toFixed(3) + ')'
+                : isDust
+                  ? 'rgba(253, 210, 128, ' + (0.48 * pulse * sv).toFixed(3) + ')'
+                  : isAfternoon
+                    ? 'rgba(255, 224, 150, ' + (0.56 * pulse * sv).toFixed(3) + ')'
+                    : 'rgba(255, 248, 200, ' + ((isHot ? 0.65 : 0.48) * pulse * sv).toFixed(3) + ')';
+              const haloMid = isLowSun
+                ? 'rgba(235, 110, 58, ' + (0.24 * sv).toFixed(3) + ')'
+                : 'rgba(253, 214, 110, ' + (0.18 * sv).toFixed(3) + ')';
+
+              const halo = ctx.createRadialGradient(sx, sy, radius * 0.5, sx, sy, isHot || isLowSun ? 185 : 138);
+              halo.addColorStop(0, haloColor);
+              halo.addColorStop(0.45, haloMid);
               halo.addColorStop(1, 'rgba(253, 214, 110, 0)');
               ctx.fillStyle = halo;
               ctx.beginPath();
-              ctx.arc(sx, sy, isHot ? 180 : 135, 0, Math.PI * 2);
+              ctx.arc(sx, sy, isHot || isLowSun ? 185 : 138, 0, Math.PI * 2);
               ctx.fill();
 
-              // Volumetric diagonal sun rays
-              if (!isDust) {
+              // Volumetric diagonal sun rays (angled warmly downward when sun is morning/afternoon/sunset)
+              if (!isDust && sv > 0.35) {
                 ctx.save();
+                const rayBaseAngle = cel.phase === 'morning' ? 0.55 : isAfternoon || isLowSun ? 0.12 : 0.25;
                 for (let i = 0; i < 4; i++) {
-                  const a = 0.25 + i * 0.24 + Math.sin(elapsed * 0.45 + i * 1.5) * 0.04;
+                  const a = rayBaseAngle + i * 0.24 + Math.sin(elapsed * 0.45 + i * 1.5) * 0.04;
                   const len = Math.max(width, height) * 0.9;
-                  const spread = isHot ? 0.09 : 0.065;
-                  ctx.fillStyle = 'rgba(255,245,212,' + ((isHot ? 0.08 : 0.05) * (0.7 + 0.3 * Math.sin(elapsed * 0.9 + i))).toFixed(3) + ')';
+                  const spread = isHot || isLowSun ? 0.088 : 0.064;
+                  const rayRGB = isLowSun ? '255,212,162,' : '255,245,212,';
+                  ctx.fillStyle = 'rgba(' + rayRGB + ((isHot ? 0.08 : isLowSun ? 0.075 : 0.05) * sv * (0.7 + 0.3 * Math.sin(elapsed * 0.9 + i))).toFixed(3) + ')';
                   ctx.beginPath();
                   ctx.moveTo(sx, sy);
                   ctx.lineTo(sx + Math.cos(a - spread) * len, sy + Math.sin(a - spread) * len);
@@ -2203,10 +2594,10 @@
                 ctx.restore();
               }
 
-              // Soft painterly sun glow (no harsh cutout circle)
+              // Soft painterly sun disc tinted warmly at sunrise/sunset
               const sunCore = ctx.createRadialGradient(sx, sy, 2, sx, sy, radius * 1.55);
-              sunCore.addColorStop(0, isDust ? 'rgba(255, 240, 196, 0.96)' : 'rgba(255, 253, 240, 1)');
-              sunCore.addColorStop(0.55, isDust ? 'rgba(250, 206, 122, 0.72)' : 'rgba(255, 236, 168, 0.75)');
+              sunCore.addColorStop(0, isLowSun ? 'rgba(255, 236, 198, ' + sv.toFixed(3) + ')' : 'rgba(255, 253, 240, ' + sv.toFixed(3) + ')');
+              sunCore.addColorStop(0.55, isLowSun ? 'rgba(255, 168, 88, ' + (0.78 * sv).toFixed(3) + ')' : isDust ? 'rgba(250, 206, 122, ' + (0.72 * sv).toFixed(3) + ')' : 'rgba(255, 236, 168, ' + (0.75 * sv).toFixed(3) + ')');
               sunCore.addColorStop(1, 'rgba(255, 214, 128, 0)');
               ctx.fillStyle = sunCore;
               ctx.beginPath();
@@ -2214,7 +2605,7 @@
               ctx.fill();
             }
 
-            // Drifting sculpted clouds
+            // Drifting sculpted clouds tinted dynamically by time of day & darkness
             if (clouds.length) {
               const dir = scene.effects.windFromEast ? -1 : 1;
               for (const c of clouds) {
@@ -2224,11 +2615,15 @@
                 ctx.save();
                 ctx.translate(c.x, c.y);
                 ctx.scale(c.scale, c.scale);
-                ctx.fillStyle = scene.key === 'rain'
-                  ? 'rgba(54, 78, 98, ' + c.alpha.toFixed(3) + ')'
-                  : scene.key === 'cloudy'
-                    ? 'rgba(226, 234, 242, ' + c.alpha.toFixed(3) + ')'
-                    : 'rgba(255, 255, 255, ' + c.alpha.toFixed(3) + ')';
+                ctx.fillStyle = cel.isDark
+                  ? (scene.key === 'rain' ? 'rgba(22, 34, 48, ' + c.alpha.toFixed(3) + ')' : 'rgba(38, 54, 78, ' + (c.alpha * 0.85).toFixed(3) + ')')
+                  : scene.key === 'rain'
+                    ? 'rgba(54, 78, 98, ' + c.alpha.toFixed(3) + ')'
+                    : cel.phase === 'sunset' || cel.phase === 'dawn'
+                      ? 'rgba(246, 198, 172, ' + (c.alpha * 0.85).toFixed(3) + ')'
+                      : scene.key === 'cloudy'
+                        ? 'rgba(226, 234, 242, ' + c.alpha.toFixed(3) + ')'
+                        : 'rgba(255, 255, 255, ' + c.alpha.toFixed(3) + ')';
                 ctx.beginPath();
                 ctx.ellipse(0, 0, 52, 16, 0, 0, Math.PI * 2);
                 ctx.ellipse(-26, -8, 28, 16, 0, 0, Math.PI * 2);
@@ -3075,11 +3470,12 @@
 
           function drawSahrawiPerson(px, groundY, sc, windDir, gustFactor, dt) {
             const isWoman = scene.key === 'cloudy' || scene.key === 'rain';
-            const isNight = scene.key === 'clear_night';
+            const isNight = scene.celestial ? scene.celestial.isDark : scene.key === 'clear_night';
+            const isCalmNight = scene.key === 'clear_night';
             const isDust = scene.key === 'dust_wind';
             const isHot = scene.key === 'hot_sun';
             const isRain = scene.key === 'rain';
-            const walking = !isNight;
+            const walking = !isCalmNight;
             const stride = walking ? walkPhase + 0.35 : elapsed * 0.5;
             const bob = walking ? Math.abs(Math.sin(stride)) * 4.0 * sc : Math.sin(elapsed * 1.1) * 1.1 * sc;
 
@@ -3574,6 +3970,8 @@
           function renderFrame(dt) {
             if (!ctx || !scene) return;
             elapsed += dt;
+            const cel = scene.celestial || { isDark: scene.key === 'clear_night', darkness: scene.key === 'clear_night' ? 1 : 0 };
+            const isDark = Boolean(cel.isDark);
             const ws = slotMetrics ? safeNum(slotMetrics.windSpeed, 12) : 12;
             const wg = slotMetrics ? safeNum(slotMetrics.windGusts, ws) : ws;
             const gustFactor = Math.max(0.18, Math.min(1.6, (wg / 52) * (0.85 + 0.28 * Math.sin(elapsed * 1.6))));
@@ -3581,7 +3979,7 @@
             const walkSpeed = scene.key === 'clear_night' ? 0 : scene.key === 'dust_wind' ? 3.8 : scene.key === 'hot_sun' ? 2.1 : 2.9;
             walkPhase += dt * walkSpeed;
 
-            const pal = PALETTES[scene.key] || PALETTES.clear_day;
+            const pal = getDynamicPalette(scene);
             const isMob = width < 640;
             const groundY = isMob ? height * 0.66 : height * 0.695;
             const charScale = isMob ? 0.88 : 1.04;
@@ -3592,11 +3990,11 @@
 
             // Guelmim iconic city entrance gate on the mid-horizon ridge!
             if (isMob) {
-              drawGuelmimGate(width * 0.50, groundY - 24, 0.58, pal, scene.key === 'clear_night');
+              drawGuelmimGate(width * 0.50, groundY - 24, 0.58, pal, isDark);
               drawPalm(width * 0.08, groundY - 8, 0.78, 0.0, pal, windDir, gustFactor);
               drawPalm(width * 0.93, groundY - 10, 0.68, 1.4, pal, windDir, gustFactor);
             } else {
-              drawGuelmimGate(width * 0.73, groundY - 4, 0.86, pal, scene.key === 'clear_night');
+              drawGuelmimGate(width * 0.73, groundY - 4, 0.86, pal, isDark);
               drawPalm(width * 0.055, groundY - 10, 0.92, 0.0, pal, windDir, gustFactor);
               drawPalm(width * 0.53, groundY - 16, 0.58, 1.6, pal, windDir, gustFactor);
               drawPalm(width * 0.935, groundY - 12, 0.78, 2.8, pal, windDir, gustFactor);
@@ -3613,7 +4011,7 @@
             if (halter && person && person.hand) {
               const sag = 22 * charScale + Math.sin(walkPhase) * 4.5 * charScale;
               ctx.save();
-              ctx.strokeStyle = scene.key === 'clear_night' ? '#94a3b8' : '#582918';
+              ctx.strokeStyle = isDark ? '#94a3b8' : '#582918';
               ctx.lineWidth = 2.1 * charScale;
               ctx.lineCap = 'round';
               ctx.beginPath();

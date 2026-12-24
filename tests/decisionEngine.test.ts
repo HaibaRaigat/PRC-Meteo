@@ -22,6 +22,7 @@ const {
   getWindDirectionArabic,
   getAqiRating,
   selectWeatherScene,
+  computeCelestialState,
   mergeOpenMeteoData,
 } = loadDecisionEngine();
 
@@ -31,6 +32,8 @@ test('Guelmim coordinates and timezone are fixed correctly', () => {
   assert.equal(GUELMIM_CONFIG.timezone, 'Africa/Casablanca');
   assert.ok(GUELMIM_CONFIG.weatherUrl.includes('latitude=28.9870'));
   assert.ok(GUELMIM_CONFIG.weatherUrl.includes('longitude=-10.0574'));
+  assert.ok(GUELMIM_CONFIG.weatherUrl.includes('cloud_cover'));
+  assert.ok(GUELMIM_CONFIG.weatherUrl.includes('daily=sunrise,sunset'));
   assert.ok(GUELMIM_CONFIG.airQualityUrl.includes('Africa%2FCasablanca'));
 });
 
@@ -218,4 +221,64 @@ test('selectWeatherScene picks the correct Guelmim desert scene and atmospheric 
   assert.equal(clearDay.key, 'clear_day');
   assert.ok(clearDay.image.includes('guelmim_clear_day_'));
   assert.equal(clearDay.effects.frost, false);
+});
+
+test('computeCelestialState tracks sun position across all times of day and gates stars 100% by weather', () => {
+  const sunriseHour = 8.0;
+  const sunsetHour = 18.5;
+
+  const dawn = computeCelestialState({ hour: 7.8, isDay: false, sunriseHour, sunsetHour, cloudCover: 5, pm10: 15 });
+  const morning = computeCelestialState({ hour: 9.5, isDay: true, sunriseHour, sunsetHour, cloudCover: 5, pm10: 15 });
+  const noon = computeCelestialState({ hour: 13.25, isDay: true, sunriseHour, sunsetHour, cloudCover: 5, pm10: 15 });
+  const afternoon = computeCelestialState({ hour: 16.0, isDay: true, sunriseHour, sunsetHour, cloudCover: 5, pm10: 15 });
+  const sunset = computeCelestialState({ hour: 18.2, isDay: true, sunriseHour, sunsetHour, cloudCover: 5, pm10: 15 });
+  const clearNight = computeCelestialState({ hour: 22.0, isDay: false, sunriseHour, sunsetHour, cloudCover: 5, pm10: 15 });
+  const cloudyNight = computeCelestialState({ hour: 22.0, isDay: false, sunriseHour, sunsetHour, cloudCover: 90, pm10: 15 });
+  const partlyCloudyNight = computeCelestialState({ hour: 22.0, isDay: false, sunriseHour, sunsetHour, cloudCover: 40, pm10: 15 });
+  const rainNight = computeCelestialState({ hour: 22.0, isDay: false, sunriseHour, sunsetHour, cloudCover: 95, pm10: 10, weatherCode: 63, precipProb: 85 });
+  const dustyNight = computeCelestialState({ hour: 22.0, isDay: false, sunriseHour, sunsetHour, cloudCover: 10, pm10: 380 });
+
+  assert.equal(dawn.phase, 'dawn');
+  assert.equal(morning.phase, 'morning');
+  assert.equal(noon.phase, 'noon');
+  assert.equal(afternoon.phase, 'afternoon');
+  assert.equal(sunset.phase, 'sunset');
+  assert.equal(clearNight.phase, 'night');
+
+  // Sun moves from right (East) -> left (West) and peaks highest at noon
+  assert.ok(morning.sunPos.xNorm > noon.sunPos.xNorm);
+  assert.ok(noon.sunPos.xNorm > afternoon.sunPos.xNorm);
+  assert.ok(afternoon.sunPos.xNorm > sunset.sunPos.xNorm);
+  assert.ok(noon.sunPos.yNorm < morning.sunPos.yNorm);
+  assert.ok(noon.sunPos.yNorm < afternoon.sunPos.yNorm);
+  assert.ok(noon.sunPos.yNorm < sunset.sunPos.yNorm);
+
+  // Stars appear strongly ONLY on clear dark nights and vanish on cloudy/rainy/heavily dusty nights or daytime
+  assert.equal(morning.starVisibility, 0);
+  assert.equal(noon.starVisibility, 0);
+  assert.equal(afternoon.starVisibility, 0);
+  assert.ok(clearNight.starVisibility > 0.88);
+  assert.ok(partlyCloudyNight.starVisibility > 0.25 && partlyCloudyNight.starVisibility < 0.65);
+  assert.equal(cloudyNight.starVisibility, 0);
+  assert.equal(rainNight.starVisibility, 0);
+  assert.equal(dustyNight.starVisibility, 0);
+
+  // Night darkness applies across ALL night weather states (including dusty & cloudy nights)
+  assert.equal(clearNight.isDark, true);
+  assert.equal(cloudyNight.isDark, true);
+  assert.equal(rainNight.isDark, true);
+  assert.equal(dustyNight.isDark, true);
+
+  // Scene labels accurately describe night dust, night clouds, and afternoon/sunset
+  const nightDustScene = selectWeatherScene({ hour: 23, isDay: false, sunriseHour, sunsetHour, cloudCover: 10, pm10: 380, windSpeed: 38, windGusts: 62 });
+  assert.equal(nightDustScene.key, 'dust_wind');
+  assert.equal(nightDustScene.celestial.isDark, true);
+  assert.equal(nightDustScene.celestial.sunVisibility, 0);
+  assert.equal(nightDustScene.label, 'ليل مغبر برياح شركي');
+
+  const nightCloudyScene = selectWeatherScene({ hour: 23, isDay: false, sunriseHour, sunsetHour, cloudCover: 85, pm10: 20, windSpeed: 10, windGusts: 16 });
+  assert.equal(nightCloudyScene.key, 'cloudy');
+  assert.equal(nightCloudyScene.celestial.isDark, true);
+  assert.equal(nightCloudyScene.celestial.starVisibility, 0);
+  assert.equal(nightCloudyScene.label, 'ليل غائم فوق كلميم');
 });
