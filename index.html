@@ -301,8 +301,99 @@
               class="w-full h-full object-cover scale-[1.18]"
             />
           </div>
-          <h1 dir="ltr" class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 whitespace-nowrap truncate">
-            PRC-RADAR
+          <h1 dir="ltr" class="flex items-center shrink-0 m-0 leading-none">
+            <span class="sr-only">PRC-RADAR</span>
+            <svg
+              width="202"
+              height="35"
+              viewBox="0 0 372 64"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+              class="h-7 sm:h-9 w-auto block shrink-0"
+              style="overflow: visible;"
+            >
+              <defs>
+                <!-- Metallic silver letterface gradient -->
+                <linearGradient id="prcSilver" x1="0" y1="15" x2="0" y2="57" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFFFFF" />
+                  <stop offset="48%" stop-color="#E2E8F0" />
+                  <stop offset="100%" stop-color="#BAC5D3" />
+                </linearGradient>
+                <!-- Rich brushed gold rim gradient -->
+                <linearGradient id="prcGoldRim" x1="0" y1="12" x2="0" y2="58" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#E8CB7D" />
+                  <stop offset="45%" stop-color="#C89E44" />
+                  <stop offset="100%" stop-color="#9A7225" />
+                </linearGradient>
+                <!-- Dynamic orbital swoosh gold gradient -->
+                <linearGradient id="prcSwooshGold" x1="200" y1="52" x2="358" y2="4" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#9E7423" />
+                  <stop offset="35%" stop-color="#DFBA63" />
+                  <stop offset="72%" stop-color="#F6E1A1" />
+                  <stop offset="100%" stop-color="#C49A3E" />
+                </linearGradient>
+                <!-- Soft navy drop shadow so silver+gold reads crisply on light header -->
+                <filter id="prcBadgeShadow" x="-4%" y="-12%" width="108%" height="130%">
+                  <feDropShadow dx="0" dy="1.2" stdDeviation="1.1" flood-color="#0F172A" flood-opacity="0.32" />
+                </filter>
+                <!-- Exact wide chamfered aerospace letterforms -->
+                <g id="prcLetters">
+                  <!-- P -->
+                  <path fill-rule="evenodd" d="M10 16 H33 C40 16 43 20 43 26 V30 C43 36 40 40 33 40 H18 V56 H10 Z M18 23.5 V32.5 H31.5 C34.2 32.5 35.4 31 35.4 28 C35.4 25 34.2 23.5 31.5 23.5 Z" />
+                  <!-- R -->
+                  <path fill-rule="evenodd" d="M51 16 H75 C82 16 85 20 85 26 V29.5 C85 34.5 82.5 38 77.5 39 L86.5 56 H77.5 L69.5 39.8 H59 V56 H51 Z M59 23.5 V32.5 H73.5 C76.2 32.5 77.4 31 77.4 28 C77.4 25 76.2 23.5 73.5 23.5 Z" />
+                  <!-- C -->
+                  <path d="M126 24.5 H108 C103.5 24.5 101.8 27 101.8 36 C101.8 45 103.5 47.5 108 47.5 H126 V56 H106 C97 56 93.2 50 93.2 36 C93.2 22 97 16 106 16 H126 Z" />
+                  <!-- Hyphen -->
+                  <rect x="134" y="32" width="16" height="8" rx="1.8" />
+                  <!-- R -->
+                  <path fill-rule="evenodd" d="M158 16 H182 C189 16 192 20 192 26 V29.5 C192 34.5 189.5 38 184.5 39 L193.5 56 H184.5 L176.5 39.8 H166 V56 H158 Z M166 23.5 V32.5 H180.5 C183.2 32.5 184.4 31 184.4 28 C184.4 25 183.2 23.5 180.5 23.5 Z" />
+                  <!-- A (first) -->
+                  <path fill-rule="evenodd" d="M214.5 16 H223.5 L240 56 H231 L227.6 47.2 H210.4 L207 56 H198 Z M219 25.5 L213 40 H225 Z" />
+                  <!-- D -->
+                  <path fill-rule="evenodd" d="M247 16 H267 C276.5 16 281.5 22 281.5 36 C281.5 50 276.5 56 267 56 H247 Z M255 24 V48 H266 C271.2 48 273.3 44.5 273.3 36 C273.3 27.5 271.2 24 266 24 Z" />
+                  <!-- A (second) -->
+                  <path fill-rule="evenodd" d="M303.5 16 H312.5 L329 56 H320 L316.6 47.2 H299.4 L296 56 H287 Z M308 25.5 L302 40 H314 Z" />
+                  <!-- R (final) -->
+                  <path fill-rule="evenodd" d="M334 16 H356.5 C363.2 16 366.2 20 366.2 26 V29.5 C366.2 34.5 363.8 38 359 39 L367.5 56 H358.8 L351 39.8 H341.8 V56 H334 Z M341.8 23.5 V32.5 H355.2 C357.8 32.5 359 31 359 28 C359 25 357.8 23.5 355.2 23.5 Z" />
+                </g>
+              </defs>
+
+              <g filter="url(#prcBadgeShadow)">
+                <!-- Pass 1: subtle dark navy outer definition line -->
+                <use href="#prcLetters" fill="#0F172A" stroke="#1E293B" stroke-width="5.6" stroke-linejoin="round" />
+                <!-- Pass 2: brushed gold metallic outline -->
+                <use href="#prcLetters" fill="url(#prcGoldRim)" stroke="url(#prcGoldRim)" stroke-width="3.6" stroke-linejoin="round" />
+                <!-- Pass 3: crisp brushed silver letterface -->
+                <use href="#prcLetters" fill="url(#prcSilver)" />
+
+                <!-- Signature gold curved swoosh 1 (across first A toward D) -->
+                <path
+                  d="M207 49.5 C216 40.5 227 31 241.5 21.5 C231 34 221 44.5 211.5 54 Z"
+                  fill="url(#prcSwooshGold)"
+                  stroke="#1E293B"
+                  stroke-width="1.3"
+                  stroke-linejoin="round"
+                />
+                <!-- Signature gold curved swoosh 2 (sweeping across second A & soaring past top of R) -->
+                <path
+                  d="M294 50.5 C312 37.5 337 22.5 367.5 2.5 C345 25.5 322 41.5 301.5 55.2 Z"
+                  fill="url(#prcSwooshGold)"
+                  stroke="#1E293B"
+                  stroke-width="1.35"
+                  stroke-linejoin="round"
+                />
+                <!-- Crisp inner light highlight sheen along large swoosh -->
+                <path
+                  d="M300 50.2 C317 37.8 339 24 361 8.5"
+                  stroke="#FFF7DF"
+                  stroke-width="1.05"
+                  stroke-linecap="round"
+                  opacity="0.82"
+                />
+              </g>
+            </svg>
           </h1>
         </div>
 
