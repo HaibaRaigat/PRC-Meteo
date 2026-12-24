@@ -1,0 +1,175 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+
+function loadDecisionEngine() {
+  const htmlPath = path.resolve(process.cwd(), 'index.html');
+  const html = fs.readFileSync(htmlPath, 'utf8');
+  const match = html.match(/<script id="decision-engine">([\s\S]*?)<\/script>/);
+  assert.ok(match, 'Expected <script id="decision-engine"> in index.html');
+
+  const moduleObj: { exports: Record<string, any> } = { exports: {} };
+  const context = vm.createContext({ module: moduleObj, exports: moduleObj.exports, Map, Math, Number, Boolean, Array, parseInt });
+  vm.runInContext(match[1], context, { filename: 'index.html#decision-engine' });
+  return moduleObj.exports;
+}
+
+const {
+  GUELMIM_CONFIG,
+  evaluateGuelmimDecision,
+  getWindDirectionArabic,
+  getAqiRating,
+  mergeOpenMeteoData,
+} = loadDecisionEngine();
+
+test('Guelmim coordinates and timezone are fixed correctly', () => {
+  assert.equal(GUELMIM_CONFIG.latitude, 28.9870);
+  assert.equal(GUELMIM_CONFIG.longitude, -10.0574);
+  assert.equal(GUELMIM_CONFIG.timezone, 'Africa/Casablanca');
+  assert.ok(GUELMIM_CONFIG.weatherUrl.includes('latitude=28.9870'));
+  assert.ok(GUELMIM_CONFIG.weatherUrl.includes('longitude=-10.0574'));
+  assert.ok(GUELMIM_CONFIG.airQualityUrl.includes('Africa%2FCasablanca'));
+});
+
+test('Going-out decision: GREEN when PM10 < 50 and wind < 25', () => {
+  const res = evaluateGuelmimDecision({ temp: 22, pm10: 32, windSpeed: 14, windGusts: 21, uv: 4, precipProb: 5, isDay: true });
+  assert.equal(res.decision.level, 'go');
+  assert.equal(res.decision.title, 'اخرج براحتك');
+  assert.equal(res.clothing.needsWindbreaker, false);
+});
+
+test('Going-out decision: ORANGE when PM10 is 50-100 or gusts 25-40 or windSpeed >= 25', () => {
+  const dust50 = evaluateGuelmimDecision({ temp: 22, pm10: 50, windSpeed: 10, windGusts: 15, uv: 2, precipProb: 0, isDay: true });
+  assert.equal(dust50.decision.level, 'caution');
+  assert.equal(dust50.decision.title, 'اخرج بحذر');
+
+  const dust100 = evaluateGuelmimDecision({ temp: 22, pm10: 100, windSpeed: 10, windGusts: 15, uv: 2, precipProb: 0, isDay: true });
+  assert.equal(dust100.decision.level, 'caution');
+
+  const gusts32 = evaluateGuelmimDecision({ temp: 22, pm10: 25, windSpeed: 18, windGusts: 32, uv: 2, precipProb: 0, isDay: true });
+  assert.equal(gusts32.decision.level, 'caution');
+
+  const gusts40 = evaluateGuelmimDecision({ temp: 22, pm10: 25, windSpeed: 20, windGusts: 40, uv: 2, precipProb: 0, isDay: true });
+  assert.equal(gusts40.decision.level, 'caution');
+
+  const wind25 = evaluateGuelmimDecision({ temp: 22, pm10: 25, windSpeed: 25, windGusts: 24, uv: 2, precipProb: 0, isDay: true });
+  assert.equal(wind25.decision.level, 'caution');
+});
+
+test('Going-out decision: RED when PM10 > 100 or windGusts > 40', () => {
+  const heavyDust = evaluateGuelmimDecision({ temp: 28, pm10: 105, windSpeed: 15, windGusts: 20, uv: 6, precipProb: 0, isDay: true });
+  assert.equal(heavyDust.decision.level, 'avoid');
+  assert.equal(heavyDust.decision.title, 'يُفضّل البقاء بالداخل');
+  assert.ok(heavyDust.decision.reason.includes('شركي'));
+
+  const highGusts = evaluateGuelmimDecision({ temp: 18, pm10: 30, windSpeed: 28, windGusts: 44, uv: 2, precipProb: 10, isDay: true });
+  assert.equal(highGusts.decision.level, 'avoid');
+  assert.equal(highGusts.clothing.needsWindbreaker, true);
+  assert.equal(highGusts.clothing.windbreakerText, 'يُنصح بطبقة خارجية واقية من الرياح (Coupe-vent)');
+});
+
+test('Clothing recommendations match all Guelmim temperature brackets', () => {
+  assert.equal(
+    evaluateGuelmimDecision({ temp: 9, pm10: 20, windSpeed: 10 }).clothing.title,
+    'لباس شتوي ثقيل (معطف أو سترة سميكة)'
+  );
+  assert.equal(
+    evaluateGuelmimDecision({ temp: 12, pm10: 20, windSpeed: 10 }).clothing.title,
+    'لباس متوسط (سترة خفيفة أو هودي، الجو بارد نسبياً)'
+  );
+  assert.equal(
+    evaluateGuelmimDecision({ temp: 18.5, pm10: 20, windSpeed: 10 }).clothing.title,
+    'لباس متوسط (سترة خفيفة أو هودي، الجو بارد نسبياً)'
+  );
+  assert.equal(
+    evaluateGuelmimDecision({ temp: 19, pm10: 20, windSpeed: 10 }).clothing.title,
+    'لباس خفيف ومريح (قميص بأكمام طويلة أو تيشيرت)'
+  );
+  assert.equal(
+    evaluateGuelmimDecision({ temp: 25, pm10: 20, windSpeed: 10 }).clothing.title,
+    'لباس خفيف ومريح (قميص بأكمام طويلة أو تيشيرت)'
+  );
+  assert.equal(
+    evaluateGuelmimDecision({ temp: 26, pm10: 20, windSpeed: 10 }).clothing.title,
+    'لباس صيفي خفيف وقطني بألوان فاتحة'
+  );
+});
+
+test('Accessories logic matches UV, PM10, wind, and rain thresholds', () => {
+  const calmNight = evaluateGuelmimDecision({ temp: 16, pm10: 25, windSpeed: 10, windGusts: 15, uv: 0, precipProb: 10, isDay: false });
+  assert.equal(calmNight.accessories.every((a: any) => !a.needed), true);
+
+  const highUvDay = evaluateGuelmimDecision({ temp: 27, pm10: 30, windSpeed: 10, windGusts: 15, uv: 6.5, precipProb: 0, isDay: true });
+  const byIdHigh = Object.fromEntries(highUvDay.accessories.map((a: any) => [a.id, a]));
+  assert.equal(byIdHigh.sunglasses.needed, true);
+  assert.equal(byIdHigh.sunglasses.status, 'ضرورية');
+  assert.equal(byIdHigh.sunscreen.needed, true);
+  assert.equal(byIdHigh.sunscreen.status, 'يُنصح به');
+  assert.equal(byIdHigh.mask.needed, false);
+  assert.equal(byIdHigh.umbrella.needed, false);
+
+  const dustyEvening = evaluateGuelmimDecision({ temp: 20, pm10: 85, windSpeed: 18, windGusts: 26, uv: 0, precipProb: 45, isDay: false });
+  const byIdDust = Object.fromEntries(dustyEvening.accessories.map((a: any) => [a.id, a]));
+  assert.equal(byIdDust.sunglasses.needed, true);
+  assert.equal(byIdDust.sunglasses.status, 'مفيدة لحماية العين من الغبار');
+  assert.equal(byIdDust.mask.needed, true);
+  assert.equal(byIdDust.mask.status, 'موصى بها');
+  assert.equal(byIdDust.umbrella.needed, true);
+  assert.equal(byIdDust.umbrella.status, 'خذها معك');
+  assert.equal(byIdDust.sunscreen.needed, false);
+});
+
+test('Wind direction highlights east/southeast Chergui wind accurately', () => {
+  assert.equal(getWindDirectionArabic(0), 'شمالية');
+  assert.equal(getWindDirectionArabic(90), 'شرقية (شركي)');
+  assert.equal(getWindDirectionArabic(135), 'جنوبية شرقية (شركي)');
+  assert.equal(getWindDirectionArabic(270), 'غربية');
+  assert.equal(getAqiRating(35).label, 'ممتاز');
+  assert.equal(getAqiRating(120).label, 'غير صحي للحساسين');
+});
+
+test('mergeOpenMeteoData aligns 48 hours by timestamp and computes preset indices', () => {
+  const times: string[] = [];
+  for (let d = 24; d <= 25; d++) {
+    for (let h = 0; h < 24; h++) {
+      times.push(`2026-12-${d}T${String(h).padStart(2, '0')}:00`);
+    }
+  }
+  const weatherJson = {
+    current: { temperature_2m: 23.4, apparent_temperature: 22.8, relative_humidity_2m: 40, wind_speed_10m: 12, wind_gusts_10m: 19, wind_direction_10m: 95, uv_index: 4.5, weather_code: 0, is_day: 1 },
+    hourly: {
+      time: times,
+      temperature_2m: times.map((_, i) => 15 + (i % 12)),
+      apparent_temperature: times.map((_, i) => 14 + (i % 12)),
+      relative_humidity_2m: times.map(() => 45),
+      wind_speed_10m: times.map(() => 15),
+      wind_gusts_10m: times.map(() => 22),
+      wind_direction_10m: times.map(() => 315),
+      uv_index: times.map(() => 2),
+      precipitation_probability: times.map(() => 10),
+      weather_code: times.map(() => 1),
+      is_day: times.map((_, i) => ((i % 24) >= 7 && (i % 24) < 19 ? 1 : 0)),
+    },
+  };
+  const aqJson = {
+    current: { pm10: 61, pm2_5: 22.5, us_aqi: 78, dust: 48 },
+    hourly: {
+      time: [...times].reverse(), // verify Map alignment regardless of order
+      pm10: times.map(() => 30),
+      pm2_5: times.map(() => 12),
+      us_aqi: times.map(() => 42),
+      dust: times.map(() => 20),
+    },
+  };
+
+  const merged = mergeOpenMeteoData(weatherJson, aqJson, '2026-12-24T11:00');
+  assert.equal(merged.hourly.length, 48);
+  assert.equal(merged.nowIndex, 11);
+  assert.equal(merged.hourly[11].temp, 23.4);
+  assert.equal(merged.hourly[11].pm10, 61);
+  assert.equal(merged.presets.today17, 17);
+  assert.equal(merged.presets.tomorrow08, 32);
+  assert.equal(merged.presets.tomorrow14, 38);
+});

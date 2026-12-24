@@ -1,0 +1,6 @@
+{
+  "name": "مستشار طقس كلميم",
+  "description": "مستشار يومي ذكي للطقس والغبار مخصص لمدينة كلميم، المغرب: يخبرك فوراً هل تخرج الآن أم لا، وماذا ترتدي، وكيف تخطط لمشوارك.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

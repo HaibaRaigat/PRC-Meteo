@@ -1,0 +1,1701 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PRC-RADAR — قرار الخروج والملابس والغبار لكلميم</title>
+    <meta
+      name="description"
+      content="مستشار يومي ذكي للطقس والغبار مخصص لمدينة كلميم، المغرب: يخبرك فوراً هل تخرج الآن أم لا، وماذا ترتدي، وكيف تخطط لمشوارك."
+    />
+    <meta property="og:title" content="PRC-RADAR" />
+    <meta
+      property="og:description"
+      content="مستشار يومي ذكي للطقس والغبار مخصص لمدينة كلميم، المغرب: يخبرك فوراً هل تخرج الآن أم لا، وماذا ترتدي، وكيف تخطط لمشوارك."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#FFFFFF" />
+
+    <!-- Google Fonts: Cairo & Tajawal -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      if (typeof tailwind !== 'undefined') {
+        tailwind.config = {
+          theme: {
+            extend: {
+              fontFamily: {
+                sans: ['Cairo', 'Tajawal', 'system-ui', '-apple-system', 'sans-serif'],
+              },
+              boxShadow: {
+                card: '0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -14px rgba(15, 23, 42, 0.10)',
+                soft: '0 1px 2px rgba(15, 23, 42, 0.05)',
+              },
+            },
+          },
+        };
+      }
+    </script>
+
+    <style>
+      :root {
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --ink: #0f172a;
+        --muted: #64748b;
+        --border: #e2e8f0;
+        --sky: #0284c7;
+        --go-ink: #047857;
+        --go-bg: #ecfdf5;
+        --go-border: #a7f3d0;
+        --caution-ink: #b45309;
+        --caution-bg: #fffbeb;
+        --caution-border: #fde68a;
+        --avoid-ink: #b91c1c;
+        --avoid-bg: #fef2f2;
+        --avoid-border: #fecaca;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        font-family: 'Cairo', 'Tajawal', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        background-color: var(--bg);
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: linear-gradient(180deg, #f1f5f9 0%, #f8fafc 220px, #f8fafc 100%);
+        overflow-x: hidden;
+      }
+
+      .tabular {
+        font-variant-numeric: tabular-nums lining-nums;
+      }
+
+      .card-surface {
+        background: var(--surface);
+        border: 1px solid rgba(226, 232, 240, 0.9);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 26px -18px rgba(15, 23, 42, 0.14);
+        border-radius: 20px;
+      }
+
+      .decision-card {
+        transition: background-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+          border-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+          color 220ms cubic-bezier(0.16, 1, 0.3, 1);
+        border-radius: 22px;
+        border: 1px solid var(--border);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 30px -18px rgba(15, 23, 42, 0.16);
+      }
+
+      .decision-go {
+        background: linear-gradient(135deg, #ecfdf5 0%, #f0f9ff 52%, #ffffff 100%);
+        border-color: var(--go-border);
+      }
+
+      .decision-caution {
+        background: linear-gradient(135deg, #fffbeb 0%, #fff7ed 50%, #ffffff 100%);
+        border-color: var(--caution-border);
+      }
+
+      .decision-avoid {
+        background: linear-gradient(135deg, #fef2f2 0%, #fff1f2 48%, #ffffff 100%);
+        border-color: var(--avoid-border);
+      }
+
+      .header-glass {
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid rgba(226, 232, 240, 0.9);
+      }
+
+      /* Custom RTL Range Slider */
+      input[type='range'].hour-slider {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        height: 44px;
+        background: transparent;
+        cursor: pointer;
+        margin: 0;
+        padding: 0;
+      }
+
+      input[type='range'].hour-slider:focus {
+        outline: none;
+      }
+
+      input[type='range'].hour-slider::-webkit-slider-runnable-track {
+        height: 8px;
+        border-radius: 999px;
+        background: var(--slider-track, linear-gradient(to left, #0284c7 0%, #e2e8f0 0%));
+      }
+
+      input[type='range'].hour-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 24px;
+        height: 24px;
+        margin-top: -8px;
+        border-radius: 999px;
+        background: #0f172a;
+        border: 3px solid #ffffff;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.28);
+        transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      input[type='range'].hour-slider:hover::-webkit-slider-thumb,
+      input[type='range'].hour-slider:active::-webkit-slider-thumb {
+        transform: scale(1.12);
+      }
+
+      input[type='range'].hour-slider:focus-visible::-webkit-slider-thumb {
+        box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.28), 0 2px 8px rgba(15, 23, 42, 0.28);
+      }
+
+      input[type='range'].hour-slider::-moz-range-track {
+        height: 8px;
+        border-radius: 999px;
+        background: #e2e8f0;
+      }
+
+      input[type='range'].hour-slider::-moz-range-thumb {
+        width: 24px;
+        height: 24px;
+        border-radius: 999px;
+        background: #0f172a;
+        border: 3px solid #ffffff;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.28);
+      }
+
+      .preset-btn {
+        min-height: 44px;
+        transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+          color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+          border-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+          transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .preset-btn:active {
+        transform: scale(0.98);
+      }
+
+      .preset-btn-active {
+        background-color: #0f172a;
+        color: #ffffff;
+        border-color: #0f172a;
+        box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.35);
+      }
+
+      .preset-btn-idle {
+        background-color: #f8fafc;
+        color: #334155;
+        border-color: #e2e8f0;
+      }
+
+      .preset-btn-idle:hover {
+        background-color: #f1f5f9;
+        border-color: #cbd5e1;
+        color: #0f172a;
+      }
+
+      .chart-tab {
+        min-height: 36px;
+        transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+          color 160ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .acc-card {
+        transition: border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+          background-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .fade-in {
+        animation: fadeIn 240ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes spinSlow {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .animate-spin-smooth {
+        animation: spinSlow 0.9s linear infinite;
+      }
+
+      .chart-bar-btn {
+        cursor: pointer;
+        transition: opacity 150ms ease;
+      }
+
+      .chart-bar-btn:hover {
+        opacity: 0.85;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+
+      /* Safe utility fallback if CDN is blocked */
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+    </style>
+  </head>
+  <body class="text-slate-900 font-sans antialiased">
+    <!-- Sticky Header (compact mobile height <= 15%) -->
+    <header class="header-glass sticky top-0 z-30">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <div
+            class="w-10 h-10 rounded-xl bg-sky-50 border border-sky-100 text-sky-700 flex items-center justify-center shrink-0"
+            aria-hidden="true"
+          >
+            <!-- Minimal Guelmim Sun & Dune Logo Mark -->
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="9" r="3.5" fill="#FDE68A" stroke="#D97706" />
+              <path d="M12 2.5v1.5M5.3 5.3l1 1M18.7 5.3l-1 1M2.5 12h1.5M20 12h1.5" stroke="#D97706" />
+              <path d="M3 18.5c3-2.5 6-2.5 9 0s6 2.5 9 0" stroke="#0284C7" />
+              <path d="M5 21c2.5-1.6 4.8-1.6 7 0s4.5 1.6 7 0" stroke="#0369A1" opacity="0.7" />
+            </svg>
+          </div>
+          <h1 dir="ltr" class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 whitespace-nowrap truncate">
+            PRC-RADAR
+          </h1>
+        </div>
+
+        <div class="flex items-center gap-3 sm:gap-4 shrink-0">
+          <div id="lastUpdatedWrap" class="hidden sm:flex flex-col items-end leading-tight text-right">
+            <span class="text-[11px] font-medium text-slate-500">آخر تحديث مباشر</span>
+            <span id="lastUpdatedDesktop" class="text-xs font-semibold text-slate-700 tabular">—</span>
+          </div>
+          <button
+            id="refreshBtn"
+            type="button"
+            aria-label="تحديث بيانات الطقس وجودة الهواء"
+            class="min-h-[40px] min-w-[40px] sm:px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:scale-[0.98] text-slate-700 hover:text-slate-900 text-xs font-semibold flex items-center justify-center gap-1.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+          >
+            <svg id="refreshIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+              <path d="M21 3v6h-6" />
+            </svg>
+            <span class="hidden sm:inline whitespace-nowrap">تحديث</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 pb-10">
+      <!-- Mobile live timestamp row -->
+      <div id="lastUpdatedMobileRow" class="sm:hidden flex items-center justify-between text-xs text-slate-500 mb-3 px-1">
+        <span>كلميم، المغرب</span>
+        <span class="tabular" id="lastUpdatedMobile">جاري التحميل...</span>
+      </div>
+
+      <!-- OFFICIAL NANOSATELLITE MISSION BANNER -->
+      <section
+        aria-label="بطاقة القمر الصناعي 261225-ID12"
+        class="relative overflow-hidden rounded-[22px] border border-slate-800/90 mb-5 sm:mb-6 shadow-card bg-[#020617] text-white"
+      >
+        <div class="flex flex-col sm:flex-row sm:items-stretch">
+          <!-- Right column (RTL start): Clear institutional copy -->
+          <div class="flex-1 px-5 py-5 sm:px-8 sm:py-6 flex flex-col justify-center min-w-0">
+            <p class="text-[11px] sm:text-xs font-semibold text-sky-300/95 tracking-wide mb-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              <span dir="ltr" class="whitespace-nowrap inline-block">Personal Reconnaissance Center</span>
+              <span class="text-sky-400/60" aria-hidden="true">·</span>
+              <span dir="ltr" class="whitespace-nowrap inline-block">Pôle Météorologie</span>
+            </p>
+            <h2 class="text-lg sm:text-2xl font-extrabold text-white leading-snug tracking-tight mb-2" style="text-wrap: balance;">
+              القمر الصناعي <span dir="ltr" class="whitespace-nowrap inline-block tabular text-sky-300">261225-ID12</span>
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-200/95 leading-relaxed mb-3.5 max-w-xl">
+              خدمة تابعة لـ <strong class="font-bold text-white" dir="ltr">ElHAIBA RAIGAT</strong>، تلتقط معلوماتها من القمر الذي تم إطلاقه سنة <strong class="font-bold text-white tabular">2025</strong> في خطوة لتعزيز الرصد الخاص بالطقس.
+            </p>
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] sm:text-xs text-slate-300/90 tabular border-t border-white/15 pt-2.5">
+              <span>المُعرّف: <strong class="text-white font-semibold" dir="ltr">261225-ID12</strong></span>
+              <span class="text-white/30" aria-hidden="true">·</span>
+              <span>سنة الإطلاق: <strong class="text-white font-semibold">2025</strong></span>
+              <span class="text-white/30" aria-hidden="true">·</span>
+              <span>قمر صناعي مدمج</span>
+            </div>
+          </div>
+
+          <!-- Left column (RTL end): Complete, uncropped compact CubeSat photograph fading softly into #020617 -->
+          <div class="relative w-full sm:w-[300px] md:w-[360px] lg:w-[400px] h-[168px] sm:h-auto sm:min-h-[196px] shrink-0 overflow-hidden bg-gradient-to-b from-[#020617] via-[#040c1d] to-[#081730]">
+            <img
+              src="/src/assets/images/nanosatellite_orbit_banner_1798113566287.jpg"
+              alt="تصميم واقعي للقمر الصناعي الصغير 261225-ID12 في مداره حول الأرض"
+              referrerpolicy="no-referrer"
+              onerror="this.style.display='none'"
+              class="w-full h-full object-contain object-center"
+            />
+            <!-- Subtle edge blend into banner background so frame feels seamless -->
+            <div
+              aria-hidden="true"
+              class="hidden sm:block absolute inset-y-0 right-0 w-16 pointer-events-none"
+              style="background: linear-gradient(to left, #020617 0%, rgba(2, 6, 23, 0) 100%);"
+            ></div>
+            <div
+              aria-hidden="true"
+              class="sm:hidden absolute inset-x-0 top-0 h-10 pointer-events-none"
+              style="background: linear-gradient(to bottom, #020617 0%, rgba(2, 6, 23, 0) 100%);"
+            ></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LOADING STATE -->
+      <section id="loadingState" aria-live="polite" class="space-y-4">
+        <div class="card-surface p-8 sm:p-12 flex flex-col items-center justify-center text-center">
+          <div class="w-12 h-12 rounded-2xl bg-sky-50 border border-sky-100 flex items-center justify-center mb-4">
+            <svg class="animate-spin-smooth text-sky-600" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+            </svg>
+          </div>
+          <h2 class="text-lg font-bold text-slate-900 mb-1">جاري جلب بيانات طقس كلميم</h2>
+          <p class="text-sm text-slate-500 max-w-sm">
+            نقرأ الآن حالة الجو ومستوى الغبار والرياح مباشرة من محطة Open-Meteo...
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" aria-hidden="true">
+          <div class="card-surface h-28 animate-pulse bg-slate-100/80"></div>
+          <div class="card-surface h-28 animate-pulse bg-slate-100/80"></div>
+          <div class="card-surface h-28 animate-pulse bg-slate-100/80"></div>
+          <div class="card-surface h-28 animate-pulse bg-slate-100/80"></div>
+        </div>
+      </section>
+
+      <!-- ERROR STATE -->
+      <section id="errorState" role="alert" class="hidden">
+        <div class="card-surface p-8 sm:p-12 max-w-xl mx-auto text-center border-red-200 bg-red-50/40">
+          <div class="w-14 h-14 rounded-2xl bg-red-100 text-red-700 flex items-center justify-center mx-auto mb-4">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 2l20 20" />
+              <path d="M8.5 16.5a5 5 0 0 1 7 0" />
+              <path d="M5 12.859a10 10 0 0 1 5.17-2.69" />
+              <path d="M19 12.859a10 10 0 0 0-2.007-1.523" />
+              <path d="M2 8.82a15 15 0 0 1 4.177-2.643" />
+              <path d="M22 8.82a15 15 0 0 0-11.288-3.764" />
+              <path d="M12 20h.01" />
+            </svg>
+          </div>
+          <h2 class="text-xl font-extrabold text-slate-900 mb-2">تعذّر الاتصال بخدمة الطقس</h2>
+          <p id="errorMessage" class="text-sm text-slate-600 leading-relaxed mb-6">
+            يبدو أن الاتصال بالإنترنت منقطع أو أن خدمة Open-Meteo لا تستجيب حالياً. تأكد من اتصالك بالشبكة ثم أعد المحاولة.
+          </p>
+          <button
+            id="retryBtn"
+            type="button"
+            class="min-h-[46px] px-6 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white text-sm font-bold inline-flex items-center justify-center gap-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+              <path d="M21 3v6h-6" />
+            </svg>
+            إعادة المحاولة
+          </button>
+        </div>
+      </section>
+
+      <!-- MAIN DASHBOARD -->
+      <div id="dashboard" class="hidden space-y-5 sm:space-y-6 fade-in">
+        <!-- Inline subtle notice if refresh failed while cached data is shown -->
+        <div
+          id="inlineRefreshWarning"
+          role="status"
+          class="hidden rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-medium text-amber-800 flex items-center justify-between gap-3"
+        >
+          <span>تعذّر تحديث البيانات الآن — نعرض آخر قراءة تم تحميلها بنجاح.</span>
+          <button id="inlineRetryBtn" type="button" class="font-bold underline underline-offset-2 whitespace-nowrap">
+            حاول مجدداً
+          </button>
+        </div>
+
+        <!-- 1. HERO: Decision Card + Clothing Advice -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch" aria-label="القرار الرئيسي وتوصية الملابس">
+          <!-- Main Going-Out Decision Card -->
+          <article id="decisionCard" class="lg:col-span-7 decision-card decision-go p-5 sm:p-7 flex flex-col justify-between gap-5">
+            <div class="flex items-start justify-between gap-4">
+              <div class="min-w-0">
+                <p id="selectedContextMeta" class="text-xs sm:text-sm font-medium text-slate-600 tabular mb-2.5">
+                  الآن · كلميم، المغرب
+                </p>
+                <div class="flex items-center gap-3">
+                  <div id="decisionIconBox" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center shrink-0" aria-hidden="true"></div>
+                  <div class="min-w-0">
+                    <span id="decisionLevelLabel" class="block text-xs font-bold mb-0.5">قرار الخروج</span>
+                    <h2 id="decisionTitle" class="text-2xl sm:text-3xl font-extrabold leading-tight tracking-tight text-slate-900">
+                      اخرج براحتك
+                    </h2>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Current / Selected Temperature Block -->
+              <div class="text-left shrink-0 flex flex-col items-end">
+                <div class="flex items-center gap-2">
+                  <span id="weatherConditionIcon" class="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center" aria-hidden="true"></span>
+                  <span id="mainTemp" class="text-4xl sm:text-5xl font-extrabold text-slate-900 tabular leading-none tracking-tight">--°</span>
+                </div>
+                <span id="weatherConditionText" class="text-xs sm:text-sm font-semibold text-slate-600 mt-1.5 whitespace-nowrap">
+                  —
+                </span>
+              </div>
+            </div>
+
+            <div class="space-y-4">
+              <p id="decisionReason" class="text-sm sm:text-base text-slate-700 leading-relaxed font-medium">
+                —
+              </p>
+
+              <!-- Quiet unboxed inline telemetry summary strip (zero pills) -->
+              <div class="pt-4 border-t border-slate-900/10 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs sm:text-sm text-slate-700 tabular">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-slate-500">الإحساس:</span>
+                  <strong id="metaFeelsLike" class="font-bold text-slate-900">--°</strong>
+                </div>
+                <span class="text-slate-300" aria-hidden="true">·</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-slate-500">الغبار PM10:</span>
+                  <strong id="metaPm10" class="font-bold text-slate-900">-- µg/m³</strong>
+                </div>
+                <span class="text-slate-300" aria-hidden="true">·</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-slate-500">الرياح:</span>
+                  <strong id="metaWind" class="font-bold text-slate-900">-- كم/س</strong>
+                </div>
+                <span class="text-slate-300" aria-hidden="true">·</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-slate-500">الهبات:</span>
+                  <strong id="metaGusts" class="font-bold text-slate-900">-- كم/س</strong>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Clothing Recommendation Card -->
+          <article class="lg:col-span-5 card-surface p-5 sm:p-7 flex flex-col justify-between gap-5">
+            <div>
+              <div class="flex items-center justify-between gap-3 mb-4">
+                <h2 class="text-base sm:text-lg font-extrabold text-slate-900">ماذا أرتدي؟</h2>
+                <span id="clothingTempHint" class="text-xs font-semibold text-slate-500 tabular">--°C</span>
+              </div>
+
+              <div class="flex items-start gap-4">
+                <div id="clothingIconBox" class="w-14 h-14 rounded-2xl bg-sky-50 text-sky-700 flex items-center justify-center shrink-0" aria-hidden="true"></div>
+                <div class="min-w-0">
+                  <p id="clothingTitle" class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">
+                    —
+                  </p>
+                  <p id="clothingSubtext" class="text-sm text-slate-600 leading-relaxed mt-1.5">
+                    —
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Wind Layer Notice (shown only when windSpeed > 25 km/h) -->
+            <div id="windLayerNotice" class="hidden rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 flex items-start gap-3">
+              <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12.8 19.6A2 2 0 1 0 14 16H2" />
+                  <path d="M17.5 8a2.5 2.5 0 1 1 2 4H2" />
+                  <path d="M9.8 4.4A2 2 0 1 1 11 8H2" />
+                </svg>
+              </div>
+              <p class="text-xs sm:text-sm font-bold text-amber-900 leading-relaxed">
+                يُنصح بطبقة خارجية واقية من الرياح <span dir="ltr" class="whitespace-nowrap inline-block">(Coupe-vent)</span>
+              </p>
+            </div>
+
+            <!-- Calm Comfort Note (shown when windSpeed <= 25 km/h) -->
+            <div id="calmLayerNote" class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+              <span>توجيه الرياح</span>
+              <span id="clothingWindNote" class="font-semibold text-slate-700">الرياح هادئة، لا حاجة لواقي رياح</span>
+            </div>
+          </article>
+        </section>
+
+        <!-- 2. TRIP PLANNER: Presets + 48h Slider -->
+        <section class="card-surface p-5 sm:p-6" aria-label="تخطيط مشوارك في كلميم">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">تخطيط مشوارك في كلميم</h2>
+            <p class="text-xs sm:text-sm text-slate-600 tabular">
+              الوقت المختار:
+              <strong id="plannerSelectedLabel" class="font-bold text-slate-900">—</strong>
+            </p>
+          </div>
+
+          <!-- Quick Preset Buttons -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-5" role="group" aria-label="أوقات سريعة للخروج">
+            <button type="button" data-preset="now" aria-pressed="true" class="preset-btn preset-btn-active border rounded-xl px-3 text-sm font-bold whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">
+              الآن
+            </button>
+            <button type="button" data-preset="today17" aria-pressed="false" class="preset-btn preset-btn-idle border rounded-xl px-3 text-sm font-bold whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">
+              اليوم 5 مساءً
+            </button>
+            <button type="button" data-preset="tomorrow08" aria-pressed="false" class="preset-btn preset-btn-idle border rounded-xl px-3 text-sm font-bold whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">
+              غداً 8 صباحاً
+            </button>
+            <button type="button" data-preset="tomorrow14" aria-pressed="false" class="preset-btn preset-btn-idle border rounded-xl px-3 text-sm font-bold whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">
+              غداً 2 ظهراً
+            </button>
+          </div>
+
+          <!-- Hourly Slider (48 hours: Today 00:00 -> Tomorrow 23:00) -->
+          <div class="relative">
+            <label for="hourSlider" class="sr-only">اختر ساعة الخروج خلال اليوم أو الغد</label>
+            <input
+              id="hourSlider"
+              type="range"
+              min="0"
+              max="47"
+              step="1"
+              value="0"
+              class="hour-slider"
+            />
+            <!-- Dynamic "Now" tick marker -->
+            <div id="nowTickWrap" class="hidden absolute top-[32px] pointer-events-none flex flex-col items-center -translate-x-1/2" style="right: 0%;">
+              <span class="w-1 h-2 rounded-full bg-sky-600"></span>
+            </div>
+            <div class="flex items-center justify-between text-[11px] sm:text-xs font-medium text-slate-500 tabular mt-0.5 px-0.5">
+              <span>اليوم 00:00</span>
+              <span class="hidden sm:inline">اليوم 12:00</span>
+              <span>غداً 00:00</span>
+              <span class="hidden sm:inline">غداً 12:00</span>
+              <span>غداً 23:00</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. ACCESSORIES & PROTECTION (Clear Yes / No) -->
+        <section aria-label="الإكسسوارات والوقاية">
+          <div class="flex items-center justify-between mb-3 px-0.5">
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">الإكسسوارات والوقاية</h2>
+            <span class="text-xs text-slate-500">تحديث تلقائي حسب الساعة المختارة</span>
+          </div>
+          <div id="accessoriesGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+        </section>
+
+        <!-- 4. DETAILED METRICS (Air Quality + Weather & Wind) -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5" aria-label="تفاصيل جودة الهواء والطقس">
+          <!-- Air Quality & Dust Card -->
+          <article class="card-surface p-5 sm:p-6 flex flex-col justify-between gap-5">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="text-base sm:text-lg font-extrabold text-slate-900">جودة الهواء والغبار</h2>
+                <span id="aqBadgeText" class="text-xs font-bold tabular">—</span>
+              </div>
+
+              <!-- Primary PM10 readout + visual desert dust threshold bar -->
+              <div class="mb-5">
+                <div class="flex items-baseline justify-between gap-2 mb-2">
+                  <span class="text-sm font-semibold text-slate-600">مؤشر الغبار PM10</span>
+                  <div class="tabular">
+                    <span id="metricPm10Val" class="text-3xl font-extrabold text-slate-900">--</span>
+                    <span class="text-xs font-semibold text-slate-500 mr-1">µg/m³</span>
+                  </div>
+                </div>
+
+                <!-- Segmented Dust Scale (0 -> 50 -> 100 -> 160+) -->
+                <div class="relative pt-2 pb-1">
+                  <div class="h-2.5 w-full rounded-full overflow-hidden flex" aria-hidden="true">
+                    <div class="bg-emerald-400" style="width: 31.25%"></div>
+                    <div class="bg-amber-400" style="width: 31.25%"></div>
+                    <div class="bg-red-500" style="width: 37.5%"></div>
+                  </div>
+                  <div
+                    id="pm10Marker"
+                    class="w-4 h-4 rounded-full bg-slate-900 border-2 border-white shadow absolute top-1 transition-all duration-200"
+                    style="right: 0%; transform: translateX(50%);"
+                    aria-hidden="true"
+                  ></div>
+                  <div class="flex items-center justify-between text-[11px] font-medium text-slate-500 tabular mt-2">
+                    <span>0</span>
+                    <span>50 حذر</span>
+                    <span>100 كثيف</span>
+                    <span>160+</span>
+                  </div>
+                </div>
+              </div>
+
+              <dl class="divide-y divide-slate-100 text-sm">
+                <div class="py-3 flex items-center justify-between">
+                  <dt class="text-slate-600 font-medium">الجسيمات الدقيقة PM2.5</dt>
+                  <dd class="font-bold text-slate-900 tabular"><span id="metricPm25Val">--</span> <span class="text-xs font-normal text-slate-500">µg/m³</span></dd>
+                </div>
+                <div class="py-3 flex items-center justify-between">
+                  <dt class="text-slate-600 font-medium">مؤشر جودة الهواء (AQI)</dt>
+                  <dd class="font-bold text-slate-900 tabular">
+                    <span id="metricAqiVal">--</span>
+                    <span class="text-slate-300 mx-1.5" aria-hidden="true">·</span>
+                    <span id="metricAqiLabel" class="text-xs font-bold">—</span>
+                  </dd>
+                </div>
+                <div class="py-3 flex items-center justify-between">
+                  <dt class="text-slate-600 font-medium">تركيز الغبار الصحراوي</dt>
+                  <dd class="font-bold text-slate-900 tabular"><span id="metricDustVal">--</span> <span class="text-xs font-normal text-slate-500">µg/m³</span></dd>
+                </div>
+              </dl>
+            </div>
+          </article>
+
+          <!-- Weather & Wind Card -->
+          <article class="card-surface p-5 sm:p-6 flex flex-col justify-between gap-5">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="text-base sm:text-lg font-extrabold text-slate-900">الرياح والأشعة والمطر</h2>
+                <span id="windDirectionLabel" class="text-xs font-bold text-slate-600">—</span>
+              </div>
+
+              <!-- Wind Speed / Gusts + Rotating Compass -->
+              <div class="flex items-center justify-between gap-4 pb-5 mb-1 border-b border-slate-100">
+                <div class="grid grid-cols-2 gap-5 flex-1">
+                  <div>
+                    <span class="block text-xs font-medium text-slate-500 mb-1">سرعة الرياح</span>
+                    <div class="tabular">
+                      <span id="metricWindSpeed" class="text-3xl font-extrabold text-slate-900">--</span>
+                      <span class="text-xs font-semibold text-slate-500 mr-1">كم/س</span>
+                    </div>
+                  </div>
+                  <div>
+                    <span class="block text-xs font-medium text-slate-500 mb-1">هبات الرياح</span>
+                    <div class="tabular">
+                      <span id="metricWindGusts" class="text-3xl font-extrabold text-slate-900">--</span>
+                      <span class="text-xs font-semibold text-slate-500 mr-1">كم/س</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Rotating Wind Compass -->
+                <div class="w-16 h-16 rounded-full border border-slate-200 bg-slate-50 flex items-center justify-center relative shrink-0" aria-label="بوصلة اتجاه الرياح">
+                  <span class="absolute top-1 text-[9px] font-bold text-slate-400">ش</span>
+                  <span class="absolute bottom-1 text-[9px] font-bold text-slate-400">ج</span>
+                  <span class="absolute right-1.5 text-[9px] font-bold text-slate-400">ق</span>
+                  <span class="absolute left-1.5 text-[9px] font-bold text-slate-400">غ</span>
+                  <svg id="windCompassArrow" width="26" height="26" viewBox="0 0 24 24" fill="none" class="transition-transform duration-300" style="transform: rotate(0deg);">
+                    <path d="M12 3l4.5 14L12 14.2 7.5 17 12 3z" fill="#0284C7" stroke="#0369A1" stroke-width="1" stroke-linejoin="round" />
+                  </svg>
+                </div>
+              </div>
+
+              <dl class="divide-y divide-slate-100 text-sm">
+                <div class="py-3 flex items-center justify-between">
+                  <dt class="text-slate-600 font-medium">مؤشر الأشعة فوق البنفسجية (UV)</dt>
+                  <dd class="font-bold text-slate-900 tabular">
+                    <span id="metricUvVal">--</span>
+                    <span class="text-slate-300 mx-1.5" aria-hidden="true">·</span>
+                    <span id="metricUvLabel" class="text-xs font-bold">—</span>
+                  </dd>
+                </div>
+                <div class="py-3 flex items-center justify-between">
+                  <dt class="text-slate-600 font-medium">احتمالية هطول المطر</dt>
+                  <dd class="font-bold text-slate-900 tabular"><span id="metricRainProb">--</span><span class="text-xs font-normal text-slate-500 mr-0.5">%</span></dd>
+                </div>
+                <div class="py-3 flex items-center justify-between">
+                  <dt class="text-slate-600 font-medium">الرطوبة النسبية</dt>
+                  <dd class="font-bold text-slate-900 tabular"><span id="metricHumidity">--</span><span class="text-xs font-normal text-slate-500 mr-0.5">%</span></dd>
+                </div>
+              </dl>
+            </div>
+          </article>
+        </section>
+
+        <!-- 5. INTERACTIVE 48-HOUR TREND CHART -->
+        <section class="card-surface p-5 sm:p-6" aria-label="توقعات 48 ساعة">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-slate-900">مسار اليوم والغد (48 ساعة)</h2>
+              <p class="text-xs text-slate-500 mt-0.5">اضغط على أي ساعة لتحديث قرار الخروج فوراً</p>
+            </div>
+            <div class="inline-flex items-center p-1 bg-slate-100 rounded-xl self-start sm:self-auto" role="tablist" aria-label="اختيار مؤشر الرسم البياني">
+              <button type="button" role="tab" data-chart="pm10" aria-selected="true" class="chart-tab px-3 py-1.5 text-xs font-bold rounded-lg bg-white text-slate-900 shadow-sm whitespace-nowrap">
+                الغبار PM10
+              </button>
+              <button type="button" role="tab" data-chart="temp" aria-selected="false" class="chart-tab px-3 py-1.5 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 whitespace-nowrap">
+                الحرارة °C
+              </button>
+              <button type="button" role="tab" data-chart="gusts" aria-selected="false" class="chart-tab px-3 py-1.5 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 whitespace-nowrap">
+                هبات الرياح
+              </button>
+            </div>
+          </div>
+
+          <div id="chartContainer" class="w-full overflow-x-auto pb-1">
+            <div id="chartSvgWrap" class="min-w-[600px]"></div>
+          </div>
+
+          <div id="chartLegend" class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-medium text-slate-500 mt-2"></div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-8 pt-2 text-center text-xs text-slate-500 space-y-1.5">
+      <p class="font-semibold text-slate-700">
+        <span dir="ltr" class="whitespace-nowrap inline-block">Personal Reconnaissance Center</span>
+        <span class="mx-2 text-slate-300" aria-hidden="true">·</span>
+        <span dir="ltr" class="whitespace-nowrap inline-block">Pôle Météorologie</span>
+        <span class="mx-2 text-slate-300" aria-hidden="true">·</span>
+        <span dir="ltr" class="whitespace-nowrap inline-block">ElHAIBA RAIGAT</span>
+      </p>
+      <p>
+        <span>القمر الصناعي <span dir="ltr" class="whitespace-nowrap inline-block tabular font-semibold">261225-ID12</span> (2025)</span>
+        <span class="mx-2 text-slate-300" aria-hidden="true">·</span>
+        <span>كلميم، المغرب <span dir="ltr" class="whitespace-nowrap inline-block tabular">(28.9870°N, 10.0574°W)</span></span>
+        <span class="mx-2 text-slate-300" aria-hidden="true">·</span>
+        <span>بيانات الرصد عبر <span dir="ltr" class="whitespace-nowrap inline-block">Open-Meteo</span></span>
+      </p>
+    </footer>
+
+    <!-- Pure Decision Engine & Data Helpers (also directly tested via node:test) -->
+    <script id="decision-engine">
+      const GUELMIM_CONFIG = {
+        latitude: 28.9870,
+        longitude: -10.0574,
+        timezone: 'Africa/Casablanca',
+        weatherUrl:
+          'https://api.open-meteo.com/v1/forecast?latitude=28.9870&longitude=-10.0574&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code,uv_index,is_day,precipitation&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,uv_index,precipitation_probability,weather_code,is_day&timezone=Africa%2FCasablanca&forecast_days=3',
+        airQualityUrl:
+          'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=28.9870&longitude=-10.0574&current=pm10,pm2_5,us_aqi,european_aqi,dust&hourly=pm10,pm2_5,us_aqi,european_aqi,dust&timezone=Africa%2FCasablanca&forecast_days=3',
+      };
+
+      function safeNum(val, fallback) {
+        return typeof val === 'number' && Number.isFinite(val) ? val : fallback;
+      }
+
+      /**
+       * Calibrated decision engine for Guelmim's desert climate.
+       * Rules:
+       *  - Going Out:
+       *      RED (avoid): pm10 > 100 OR windGusts > 40
+       *      ORANGE (caution): pm10 >= 50 (up to 100) OR windGusts >= 25 (up to 40) OR windSpeed >= 25
+       *      GREEN (go): pm10 < 50 AND windSpeed < 25 AND windGusts < 25
+       *  - Clothing:
+       *      < 12°C: heavy winter
+       *      12°C to 18.9°C: medium layer
+       *      19°C to 25°C: light & comfortable
+       *      > 25°C: light summer cotton
+       *      + windSpeed > 25 km/h: windbreaker advisory (Coupe-vent)
+       *  - Accessories:
+       *      Sunglasses: UV > 3 (day) -> ضرورية | pm10 > 70 or wind active -> مفيدة لحماية العين من الغبار
+       *      Mask: pm10 > 80 -> موصى بها
+       *      Sunscreen: UV > 5 -> يُنصح به
+       *      Umbrella: precipProb > 40 -> خذها معك
+       */
+      function evaluateGuelmimDecision(metrics) {
+        const temp = safeNum(metrics.temp, 20);
+        const pm10 = safeNum(metrics.pm10, 0);
+        const windSpeed = safeNum(metrics.windSpeed, 0);
+        const windGusts = safeNum(metrics.windGusts, windSpeed);
+        const uv = safeNum(metrics.uv, 0);
+        const precipProb = safeNum(metrics.precipProb, 0);
+        const isDay = metrics.isDay === undefined ? true : Boolean(metrics.isDay);
+
+        // 1. Going out decision
+        const reasons = [];
+        let level = 'go';
+        let title = 'اخرج براحتك';
+        let shortLabel = 'أجواء مناسبة';
+
+        if (pm10 > 100 || windGusts > 40) {
+          level = 'avoid';
+          title = 'يُفضّل البقاء بالداخل';
+          shortLabel = 'تحذير مرتفع';
+          if (pm10 > 100) {
+            reasons.push('موجة غبار صحراوي/شركي كثيفة (PM10: ' + Math.round(pm10) + ' µg/m³)');
+          }
+          if (windGusts > 40) {
+            reasons.push('هبات رياح قوية (' + Math.round(windGusts) + ' كم/س)');
+          }
+        } else if (pm10 >= 50 || windGusts >= 25 || windSpeed >= 25) {
+          level = 'caution';
+          title = 'اخرج بحذر';
+          shortLabel = 'تنبيه متوسط';
+          if (pm10 >= 50) {
+            reasons.push('غبار متوسط في الجو (PM10: ' + Math.round(pm10) + ' µg/m³)');
+          }
+          if (windGusts >= 25) {
+            reasons.push('هبات رياح نشطة (' + Math.round(windGusts) + ' كم/س)');
+          } else if (windSpeed >= 25) {
+            reasons.push('رياح نشطة (' + Math.round(windSpeed) + ' كم/س)');
+          }
+        } else {
+          reasons.push('نسبة الغبار منخفضة والرياح هادئة، وقت ممتاز للمشي والأنشطة الخارجية في كلميم.');
+        }
+
+        const reasonText =
+          level === 'avoid'
+            ? 'السبب: ' + reasons.join(' و') + '. يُنصح بتأجيل المشاوير غير الضرورية وإغلاق النوافذ.'
+            : level === 'caution'
+              ? 'السبب: ' + reasons.join(' و') + '. لا بأس بالخروج مع أخذ الاحتياطات المناسبة.'
+              : reasons[0];
+
+        // 2. Clothing recommendation
+        let clothingTitle = '';
+        let clothingSubtext = '';
+        let clothingKind = 'light';
+
+        if (temp < 12) {
+          clothingKind = 'winter';
+          clothingTitle = 'لباس شتوي ثقيل (معطف أو سترة سميكة)';
+          clothingSubtext = 'الأجواء باردة، خصوصاً في الصباح الباكر أو المساء. يُفضّل التدفئة الجيدة.';
+        } else if (temp < 19) {
+          clothingKind = 'medium';
+          clothingTitle = 'لباس متوسط (سترة خفيفة أو هودي، الجو بارد نسبياً)';
+          clothingSubtext = 'طبقة مريحة قابلة للنزع أو الإضافة مع تغيّر الحرارة بين الظل والشمس.';
+        } else if (temp <= 25) {
+          clothingKind = 'light';
+          clothingTitle = 'لباس خفيف ومريح (قميص بأكمام طويلة أو تيشيرت)';
+          clothingSubtext = 'حرارة معتدلة ومثالية للتحرك في المدينة براحة طوال اليوم.';
+        } else {
+          clothingKind = 'summer';
+          clothingTitle = 'لباس صيفي خفيف وقطني بألوان فاتحة';
+          clothingSubtext = 'أقمشة قطنية مسامية وألوان فاتحة تساعد على عكس حرارة الشمس في كلميم.';
+        }
+
+        const needsWindbreaker = windSpeed > 25;
+
+        // 3. Accessories & Protection
+        const highUvDay = isDay && uv > 3;
+        const dustyOrWindyEye = pm10 > 70 || windSpeed > 25 || windGusts > 25;
+        let sunglassesNeeded = false;
+        let sunglassesStatus = 'غير ضرورية حالياً';
+        let sunglassesDetail = 'مؤشر الأشعة والغبار في مستوى مريح';
+
+        if (highUvDay && dustyOrWindyEye) {
+          sunglassesNeeded = true;
+          sunglassesStatus = 'ضرورية';
+          sunglassesDetail = 'تحميك من الأشعة UV والغبار والرياح معاً';
+        } else if (highUvDay) {
+          sunglassesNeeded = true;
+          sunglassesStatus = 'ضرورية';
+          sunglassesDetail = 'مؤشر الأشعة فوق البنفسجية أعلى من 3 نهاراً';
+        } else if (dustyOrWindyEye) {
+          sunglassesNeeded = true;
+          sunglassesStatus = 'مفيدة لحماية العين من الغبار';
+          sunglassesDetail =
+            pm10 > 70
+              ? 'الغبار مرتفع (PM10 أعلى من 70)'
+              : 'الرياح نشطة وقد تثير الأتربة';
+        }
+
+        const maskNeeded = pm10 > 80;
+        const sunscreenNeeded = isDay && uv > 5;
+        const umbrellaNeeded = precipProb > 40;
+
+        const accessories = [
+          {
+            id: 'sunglasses',
+            name: 'النظارة الشمسية',
+            needed: sunglassesNeeded,
+            badge: sunglassesNeeded ? 'نعم' : 'لا',
+            status: sunglassesStatus,
+            detail: sunglassesDetail,
+            metricLabel: highUvDay ? 'UV ' + uv.toFixed(1) : 'PM10 ' + Math.round(pm10),
+          },
+          {
+            id: 'mask',
+            name: 'الكمامة',
+            needed: maskNeeded,
+            badge: maskNeeded ? 'نعم' : 'لا',
+            status: maskNeeded ? 'موصى بها' : 'غير ضرورية حالياً',
+            detail: maskNeeded ? 'تركيز الغبار PM10 تجاوز 80 مكغ/م³' : 'مستوى الغبار أقل من حد التنبيه (80)',
+            metricLabel: 'PM10 ' + Math.round(pm10),
+          },
+          {
+            id: 'sunscreen',
+            name: 'واقي الشمس',
+            needed: sunscreenNeeded,
+            badge: sunscreenNeeded ? 'نعم' : 'لا',
+            status: sunscreenNeeded ? 'يُنصح به' : 'غير ضروري حالياً',
+            detail: sunscreenNeeded ? 'مؤشر UV مرتفع (أعلى من 5)' : isDay ? 'مؤشر UV منخفض إلى متوسط' : 'لا حاجة له في فترة الليل',
+            metricLabel: 'UV ' + uv.toFixed(1),
+          },
+          {
+            id: 'umbrella',
+            name: 'المظلة',
+            needed: umbrellaNeeded,
+            badge: umbrellaNeeded ? 'نعم' : 'لا',
+            status: umbrellaNeeded ? 'خذها معك' : 'غير ضرورية حالياً',
+            detail: umbrellaNeeded ? 'احتمالية الأمطار تتجاوز 40%' : 'احتمالية المطر منخفضة حالياً',
+            metricLabel: Math.round(precipProb) + '% مطر',
+          },
+        ];
+
+        return {
+          decision: {
+            level,
+            title,
+            shortLabel,
+            reason: reasonText,
+          },
+          clothing: {
+            kind: clothingKind,
+            title: clothingTitle,
+            subtext: clothingSubtext,
+            needsWindbreaker,
+            windbreakerText: 'يُنصح بطبقة خارجية واقية من الرياح (Coupe-vent)',
+          },
+          accessories,
+        };
+      }
+
+      function getWindDirectionArabic(deg) {
+        const d = ((safeNum(deg, 0) % 360) + 360) % 360;
+        if (d >= 337.5 || d < 22.5) return 'شمالية';
+        if (d < 67.5) return 'شمالية شرقية';
+        if (d < 112.5) return 'شرقية (شركي)';
+        if (d < 157.5) return 'جنوبية شرقية (شركي)';
+        if (d < 202.5) return 'جنوبية';
+        if (d < 247.5) return 'جنوبية غربية';
+        if (d < 292.5) return 'غربية';
+        return 'شمالية غربية';
+      }
+
+      function getAqiRating(aqi) {
+        const v = safeNum(aqi, 0);
+        if (v <= 50) return { label: 'ممتاز', cls: 'text-emerald-700' };
+        if (v <= 100) return { label: 'متوسط', cls: 'text-amber-700' };
+        if (v <= 150) return { label: 'غير صحي للحساسين', cls: 'text-orange-700' };
+        return { label: 'غير صحي', cls: 'text-red-700' };
+      }
+
+      function getUvRating(uv) {
+        const v = safeNum(uv, 0);
+        if (v <= 2) return { label: 'منخفض', cls: 'text-emerald-700' };
+        if (v <= 5) return { label: 'متوسط', cls: 'text-amber-700' };
+        if (v <= 7) return { label: 'مرتفع', cls: 'text-orange-700' };
+        return { label: 'مرتفع جداً', cls: 'text-red-700' };
+      }
+
+      function getWeatherCondition(code, isDay) {
+        const c = safeNum(code, 0);
+        if (c === 0) return { label: isDay ? 'صافي ومشمس' : 'صافي ليلاً', icon: isDay ? 'sun' : 'moon' };
+        if (c === 1) return { label: isDay ? 'مشمس غالباً' : 'صافي غالباً', icon: isDay ? 'sun' : 'moon' };
+        if (c === 2) return { label: 'غائم جزئياً', icon: isDay ? 'partlyCloudy' : 'cloudyNight' };
+        if (c === 3) return { label: 'غائم', icon: 'cloud' };
+        if (c === 45 || c === 48) return { label: 'ضباب أو غبار خفيف', icon: 'haze' };
+        if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82)) return { label: 'زخات مطرية', icon: 'rain' };
+        if (c >= 71 && c <= 77) return { label: 'ثلوج خفيفة', icon: 'cloud' };
+        if (c >= 95) return { label: 'عاصفة رعدية', icon: 'storm' };
+        return { label: 'طقس متقلب', icon: 'cloud' };
+      }
+
+      function mergeOpenMeteoData(weatherJson, aqJson, nowIsoHour) {
+        const wh = (weatherJson && weatherJson.hourly) || {};
+        const aqh = (aqJson && aqJson.hourly) || {};
+        const aqIndexByTime = new Map();
+
+        if (Array.isArray(aqh.time)) {
+          for (let i = 0; i < aqh.time.length; i++) {
+            aqIndexByTime.set(aqh.time[i], i);
+          }
+        }
+
+        const times = Array.isArray(wh.time) ? wh.time.slice(0, 48) : [];
+        const hourly = times.map((timeStr, i) => {
+          const aqIdx = aqIndexByTime.has(timeStr) ? aqIndexByTime.get(timeStr) : -1;
+          const pm10Val = aqIdx >= 0 ? safeNum(aqh.pm10 && aqh.pm10[aqIdx], 0) : 0;
+          const pm25Val = aqIdx >= 0 ? safeNum(aqh.pm2_5 && aqh.pm2_5[aqIdx], 0) : 0;
+          const usAqi = aqIdx >= 0 ? aqh.us_aqi && aqh.us_aqi[aqIdx] : null;
+          const euAqi = aqIdx >= 0 ? aqh.european_aqi && aqh.european_aqi[aqIdx] : null;
+          const dustVal = aqIdx >= 0 ? safeNum(aqh.dust && aqh.dust[aqIdx], 0) : 0;
+          const isDayVal = wh.is_day && wh.is_day[i] !== undefined ? wh.is_day[i] === 1 : (() => {
+            const hr = parseInt(timeStr.slice(11, 13), 10);
+            return hr >= 7 && hr < 19;
+          })();
+
+          return {
+            index: i,
+            time: timeStr,
+            dayOffset: Math.floor(i / 24),
+            hour: parseInt(timeStr.slice(11, 13), 10) || 0,
+            temp: safeNum(wh.temperature_2m && wh.temperature_2m[i], 20),
+            feelsLike: safeNum(wh.apparent_temperature && wh.apparent_temperature[i], safeNum(wh.temperature_2m && wh.temperature_2m[i], 20)),
+            humidity: safeNum(wh.relative_humidity_2m && wh.relative_humidity_2m[i], 0),
+            windSpeed: safeNum(wh.wind_speed_10m && wh.wind_speed_10m[i], 0),
+            windGusts: safeNum(wh.wind_gusts_10m && wh.wind_gusts_10m[i], safeNum(wh.wind_speed_10m && wh.wind_speed_10m[i], 0)),
+            windDirection: safeNum(wh.wind_direction_10m && wh.wind_direction_10m[i], 0),
+            uv: safeNum(wh.uv_index && wh.uv_index[i], 0),
+            precipProb: safeNum(wh.precipitation_probability && wh.precipitation_probability[i], 0),
+            weatherCode: safeNum(wh.weather_code && wh.weather_code[i], 0),
+            isDay: isDayVal,
+            pm10: pm10Val,
+            pm25: pm25Val,
+            aqi: safeNum(usAqi, safeNum(euAqi, 0)),
+            dust: dustVal,
+          };
+        });
+
+        let nowIndex = hourly.findIndex((h) => h.time === nowIsoHour);
+        if (nowIndex < 0) nowIndex = 0;
+
+        // Blend real-time "current" observations into the "now" slot when available
+        const wc = weatherJson && weatherJson.current;
+        const aqc = aqJson && aqJson.current;
+        if (hourly[nowIndex] && (wc || aqc)) {
+          const base = hourly[nowIndex];
+          hourly[nowIndex] = {
+            ...base,
+            temp: wc ? safeNum(wc.temperature_2m, base.temp) : base.temp,
+            feelsLike: wc ? safeNum(wc.apparent_temperature, base.feelsLike) : base.feelsLike,
+            humidity: wc ? safeNum(wc.relative_humidity_2m, base.humidity) : base.humidity,
+            windSpeed: wc ? safeNum(wc.wind_speed_10m, base.windSpeed) : base.windSpeed,
+            windGusts: wc ? safeNum(wc.wind_gusts_10m, base.windGusts) : base.windGusts,
+            windDirection: wc ? safeNum(wc.wind_direction_10m, base.windDirection) : base.windDirection,
+            uv: wc ? safeNum(wc.uv_index, base.uv) : base.uv,
+            weatherCode: wc ? safeNum(wc.weather_code, base.weatherCode) : base.weatherCode,
+            isDay: wc && wc.is_day !== undefined ? wc.is_day === 1 : base.isDay,
+            pm10: aqc ? safeNum(aqc.pm10, base.pm10) : base.pm10,
+            pm25: aqc ? safeNum(aqc.pm2_5, base.pm25) : base.pm25,
+            aqi: aqc ? safeNum(aqc.us_aqi, safeNum(aqc.european_aqi, base.aqi)) : base.aqi,
+            dust: aqc ? safeNum(aqc.dust, base.dust) : base.dust,
+          };
+        }
+
+        const presets = {
+          now: nowIndex,
+          today17: Math.min(17, Math.max(0, hourly.length - 1)),
+          tomorrow08: Math.min(32, Math.max(0, hourly.length - 1)),
+          tomorrow14: Math.min(38, Math.max(0, hourly.length - 1)),
+        };
+
+        return { hourly, nowIndex, presets };
+      }
+
+      if (typeof module !== 'undefined' && module.exports) {
+        module.exports = {
+          GUELMIM_CONFIG,
+          evaluateGuelmimDecision,
+          getWindDirectionArabic,
+          getAqiRating,
+          getUvRating,
+          getWeatherCondition,
+          mergeOpenMeteoData,
+        };
+      }
+    </script>
+
+    <!-- UI Controller -->
+    <script>
+      (function () {
+        const SVG_ICONS = {
+          go: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 5-5.5"/></svg>',
+          caution: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>',
+          avoid: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 6v6c0 5.5 3.4 9.5 8 10 4.6-.5 8-4.5 8-10V6l-8-4z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>',
+          sun: '<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="#FDE68A"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>',
+          moon: '<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="#E2E8F0"/></svg>',
+          partlyCloudy: '<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="8" r="3.2" fill="#FDE68A" stroke="#D97706"/><path d="M15 2.5v1M20.5 8h-1M18.8 4.2l-.7.7" stroke="#D97706"/><path d="M7.5 19h8.8a3.2 3.2 0 0 0 .4-6.4A5 5 0 0 0 7 11.2a3.9 3.9 0 0 0 .5 7.8z" fill="#F1F5F9" stroke="#64748B"/></svg>',
+          cloudyNight: '<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18.5 9.5A4 4 0 0 1 13 4a5 5 0 0 0 5.5 5.5z" fill="#CBD5E1" stroke="#475569"/><path d="M6.5 19h9a3.2 3.2 0 0 0 .4-6.4A5 5 0 0 0 6.2 11.2a3.9 3.9 0 0 0 .3 7.8z" fill="#F1F5F9" stroke="#64748B"/></svg>',
+          cloud: '<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 18h10a4 4 0 0 0 .5-8A5.5 5.5 0 0 0 6.4 8.7 4.7 4.7 0 0 0 6.5 18z" fill="#E2E8F0"/></svg>',
+          haze: '<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="1.8" stroke-linecap="round"><path d="M3 10h18M5 14h14M4 18h12M7 6h10"/></svg>',
+          rain: '<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 15h10a3.8 3.8 0 0 0 .4-7.6A5.2 5.2 0 0 0 6.8 6.3 4.3 4.3 0 0 0 6.5 15z" fill="#E0F2FE" stroke="#0284C7"/><path d="M9 18l-1 3M13 18l-1 3M17 18l-1 3" stroke="#0284C7"/></svg>',
+          storm: '<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 15h10a3.8 3.8 0 0 0 .4-7.6A5.2 5.2 0 0 0 6.8 6.3 4.3 4.3 0 0 0 6.5 15z" fill="#E2E8F0" stroke="#475569"/><path d="M13 14l-3 4.5h3.5L11 22" stroke="#D97706"/></svg>',
+          clothingWinter: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6l3 3 3 4-3 2-1.5-2V21h-9V10L6 12 3 10l3-4 3-3z"/><path d="M12 3v18"/><path d="M9 7l3 2 3-2"/></svg>',
+          clothingMedium: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5a3.5 3.5 0 0 0 7 0l3.5 2 2 5-3 1.5-1-2.5V20.5H7V9.5L6 12 3 10.5l2-5 3.5-2z"/><path d="M12 7v5"/></svg>',
+          clothingLight: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4l4 2 4-2 4 3-2.5 4L16 10v10H8V10l-1.5 1L4 7l4-3z"/></svg>',
+          clothingSummer: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4c1 1.6 2.5 2.4 4 2.4s3-.8 4-2.4l4 3-2.2 3.8L16 10v10H8V10l-1.8.8L4 7l4-3z"/><circle cx="12" cy="14" r="1" fill="currentColor" stroke="none"/></svg>',
+          accSunglasses: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="14.5" r="3.5"/><circle cx="17.5" cy="14.5" r="3.5"/><path d="M10 14.5h4"/><path d="M3 14.5 5 7.5A2 2 0 0 1 7 6h1"/><path d="M21 14.5 19 7.5A2 2 0 0 0 17 6h-1"/></svg>',
+          accMask: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5C4 8.7 4.7 8 5.5 8h13c.8 0 1.5.7 1.5 1.5V13a5.5 5.5 0 0 1-5.5 5.5h-5A5.5 5.5 0 0 1 4 13V9.5z"/><path d="M4 10H2.5a1.5 1.5 0 0 0 0 3H4"/><path d="M20 10h1.5a1.5 1.5 0 0 1 0 3H20"/><path d="M8 12h8"/><path d="M9 15h6"/></svg>',
+          accSunscreen: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="14" rx="2.5"/><path d="M9.5 7V4.5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1V7"/><circle cx="12" cy="14" r="2.2"/><path d="M12 10v.8M12 17.2v.8M8 14h.8M15.2 14h.8"/></svg>',
+          accUmbrella: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 0 0-20 0Z"/><path d="M12 12v7a2 2 0 0 0 4 0"/><path d="M12 2v1"/></svg>',
+        };
+
+        const state = {
+          hourly: [],
+          nowIndex: 0,
+          selectedIndex: 0,
+          presets: { now: 0, today17: 17, tomorrow08: 32, tomorrow14: 38 },
+          chartMetric: 'pm10',
+          lastUpdated: null,
+          isLoading: false,
+        };
+
+        const el = {
+          loadingState: document.getElementById('loadingState'),
+          errorState: document.getElementById('errorState'),
+          errorMessage: document.getElementById('errorMessage'),
+          dashboard: document.getElementById('dashboard'),
+          inlineRefreshWarning: document.getElementById('inlineRefreshWarning'),
+          refreshBtn: document.getElementById('refreshBtn'),
+          refreshIcon: document.getElementById('refreshIcon'),
+          retryBtn: document.getElementById('retryBtn'),
+          inlineRetryBtn: document.getElementById('inlineRetryBtn'),
+          lastUpdatedWrap: document.getElementById('lastUpdatedWrap'),
+          lastUpdatedDesktop: document.getElementById('lastUpdatedDesktop'),
+          lastUpdatedMobile: document.getElementById('lastUpdatedMobile'),
+          decisionCard: document.getElementById('decisionCard'),
+          decisionIconBox: document.getElementById('decisionIconBox'),
+          decisionLevelLabel: document.getElementById('decisionLevelLabel'),
+          decisionTitle: document.getElementById('decisionTitle'),
+          decisionReason: document.getElementById('decisionReason'),
+          selectedContextMeta: document.getElementById('selectedContextMeta'),
+          mainTemp: document.getElementById('mainTemp'),
+          weatherConditionIcon: document.getElementById('weatherConditionIcon'),
+          weatherConditionText: document.getElementById('weatherConditionText'),
+          metaFeelsLike: document.getElementById('metaFeelsLike'),
+          metaPm10: document.getElementById('metaPm10'),
+          metaWind: document.getElementById('metaWind'),
+          metaGusts: document.getElementById('metaGusts'),
+          clothingIconBox: document.getElementById('clothingIconBox'),
+          clothingTempHint: document.getElementById('clothingTempHint'),
+          clothingTitle: document.getElementById('clothingTitle'),
+          clothingSubtext: document.getElementById('clothingSubtext'),
+          windLayerNotice: document.getElementById('windLayerNotice'),
+          calmLayerNote: document.getElementById('calmLayerNote'),
+          clothingWindNote: document.getElementById('clothingWindNote'),
+          plannerSelectedLabel: document.getElementById('plannerSelectedLabel'),
+          hourSlider: document.getElementById('hourSlider'),
+          nowTickWrap: document.getElementById('nowTickWrap'),
+          accessoriesGrid: document.getElementById('accessoriesGrid'),
+          aqBadgeText: document.getElementById('aqBadgeText'),
+          metricPm10Val: document.getElementById('metricPm10Val'),
+          pm10Marker: document.getElementById('pm10Marker'),
+          metricPm25Val: document.getElementById('metricPm25Val'),
+          metricAqiVal: document.getElementById('metricAqiVal'),
+          metricAqiLabel: document.getElementById('metricAqiLabel'),
+          metricDustVal: document.getElementById('metricDustVal'),
+          windDirectionLabel: document.getElementById('windDirectionLabel'),
+          metricWindSpeed: document.getElementById('metricWindSpeed'),
+          metricWindGusts: document.getElementById('metricWindGusts'),
+          windCompassArrow: document.getElementById('windCompassArrow'),
+          metricUvVal: document.getElementById('metricUvVal'),
+          metricUvLabel: document.getElementById('metricUvLabel'),
+          metricRainProb: document.getElementById('metricRainProb'),
+          metricHumidity: document.getElementById('metricHumidity'),
+          chartSvgWrap: document.getElementById('chartSvgWrap'),
+          chartLegend: document.getElementById('chartLegend'),
+        };
+
+        function getCasablancaNowHourKey() {
+          const now = new Date();
+          const parts = new Intl.DateTimeFormat('en-CA', {
+            timeZone: GUELMIM_CONFIG.timezone,
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            hourCycle: 'h23',
+          }).formatToParts(now);
+          const map = {};
+          for (const p of parts) map[p.type] = p.value;
+          const hr = map.hour === '24' ? '00' : map.hour;
+          return map.year + '-' + map.month + '-' + map.day + 'T' + hr + ':00';
+        }
+
+        function formatLiveUpdateTime(date) {
+          return new Intl.DateTimeFormat('ar-MA', {
+            timeZone: GUELMIM_CONFIG.timezone,
+            numberingSystem: 'latn',
+            weekday: 'short',
+            day: 'numeric',
+            month: 'long',
+            hour: '2-digit',
+            minute: '2-digit',
+            hourCycle: 'h23',
+          }).format(date);
+        }
+
+        function formatHour12Ar(hour24) {
+          const h = hour24 % 24;
+          const period = h < 12 ? 'صباحاً' : 'مساءً';
+          const h12 = h === 0 ? 12 : h > 12 ? h - 12 : h;
+          return h12 + ':00 ' + period;
+        }
+
+        function formatSelectedLabel(slot) {
+          const dayName = slot.dayOffset === 0 ? 'اليوم' : 'غداً';
+          const isNow = slot.index === state.nowIndex;
+          const timeText = formatHour12Ar(slot.hour);
+          return isNow ? 'الآن · ' + timeText : dayName + ' · ' + timeText;
+        }
+
+        function updateSliderTrackVisual(val, max) {
+          const pct = max > 0 ? (val / max) * 100 : 0;
+          el.hourSlider.style.setProperty(
+            '--slider-track',
+            'linear-gradient(to left, #0284c7 ' + pct + '%, #e2e8f0 ' + pct + '%)'
+          );
+        }
+
+        function renderPresetButtons() {
+          const buttons = document.querySelectorAll('[data-preset]');
+          buttons.forEach((btn) => {
+            const key = btn.getAttribute('data-preset');
+            const isActive = state.presets[key] === state.selectedIndex;
+            btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+            btn.classList.toggle('preset-btn-active', isActive);
+            btn.classList.toggle('preset-btn-idle', !isActive);
+          });
+        }
+
+        function renderAccessories(accessories) {
+          const iconMap = {
+            sunglasses: SVG_ICONS.accSunglasses,
+            mask: SVG_ICONS.accMask,
+            sunscreen: SVG_ICONS.accSunscreen,
+            umbrella: SVG_ICONS.accUmbrella,
+          };
+
+          el.accessoriesGrid.innerHTML = accessories
+            .map((item) => {
+              const cardClasses = item.needed
+                ? 'acc-card card-surface p-4 sm:p-5 border-sky-200 bg-sky-50/45 flex flex-col justify-between gap-3'
+                : 'acc-card card-surface p-4 sm:p-5 bg-white flex flex-col justify-between gap-3';
+              const iconClasses = item.needed
+                ? 'w-11 h-11 rounded-xl bg-sky-600 text-white flex items-center justify-center shrink-0'
+                : 'w-11 h-11 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center shrink-0';
+              const badgeClasses = item.needed
+                ? 'text-xs font-extrabold text-sky-700 whitespace-nowrap'
+                : 'text-xs font-bold text-slate-600 whitespace-nowrap';
+
+              return (
+                '<article class="' + cardClasses + '">' +
+                '<div class="flex items-start justify-between gap-2">' +
+                '<div class="' + iconClasses + '" aria-hidden="true">' + iconMap[item.id] + '</div>' +
+                '<span class="' + badgeClasses + ' flex items-center gap-1">' +
+                (item.needed
+                  ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>'
+                  : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg>') +
+                item.badge +
+                '</span>' +
+                '</div>' +
+                '<div>' +
+                '<h3 class="text-sm font-extrabold text-slate-900">' + item.name + '</h3>' +
+                '<p class="text-xs font-bold mt-0.5 ' + (item.needed ? 'text-sky-800' : 'text-slate-500') + '">' + item.status + '</p>' +
+                '<p class="text-[11px] text-slate-500 leading-relaxed mt-1">' + item.detail + '</p>' +
+                '</div>' +
+                '<div class="text-[11px] font-semibold text-slate-500 tabular pt-2 border-t border-slate-100">' + item.metricLabel + '</div>' +
+                '</article>'
+              );
+            })
+            .join('');
+        }
+
+        function renderChart() {
+          if (!state.hourly.length) return;
+          const metric = state.chartMetric;
+          const data = state.hourly;
+          const width = 760;
+          const height = 190;
+          const padTop = 26;
+          const padBottom = 30;
+          const padLeft = 28;
+          const padRight = 32;
+          const plotW = width - padLeft - padRight;
+          const plotH = height - padTop - padBottom;
+
+          const values = data.map((d) => (metric === 'pm10' ? d.pm10 : metric === 'temp' ? d.temp : d.windGusts));
+          const maxRaw = Math.max.apply(null, values);
+          const minRaw = Math.min.apply(null, values);
+
+          let yMax = metric === 'pm10' ? Math.max(120, Math.ceil(maxRaw / 20) * 20)
+            : metric === 'gusts' ? Math.max(50, Math.ceil(maxRaw / 10) * 10)
+              : Math.ceil((maxRaw + 3) / 5) * 5;
+          let yMin = metric === 'temp' ? Math.floor((minRaw - 2) / 5) * 5 : 0;
+          if (yMax <= yMin) yMax = yMin + 10;
+
+          const barSlot = plotW / data.length;
+          const barW = Math.max(5, barSlot - 3.5);
+
+          const toY = (v) => padTop + plotH - ((v - yMin) / (yMax - yMin)) * plotH;
+
+          // Build RTL x: index 0 on the right, index 47 on the left
+          const toX = (i) => width - padRight - (i + 1) * barSlot + (barSlot - barW) / 2;
+
+          let svg = '<svg viewBox="0 0 ' + width + ' ' + height + '" direction="ltr" class="w-full h-auto block select-none" role="img" aria-label="رسم بياني للتوقعات خلال 48 ساعة">';
+
+          // Subtle threshold lines
+          const refLines =
+            metric === 'pm10'
+              ? [
+                  { v: 50, color: '#D97706', label: '50' },
+                  { v: 100, color: '#DC2626', label: '100' },
+                ]
+              : metric === 'gusts'
+                ? [
+                    { v: 25, color: '#D97706', label: '25' },
+                    { v: 40, color: '#DC2626', label: '40' },
+                  ]
+                : [
+                    { v: Math.round((yMin + yMax) / 2), color: '#CBD5E1', label: Math.round((yMin + yMax) / 2) + '°' },
+                  ];
+
+          refLines.forEach((rl) => {
+            if (rl.v > yMin && rl.v <= yMax) {
+              const y = toY(rl.v);
+              svg +=
+                '<line x1="' + padLeft + '" y1="' + y + '" x2="' + (width - padRight) + '" y2="' + y + '" stroke="' + rl.color + '" stroke-dasharray="4 4" stroke-width="1" opacity="0.65" />' +
+                '<text x="' + (width - padRight + 6) + '" y="' + (y + 3) + '" text-anchor="start" font-size="10" fill="' + rl.color + '" font-weight="700">' + rl.label + '</text>';
+            }
+          });
+
+          // Day separator line at index 24 (RTL: Today is right side, Tomorrow is left side)
+          const sepX = width - padRight - 24 * barSlot;
+          svg +=
+            '<line x1="' + sepX + '" y1="' + (padTop - 8) + '" x2="' + sepX + '" y2="' + (height - padBottom + 6) + '" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="2 3" />' +
+            '<text x="' + (sepX + 10) + '" y="14" text-anchor="start" font-size="11" font-weight="700" fill="#475569">اليوم</text>' +
+            '<text x="' + (sepX - 10) + '" y="14" text-anchor="end" font-size="11" font-weight="700" fill="#475569">غداً</text>';
+
+          // Bars
+          data.forEach((slot, i) => {
+            const val = values[i];
+            const barH = Math.max(4, padTop + plotH - toY(val));
+            const x = toX(i);
+            const y = padTop + plotH - barH;
+            const isSelected = i === state.selectedIndex;
+
+            let fill = '#0284C7';
+            if (metric === 'pm10') {
+              fill = val > 100 ? '#DC2626' : val >= 50 ? '#D97706' : '#059669';
+            } else if (metric === 'gusts') {
+              fill = val > 40 ? '#DC2626' : val >= 25 ? '#D97706' : '#0284C7';
+            } else {
+              fill = val > 25 ? '#EA580C' : val < 12 ? '#0284C7' : '#0EA5E9';
+            }
+
+            const opacity = isSelected ? '1' : '0.45';
+            const dayName = slot.dayOffset === 0 ? 'اليوم' : 'غداً';
+            const unit = metric === 'pm10' ? 'µg/m³' : metric === 'temp' ? '°C' : 'كم/س';
+
+            svg +=
+              '<g class="chart-bar-btn" data-chart-index="' + i + '" role="button" tabindex="0" aria-label="' + dayName + ' ' + slot.hour + ':00 — ' + Math.round(val) + ' ' + unit + '">' +
+              '<rect x="' + (x - 1.5) + '" y="' + padTop + '" width="' + (barW + 3) + '" height="' + plotH + '" fill="transparent" />' +
+              '<rect x="' + x + '" y="' + y + '" width="' + barW + '" height="' + barH + '" rx="3.5" fill="' + fill + '" opacity="' + opacity + '" />' +
+              (isSelected
+                ? '<rect x="' + (x - 1) + '" y="' + (y - 2) + '" width="' + (barW + 2) + '" height="' + (barH + 2) + '" rx="4" fill="none" stroke="#0F172A" stroke-width="1.8" />' +
+                  '<text x="' + (x + barW / 2) + '" y="' + (y - 6) + '" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + Math.round(val) + (metric === 'temp' ? '°' : '') + '</text>'
+                : '') +
+              '</g>';
+
+            // X-axis labels every 6 hours
+            if (slot.hour % 6 === 0) {
+              svg +=
+                '<text x="' + (x + barW / 2) + '" y="' + (height - 10) + '" text-anchor="middle" font-size="10" fill="#64748B" font-weight="600">' +
+                String(slot.hour).padStart(2, '0') +
+                '</text>';
+            }
+          });
+
+          svg += '</svg>';
+          el.chartSvgWrap.innerHTML = svg;
+
+          // Attach click + keyboard handlers for bars
+          el.chartSvgWrap.querySelectorAll('[data-chart-index]').forEach((node) => {
+            const idx = parseInt(node.getAttribute('data-chart-index'), 10);
+            node.addEventListener('click', () => selectIndex(idx));
+            node.addEventListener('keydown', (ev) => {
+              if (ev.key === 'Enter' || ev.key === ' ') {
+                ev.preventDefault();
+                selectIndex(idx);
+              }
+            });
+          });
+
+          if (metric === 'pm10') {
+            el.chartLegend.innerHTML =
+              '<span><strong class="text-emerald-700">أخضر:</strong> أقل من 50 (صافي)</span>' +
+              '<span aria-hidden="true">·</span>' +
+              '<span><strong class="text-amber-700">برتقالي:</strong> 50–100 (متوسط)</span>' +
+              '<span aria-hidden="true">·</span>' +
+              '<span><strong class="text-red-700">أحمر:</strong> أعلى من 100 (كثيف)</span>';
+          } else if (metric === 'gusts') {
+            el.chartLegend.innerHTML =
+              '<span><strong class="text-sky-700">أزرق:</strong> أقل من 25 كم/س (هادئة)</span>' +
+              '<span aria-hidden="true">·</span>' +
+              '<span><strong class="text-amber-700">برتقالي:</strong> 25–40 كم/س (نشطة)</span>' +
+              '<span aria-hidden="true">·</span>' +
+              '<span><strong class="text-red-700">أحمر:</strong> أعلى من 40 كم/س (قوية)</span>';
+          } else {
+            el.chartLegend.innerHTML =
+              '<span><strong class="text-sky-700">أزرق غامق:</strong> أقل من 12°C (بارد)</span>' +
+              '<span aria-hidden="true">·</span>' +
+              '<span><strong class="text-sky-500">أزرق سماوي:</strong> 12–25°C (معتدل)</span>' +
+              '<span aria-hidden="true">·</span>' +
+              '<span><strong class="text-orange-600">برتقالي:</strong> أعلى من 25°C (حار)</span>';
+          }
+        }
+
+        function renderSelectedHour() {
+          const slot = state.hourly[state.selectedIndex];
+          if (!slot) return;
+
+          const result = evaluateGuelmimDecision(slot);
+          const condition = getWeatherCondition(slot.weatherCode, slot.isDay);
+          const windDirName = getWindDirectionArabic(slot.windDirection);
+          const aqiInfo = getAqiRating(slot.aqi);
+          const uvInfo = getUvRating(slot.uv);
+
+          // Hero Decision Card styling
+          el.decisionCard.classList.remove('decision-go', 'decision-caution', 'decision-avoid');
+          el.decisionCard.classList.add('decision-' + result.decision.level);
+
+          if (result.decision.level === 'go') {
+            el.decisionIconBox.className = 'w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0';
+            el.decisionIconBox.innerHTML = SVG_ICONS.go;
+            el.decisionLevelLabel.className = 'block text-xs font-bold mb-0.5 text-emerald-800';
+            el.aqBadgeText.className = 'text-xs font-bold text-emerald-700';
+            el.aqBadgeText.textContent = slot.pm10 < 50 ? 'هواء نقي' : 'جيد';
+          } else if (result.decision.level === 'caution') {
+            el.decisionIconBox.className = 'w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0';
+            el.decisionIconBox.innerHTML = SVG_ICONS.caution;
+            el.decisionLevelLabel.className = 'block text-xs font-bold mb-0.5 text-amber-800';
+            el.aqBadgeText.className = 'text-xs font-bold text-amber-700';
+            el.aqBadgeText.textContent = slot.pm10 >= 50 ? 'غبار متوسط' : 'تنبيه رياح';
+          } else {
+            el.decisionIconBox.className = 'w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-red-100 text-red-700 flex items-center justify-center shrink-0';
+            el.decisionIconBox.innerHTML = SVG_ICONS.avoid;
+            el.decisionLevelLabel.className = 'block text-xs font-bold mb-0.5 text-red-800';
+            el.aqBadgeText.className = 'text-xs font-bold text-red-700';
+            el.aqBadgeText.textContent = slot.pm10 > 100 ? 'غبار كثيف' : 'رياح قوية';
+          }
+
+          const selectedLabel = formatSelectedLabel(slot);
+          el.selectedContextMeta.textContent = selectedLabel + ' · كلميم، المغرب';
+          el.plannerSelectedLabel.textContent = selectedLabel;
+          el.decisionLevelLabel.textContent = 'قرار الخروج · ' + result.decision.shortLabel;
+          el.decisionTitle.textContent = result.decision.title;
+          el.decisionReason.textContent = result.decision.reason;
+
+          el.mainTemp.textContent = Math.round(slot.temp) + '°';
+          el.weatherConditionIcon.innerHTML = SVG_ICONS[condition.icon] || SVG_ICONS.cloud;
+          el.weatherConditionText.textContent = condition.label;
+
+          el.metaFeelsLike.textContent = Math.round(slot.feelsLike) + '°';
+          el.metaPm10.textContent = Math.round(slot.pm10) + ' µg/m³';
+          el.metaWind.textContent = Math.round(slot.windSpeed) + ' كم/س';
+          el.metaGusts.textContent = Math.round(slot.windGusts) + ' كم/س';
+
+          // Clothing card
+          const clothIconMap = {
+            winter: SVG_ICONS.clothingWinter,
+            medium: SVG_ICONS.clothingMedium,
+            light: SVG_ICONS.clothingLight,
+            summer: SVG_ICONS.clothingSummer,
+          };
+          el.clothingIconBox.innerHTML = clothIconMap[result.clothing.kind];
+          el.clothingTempHint.textContent = Math.round(slot.temp) + '°C';
+          el.clothingTitle.textContent = result.clothing.title;
+          el.clothingSubtext.textContent = result.clothing.subtext;
+
+          if (result.clothing.needsWindbreaker) {
+            el.windLayerNotice.classList.remove('hidden');
+            el.calmLayerNote.classList.add('hidden');
+          } else {
+            el.windLayerNotice.classList.add('hidden');
+            el.calmLayerNote.classList.remove('hidden');
+            el.clothingWindNote.textContent = 'رياح ' + windDirName + ' (' + Math.round(slot.windSpeed) + ' كم/س)';
+          }
+
+          // Slider sync
+          const maxIdx = Math.max(0, state.hourly.length - 1);
+          el.hourSlider.max = String(maxIdx);
+          el.hourSlider.value = String(state.selectedIndex);
+          updateSliderTrackVisual(state.selectedIndex, maxIdx);
+
+          if (maxIdx > 0) {
+            const nowPct = (state.nowIndex / maxIdx) * 100;
+            el.nowTickWrap.style.right = nowPct + '%';
+            el.nowTickWrap.classList.remove('hidden');
+          }
+
+          renderPresetButtons();
+          renderAccessories(result.accessories);
+
+          // Detailed Air Quality card
+          el.metricPm10Val.textContent = Math.round(slot.pm10);
+          const pm10Pct = Math.min(100, Math.max(0, (slot.pm10 / 160) * 100));
+          el.pm10Marker.style.right = pm10Pct + '%';
+          el.metricPm25Val.textContent = slot.pm25.toFixed(1);
+          el.metricAqiVal.textContent = Math.round(slot.aqi);
+          el.metricAqiLabel.textContent = aqiInfo.label;
+          el.metricAqiLabel.className = 'text-xs font-bold ' + aqiInfo.cls;
+          el.metricDustVal.textContent = Math.round(slot.dust);
+
+          // Detailed Weather & Wind card
+          el.windDirectionLabel.textContent = 'رياح ' + windDirName;
+          el.metricWindSpeed.textContent = Math.round(slot.windSpeed);
+          el.metricWindGusts.textContent = Math.round(slot.windGusts);
+          // Point arrow toward direction wind blows TO (meteorological direction + 180 deg)
+          el.windCompassArrow.style.transform = 'rotate(' + ((slot.windDirection + 180) % 360) + 'deg)';
+          el.metricUvVal.textContent = slot.uv.toFixed(1);
+          el.metricUvLabel.textContent = uvInfo.label;
+          el.metricUvLabel.className = 'text-xs font-bold ' + uvInfo.cls;
+          el.metricRainProb.textContent = Math.round(slot.precipProb);
+          el.metricHumidity.textContent = Math.round(slot.humidity);
+
+          // Update 48h Chart highlight
+          renderChart();
+        }
+
+        function selectIndex(idx) {
+          const clamped = Math.max(0, Math.min(state.hourly.length - 1, idx));
+          state.selectedIndex = clamped;
+          renderSelectedHour();
+        }
+
+        function setLoadingUi(loading) {
+          state.isLoading = loading;
+          el.refreshBtn.disabled = loading;
+          el.refreshIcon.classList.toggle('animate-spin-smooth', loading);
+        }
+
+        async function fetchWithTimeout(url, timeoutMs) {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), timeoutMs);
+          try {
+            const res = await fetch(url, { signal: controller.signal, cache: 'no-store' });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return await res.json();
+          } finally {
+            clearTimeout(timer);
+          }
+        }
+
+        async function loadData(isManualRefresh) {
+          if (state.isLoading) return;
+          setLoadingUi(true);
+          el.inlineRefreshWarning.classList.add('hidden');
+
+          if (!state.hourly.length) {
+            el.loadingState.classList.remove('hidden');
+            el.errorState.classList.add('hidden');
+            el.dashboard.classList.add('hidden');
+          }
+
+          try {
+            const [weatherJson, aqJson] = await Promise.all([
+              fetchWithTimeout(GUELMIM_CONFIG.weatherUrl, 12000),
+              fetchWithTimeout(GUELMIM_CONFIG.airQualityUrl, 12000),
+            ]);
+
+            const nowHourKey = getCasablancaNowHourKey();
+            const merged = mergeOpenMeteoData(weatherJson, aqJson, nowHourKey);
+
+            if (!merged.hourly.length) {
+              throw new Error('Empty forecast data');
+            }
+
+            state.hourly = merged.hourly;
+            state.nowIndex = merged.nowIndex;
+            state.presets = merged.presets;
+            state.lastUpdated = new Date();
+
+            if (!isManualRefresh) {
+              state.selectedIndex = merged.nowIndex;
+            } else {
+              state.selectedIndex = Math.max(0, Math.min(merged.hourly.length - 1, state.selectedIndex));
+            }
+
+            const formattedTime = formatLiveUpdateTime(state.lastUpdated);
+            el.lastUpdatedDesktop.textContent = formattedTime;
+            el.lastUpdatedMobile.textContent = 'تحديث: ' + formattedTime;
+
+            el.loadingState.classList.add('hidden');
+            el.errorState.classList.add('hidden');
+            el.dashboard.classList.remove('hidden');
+
+            renderSelectedHour();
+          } catch (err) {
+            if (state.hourly.length) {
+              el.inlineRefreshWarning.classList.remove('hidden');
+            } else {
+              el.loadingState.classList.add('hidden');
+              el.dashboard.classList.add('hidden');
+              el.errorState.classList.remove('hidden');
+              const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+              el.errorMessage.textContent = offline
+                ? 'لا يوجد اتصال بالإنترنت حالياً. تحقق من الشبكة (Wi-Fi أو بيانات الهاتف) ثم أعد المحاولة لجلب طقس كلميم.'
+                : 'تعذّر جلب البيانات من Open-Meteo حالياً. قد يكون الاتصال بطيئاً أو منقطعاً — يُرجى المحاولة مجدداً بعد لحظات.';
+              el.lastUpdatedMobile.textContent = 'غير متصل';
+            }
+          } finally {
+            setLoadingUi(false);
+          }
+        }
+
+        // Bind Controls
+        document.querySelectorAll('[data-preset]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const key = btn.getAttribute('data-preset');
+            if (state.presets[key] !== undefined && state.hourly.length) {
+              selectIndex(state.presets[key]);
+            }
+          });
+        });
+
+        el.hourSlider.addEventListener('input', (e) => {
+          const val = parseInt(e.target.value, 10);
+          if (!Number.isNaN(val)) {
+            selectIndex(val);
+          }
+        });
+
+        document.querySelectorAll('[data-chart]').forEach((tab) => {
+          tab.addEventListener('click', () => {
+            state.chartMetric = tab.getAttribute('data-chart');
+            document.querySelectorAll('[data-chart]').forEach((t) => {
+              const active = t === tab;
+              t.setAttribute('aria-selected', active ? 'true' : 'false');
+              t.classList.toggle('bg-white', active);
+              t.classList.toggle('text-slate-900', active);
+              t.classList.toggle('shadow-sm', active);
+              t.classList.toggle('text-slate-600', !active);
+            });
+            renderChart();
+          });
+        });
+
+        el.refreshBtn.addEventListener('click', () => loadData(true));
+        el.retryBtn.addEventListener('click', () => loadData(false));
+        el.inlineRetryBtn.addEventListener('click', () => loadData(true));
+
+        // Initial load immediately on open
+        loadData(false);
+      })();
+    </script>
+  </body>
+</html>
