@@ -11,7 +11,7 @@ function loadDecisionEngine() {
   assert.ok(match, 'Expected <script id="decision-engine"> in index.html');
 
   const moduleObj: { exports: Record<string, any> } = { exports: {} };
-  const context = vm.createContext({ module: moduleObj, exports: moduleObj.exports, Map, Math, Number, Boolean, Array, parseInt });
+  const context = vm.createContext({ module: moduleObj, exports: moduleObj.exports, Map, Math, Number, Boolean, Array, parseInt, parseFloat });
   vm.runInContext(match[1], context, { filename: 'index.html#decision-engine' });
   return moduleObj.exports;
 }
@@ -27,6 +27,11 @@ const {
   GUELMIM_BOUNDS,
   GUELMIM_LANDMARKS,
   GUELMIM_WADI_OUM_LAACHAR,
+  GUELMIM_WADI_HOUDA,
+  GUELMIM_WADI_SIYAD,
+  GUELMIM_FLOOD_ZONES,
+  describeNearestGuelmimPlace,
+  parseGuelmimCoordsInput,
   isInsideGuelmim,
   scoreRouteForGuelmim,
   classifyGuelmimRoutes,
@@ -448,4 +453,56 @@ test('classifyGuelmimRoutes marks safest route GREEN and riskier exposed/flood r
   assert.equal(classified[1].status, 'avoid');
   assert.equal(classified[1].color, '#DC2626');
   assert.ok(classified[1].reason.includes('واد أم العشار'));
+});
+
+test('No <select> dropdowns remain in Safe Route Map section and all Guelmim flood zones are verified', () => {
+  const html = fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf8');
+  const secMatch = html.match(/id="safeRouteSection"([\s\S]*?)<\/section>/);
+  assert.ok(secMatch, 'Expected #safeRouteSection');
+  assert.equal(secMatch[1].includes('<select'), false, 'Expected zero <select> elements in safeRouteSection');
+  assert.ok(secMatch[1].includes('routeOriginInput'));
+  assert.ok(secMatch[1].includes('routeDestInput'));
+
+  assert.ok(GUELMIM_WADI_HOUDA.length >= 10);
+  assert.ok(GUELMIM_WADI_SIYAD.length >= 5);
+  const zoneIds = GUELMIM_FLOOD_ZONES.map((z: any) => z.id);
+  assert.ok(zoneIds.includes('oued_oum_laachar'));
+  assert.ok(zoneIds.includes('oued_houda'));
+  assert.ok(zoneIds.includes('oued_siyad'));
+  assert.ok(zoneIds.includes('tayert_under'));
+  assert.ok(zoneIds.includes('rue_oued_corniche'));
+  assert.ok(zoneIds.includes('far_central_pooling'));
+});
+
+test('Flood-prone streets (Tayert underpass & Rue Oued/Corniche) trigger possibleClosure alert during heavy rain only', () => {
+  const tayertRoute = [
+    [28.9990, -10.0435],
+    [28.99563, -10.04475],
+    [28.99045, -10.04292],
+  ];
+  const rueOuedRoute = [
+    [28.9990, -10.0615],
+    [28.99676, -10.06332],
+    [28.99175, -10.06641],
+  ];
+
+  const dry = scoreRouteForGuelmim(tayertRoute, { windSpeed: 10, windGusts: 16, windDirection: 90, pm10: 25, precipProb: 0, weatherCode: 0, isDay: true }, 1100);
+  assert.equal(dry.floodRisk, 0);
+  assert.equal(dry.possibleClosure, false);
+
+  const heavyTayert = scoreRouteForGuelmim(tayertRoute, { windSpeed: 28, windGusts: 45, windDirection: 90, pm10: 25, precipProb: 85, weatherCode: 65, isDay: true }, 1100);
+  assert.equal(heavyTayert.possibleClosure, true);
+  assert.ok(heavyTayert.hitFloodZones.some((z: any) => z.id === 'tayert_under'));
+
+  const heavyRueOued = scoreRouteForGuelmim(rueOuedRoute, { windSpeed: 28, windGusts: 45, windDirection: 90, pm10: 25, precipProb: 85, weatherCode: 65, isDay: true }, 1100);
+  assert.equal(heavyRueOued.possibleClosure, true);
+  assert.ok(heavyRueOued.hitFloodZones.some((z: any) => z.id === 'rue_oued_corniche'));
+
+  // Helper checks
+  const inside = parseGuelmimCoordsInput('28.9904, -10.0429');
+  assert.equal(inside.inside, true);
+  const outside = parseGuelmimCoordsInput('30.4278, -9.5981');
+  assert.equal(outside.inside, false);
+  const label = describeNearestGuelmimPlace(28.99045, -10.04292);
+  assert.ok(label.includes('تيرت'));
 });
