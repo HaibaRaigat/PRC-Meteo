@@ -29,6 +29,17 @@
       rel="stylesheet"
     />
 
+    <!-- Leaflet Map Library (Guelmim Safe Route Planner) -->
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      crossorigin=""
+    />
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      crossorigin=""
+    ></script>
+
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -362,6 +373,80 @@
           height: 100%;
           transform: none !important;
         }
+      }
+
+      /* Guelmim Safe Route Map (strictly scoped) */
+      #guelmimRouteMap {
+        height: 360px;
+        width: 100%;
+        border-radius: 1rem;
+        border: 1px solid #e2e8f0;
+        background: #f1f5f9;
+        z-index: 1;
+        font-family: 'Cairo', 'Tajawal', system-ui, sans-serif;
+      }
+
+      @media (min-width: 640px) {
+        #guelmimRouteMap {
+          height: 410px;
+        }
+      }
+
+      #guelmimRouteMap .leaflet-popup-content-wrapper {
+        border-radius: 12px;
+        direction: rtl;
+        text-align: right;
+        font-family: 'Cairo', 'Tajawal', system-ui, sans-serif;
+      }
+
+      #guelmimRouteMap .leaflet-popup-content {
+        margin: 10px 12px;
+        line-height: 1.5;
+        font-size: 12px;
+      }
+
+      #guelmimRouteMap .leaflet-control-attribution {
+        font-size: 9px;
+        background: rgba(255, 255, 255, 0.85);
+      }
+
+      .route-pin-badge {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 9999px;
+        font-weight: 800;
+        font-size: 11px;
+        color: #fff;
+        border: 2.5px solid #fff;
+        box-shadow: 0 3px 10px rgba(15, 23, 42, 0.28);
+        font-family: 'Cairo', 'Tajawal', system-ui, sans-serif;
+      }
+
+      .route-card-item {
+        transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+      }
+
+      .route-card-item:hover {
+        box-shadow: 0 4px 14px -6px rgba(15, 23, 42, 0.14);
+      }
+
+      .route-mode-btn-active {
+        background: #0f172a;
+        color: #ffffff;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+      }
+
+      .route-mode-btn-idle {
+        color: #475569;
+      }
+
+      .route-pick-active {
+        background: #0284c7;
+        color: #ffffff;
+        border-color: #0284c7;
       }
 
       /* Safe utility fallback if CDN is blocked */
@@ -739,6 +824,121 @@
               <span class="hidden sm:inline">غداً 12:00</span>
               <span>غداً 23:00</span>
             </div>
+          </div>
+
+          <!-- Interactive Guelmim Safe Route Map -->
+          <div class="mt-6 pt-5 border-t border-slate-100 space-y-4" id="safeRouteSection">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9 18l-6 3V6l6-3 6 3 6-3v15l-6 3-6-3z" />
+                    <path d="M9 3v15" />
+                    <path d="M15 6v15" />
+                  </svg>
+                  خريطة المسار الآمن داخل كلميم
+                </h3>
+                <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">
+                  اختر نقطة الانطلاق والوجهة داخل حدود كلميم فقط — يُحدَّث تقييم المسارات تلقائياً مع الساعة المختارة أعلاه.
+                </p>
+              </div>
+              <div class="inline-flex items-center p-1 bg-slate-100 rounded-xl self-start sm:self-auto shrink-0" role="group" aria-label="وسيلة التنقل">
+                <button type="button" data-route-mode="driving" aria-pressed="true" class="route-mode-btn-active px-3 py-1.5 text-xs font-bold rounded-lg whitespace-nowrap transition">
+                  سيارة
+                </button>
+                <button type="button" data-route-mode="foot" aria-pressed="false" class="route-mode-btn-idle px-3 py-1.5 text-xs font-bold rounded-lg whitespace-nowrap transition">
+                  مشي
+                </button>
+              </div>
+            </div>
+
+            <!-- Origin / Destination Controls (locked to Guelmim) -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end">
+              <div class="md:col-span-5">
+                <label for="routeOriginSelect" class="block text-[11px] font-bold text-slate-600 mb-1">من (نقطة الانطلاق)</label>
+                <select id="routeOriginSelect" class="w-full h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500"></select>
+              </div>
+
+              <div class="md:col-span-1 flex justify-center">
+                <button id="routeSwapBtn" type="button" title="تبديل الانطلاق والوجهة" aria-label="تبديل نقطة الانطلاق والوجهة" class="w-10 h-10 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 flex items-center justify-center transition">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m16 3 4 4-4 4" />
+                    <path d="M20 7H4" />
+                    <path d="m8 21-4-4 4-4" />
+                    <path d="M4 17h16" />
+                  </svg>
+                </button>
+              </div>
+
+              <div class="md:col-span-4">
+                <label for="routeDestSelect" class="block text-[11px] font-bold text-slate-600 mb-1">إلى (الوجهة داخل كلميم)</label>
+                <select id="routeDestSelect" class="w-full h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500"></select>
+              </div>
+
+              <div class="md:col-span-2">
+                <button id="routeComputeBtn" type="button" class="w-full h-10 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs sm:text-sm font-bold px-3 transition whitespace-nowrap">
+                  عرض المسار
+                </button>
+              </div>
+            </div>
+
+            <!-- Click-on-map pick helpers -->
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button id="pickOriginBtn" type="button" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-700 font-semibold hover:bg-slate-50 transition">
+                  تحديد الانطلاق بالنقر على الخريطة
+                </button>
+                <button id="pickDestBtn" type="button" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-700 font-semibold hover:bg-slate-50 transition">
+                  تحديد الوجهة بالنقر على الخريطة
+                </button>
+              </div>
+              <span id="routeMapStatus" class="text-slate-500 font-medium" aria-live="polite">جاهز لعرض مسارات كلميم</span>
+            </div>
+
+            <!-- Map Wrapper with live Wind Direction Badge -->
+            <div class="relative">
+              <div id="guelmimRouteMap" role="application" aria-label="خريطة المسار الآمن داخل مدينة كلميم"></div>
+
+              <!-- Live Wind Overlay Badge (top-left so it doesn't cover RTL zoom controls on right) -->
+              <div class="pointer-events-none absolute top-3 left-3 z-[400] rounded-xl bg-white/92 backdrop-blur-md border border-slate-200/90 shadow-sm px-2.5 py-1.5 flex items-center gap-2 text-[11px]">
+                <svg id="mapWindArrow" width="18" height="18" viewBox="0 0 24 24" fill="none" class="shrink-0 transition-transform duration-300" style="transform: rotate(0deg);" aria-hidden="true">
+                  <path d="M12 3l4.5 14L12 14.2 7.5 17 12 3z" fill="#0284C7" stroke="#0369A1" stroke-width="1" stroke-linejoin="round" />
+                </svg>
+                <div class="leading-tight">
+                  <span id="mapWindLabel" class="block font-extrabold text-slate-800 tabular">-- كم/س</span>
+                  <span id="mapWadiRiskLabel" class="block text-[10px] font-semibold text-slate-500">واد أم العشار: جاف</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Legend -->
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] font-semibold text-slate-600 px-0.5">
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-5 h-1.5 rounded-full bg-emerald-600 inline-block" aria-hidden="true"></span>
+                مسار آمن مقترح (أقل تعرضاً)
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-5 h-0 border-t-[3px] border-dashed border-orange-500 inline-block" aria-hidden="true"></span>
+                بديل أعلى تعرضاً للرياح/الغبار
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-5 h-0 border-t-[3px] border-dashed border-red-600 inline-block" aria-hidden="true"></span>
+                مسار يُنصح بتجنّبه (رياح/فيضان)
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-4 h-2.5 rounded-sm bg-sky-400/40 border border-sky-500/70 inline-block" aria-hidden="true"></span>
+                مجرى واد أم العشار (منطقة حذر عند المطر)
+              </span>
+            </div>
+
+            <!-- Evaluated Route Comparison Cards -->
+            <div id="routeCardsWrap" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+
+            <!-- Scientific Transparency Note -->
+            <p class="text-[11px] text-slate-500 leading-relaxed bg-slate-50 border border-slate-100 rounded-xl px-3 py-2">
+              <strong class="text-slate-700">ملاحظة الدقة:</strong>
+              يعتمد تقييم المسارات على توقعات <span dir="ltr" class="font-semibold">ECMWF IFS 9 km</span> للساعة المختارة على مدينة كلميم، مع تحليل <strong class="text-slate-700">اتجاه الشوارع الفعلي مقابل اتجاه الرياح</strong> (الرياح الجانبية والمعاكسة) ومستوى <strong class="text-slate-700">الغبار PM10</strong> والقرب من مجرى <strong class="text-slate-700">واد أم العشار</strong> (خطر الفيضان عند المطر). الخريطة والمسارات محصورة داخل كلميم فقط.
+            </p>
           </div>
         </section>
 
@@ -1651,9 +1851,348 @@
         return { hourly, nowIndex, presets, meta };
       }
 
+      // Strictly locked Guelmim city bounds & OSM-verified landmarks/wadi corridor
+      const GUELMIM_BOUNDS = {
+        south: 28.942,
+        west: -10.118,
+        north: 29.046,
+        east: -10.002,
+      };
+
+      const GUELMIM_LANDMARKS = [
+        { id: 'center', name: 'وسط المدينة — شارع محمد السادس', lat: 28.98724, lon: -10.05796, zone: 'urban' },
+        { id: 'souk', name: 'حي السوق — شارع محمد الخامس', lat: 28.98141, lon: -10.05811, zone: 'urban' },
+        { id: 'massira', name: 'حي المسيرة', lat: 28.99099, lon: -10.06139, zone: 'urban' },
+        { id: 'hassan2', name: 'شارع الحسن الثاني', lat: 28.99175, lon: -10.06641, zone: 'wadi_near' },
+        { id: 'al_qods', name: 'حي القدس (دار الشباب القدس)', lat: 29.00138, lon: -10.05402, zone: 'urban' },
+        { id: 'tayert', name: 'حي تيرت (شارع ابن سينا)', lat: 28.99045, lon: -10.04292, zone: 'open' },
+        { id: 'hospital', name: 'المركز الاستشفائي الجهوي كلميم', lat: 29.00202, lon: -10.07258, zone: 'wadi_near' },
+        { id: 'est', name: 'المدرسة العليا للتكنولوجيا (EST كلميم)', lat: 29.00140, lon: -10.08288, zone: 'open' },
+        { id: 'ita', name: 'معهد التقنيين في الفلاحة (جنوب كلميم)', lat: 28.96929, lon: -10.05761, zone: 'open' },
+        { id: 'rocade', name: 'الطريق المداري (Rocade)', lat: 28.96965, lon: -10.04740, zone: 'open' },
+        { id: 'airport', name: 'مطار كلميم', lat: 29.02365, lon: -10.04635, zone: 'open' },
+      ];
+
+      // Simplified real OpenStreetMap LineString of Oued Oum Laachar (واد أم العشار) through Guelmim
+      const GUELMIM_WADI_OUM_LAACHAR = [
+        [29.0394, -10.00618], [29.03436, -10.01435], [29.03446, -10.02323],
+        [29.02939, -10.02666], [29.02667, -10.03137], [29.02204, -10.03737],
+        [29.01581, -10.04421], [29.01176, -10.05095], [29.00688, -10.05632],
+        [29.00123, -10.06165], [28.99665, -10.06692], [28.99354, -10.07129],
+        [28.99226, -10.07164], [28.98931, -10.07065], [28.98839, -10.06981],
+        [28.98736, -10.06863], [28.98457, -10.06539], [28.98185, -10.06546],
+        [28.98094, -10.0668], [28.98001, -10.06722], [28.97724, -10.06638],
+        [28.97587, -10.067], [28.97438, -10.07064], [28.97452, -10.07284],
+        [28.97409, -10.07472], [28.97301, -10.07576], [28.97173, -10.07659],
+        [28.96895, -10.08007], [28.96085, -10.08898], [28.95976, -10.09017],
+        [28.95853, -10.09235], [28.95647, -10.09392], [28.95484, -10.09668],
+      ];
+
+      function isInsideGuelmim(lat, lon) {
+        if (typeof lat !== 'number' || typeof lon !== 'number') return false;
+        if (!Number.isFinite(lat) || !Number.isFinite(lon)) return false;
+        return (
+          lat >= GUELMIM_BOUNDS.south &&
+          lat <= GUELMIM_BOUNDS.north &&
+          lon >= GUELMIM_BOUNDS.west &&
+          lon <= GUELMIM_BOUNDS.east
+        );
+      }
+
+      function haversineMeters(lat1, lon1, lat2, lon2) {
+        const R = 6371000;
+        const toRad = Math.PI / 180;
+        const dLat = (lat2 - lat1) * toRad;
+        const dLon = (lon2 - lon1) * toRad;
+        const a =
+          Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+          Math.cos(lat1 * toRad) * Math.cos(lat2 * toRad) *
+          Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(Math.max(0, 1 - a)));
+      }
+
+      function pointToSegmentDistMeters(pLat, pLon, aLat, aLon, bLat, bLon) {
+        const refLat = ((aLat + bLat + pLat) / 3) * (Math.PI / 180);
+        const mPerDegLat = 111320;
+        const mPerDegLon = 111320 * Math.cos(refLat);
+        const ax = aLon * mPerDegLon;
+        const ay = aLat * mPerDegLat;
+        const bx = bLon * mPerDegLon;
+        const by = bLat * mPerDegLat;
+        const px = pLon * mPerDegLon;
+        const py = pLat * mPerDegLat;
+        const dx = bx - ax;
+        const dy = by - ay;
+        const lenSq = dx * dx + dy * dy;
+        let t = lenSq > 0 ? ((px - ax) * dx + (py - ay) * dy) / lenSq : 0;
+        if (t < 0) t = 0;
+        if (t > 1) t = 1;
+        const cx = ax + t * dx;
+        const cy = ay + t * dy;
+        return Math.sqrt((px - cx) * (px - cx) + (py - cy) * (py - cy));
+      }
+
+      function bearingDeg(lat1, lon1, lat2, lon2) {
+        const toRad = Math.PI / 180;
+        const y = Math.sin((lon2 - lon1) * toRad) * Math.cos(lat2 * toRad);
+        const x =
+          Math.cos(lat1 * toRad) * Math.sin(lat2 * toRad) -
+          Math.sin(lat1 * toRad) * Math.cos(lat2 * toRad) * Math.cos((lon2 - lon1) * toRad);
+        return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
+      }
+
+      function minDistanceToWadiMeters(lat, lon) {
+        let best = Infinity;
+        for (let i = 0; i < GUELMIM_WADI_OUM_LAACHAR.length - 1; i++) {
+          const a = GUELMIM_WADI_OUM_LAACHAR[i];
+          const b = GUELMIM_WADI_OUM_LAACHAR[i + 1];
+          const d = pointToSegmentDistMeters(lat, lon, a[0], a[1], b[0], b[1]);
+          if (d < best) best = d;
+        }
+        return best;
+      }
+
+      /**
+       * Computes relative safety & weather exposure score (0..100, lower is safer)
+       * for a real Guelmim street polyline using the selected hour's weather forecast.
+       */
+      function scoreRouteForGuelmim(coordsLatLon, metrics, distanceMeters) {
+        const pts = Array.isArray(coordsLatLon) ? coordsLatLon : [];
+        const windSpeed = safeNum(metrics && metrics.windSpeed, 0);
+        const windGusts = safeNum(metrics && metrics.windGusts, windSpeed);
+        const windDir = safeNum(metrics && metrics.windDirection, 90);
+        const pm10 = safeNum(metrics && metrics.pm10, 0);
+        const precipProb = safeNum(metrics && metrics.precipProb, 0);
+        const weatherCode = safeNum(metrics && metrics.weatherCode, 0);
+        const uv = safeNum(metrics && metrics.uv, 0);
+        const isDay = metrics && metrics.isDay !== undefined ? Boolean(metrics.isDay) : true;
+
+        const isRainActive =
+          precipProb >= 25 ||
+          (weatherCode >= 51 && weatherCode <= 67) ||
+          (weatherCode >= 80 && weatherCode <= 82) ||
+          weatherCode >= 95;
+        const isHeavyRain = precipProb >= 55 || weatherCode >= 63 || weatherCode >= 95;
+        const isEastChergui = ((windDir % 360) + 360) % 360 >= 35 && ((windDir % 360) + 360) % 360 <= 155;
+
+        let totalSegLen = 0;
+        let crosswindLen = 0;
+        let headwindLen = 0;
+        let openPeripheralLen = 0;
+        let wadiCloseLen = 0;
+        let minWadiDistM = Infinity;
+        let wadiCrossings = 0;
+        let wasInsideWadi = false;
+
+        // Guelmim sheltered dense urban core box (around central boulevards/markets)
+        const coreCenterLat = 28.9885;
+        const coreCenterLon = -10.0565;
+
+        for (let i = 0; i < pts.length; i++) {
+          const dWadiPt = minDistanceToWadiMeters(pts[i][0], pts[i][1]);
+          if (dWadiPt < minWadiDistM) minWadiDistM = dWadiPt;
+          const insideWadi = dWadiPt <= 115;
+          if (insideWadi && !wasInsideWadi) wadiCrossings++;
+          wasInsideWadi = insideWadi;
+
+          if (i === pts.length - 1) continue;
+          const a = pts[i];
+          const b = pts[i + 1];
+          const segLen = haversineMeters(a[0], a[1], b[0], b[1]);
+          if (segLen < 1) continue;
+          totalSegLen += segLen;
+
+          const midLat = (a[0] + b[0]) / 2;
+          const midLon = (a[1] + b[1]) / 2;
+          const segWadiDist = minDistanceToWadiMeters(midLat, midLon);
+          if (segWadiDist <= 180) {
+            wadiCloseLen += segLen;
+          }
+
+          // Urban shelter proxy: distance from Guelmim's dense built-up core (further out = more open wind/dust)
+          const distFromCore = haversineMeters(midLat, midLon, coreCenterLat, coreCenterLon);
+          if (distFromCore > 1350 || midLon > -10.047 || midLat > 29.006 || midLat < 28.975) {
+            openPeripheralLen += segLen;
+          }
+
+          // Angle between travel bearing and meteorological wind-FROM direction
+          const segBearing = bearingDeg(a[0], a[1], b[0], b[1]);
+          let diff = Math.abs(segBearing - windDir) % 360;
+          if (diff > 180) diff = 360 - diff; // 0 = headwind, 90 = crosswind, 180 = tailwind
+          const crossComponent = Math.sin((diff * Math.PI) / 180);
+          const headComponent = Math.max(0, Math.cos((diff * Math.PI) / 180));
+          crosswindLen += segLen * crossComponent;
+          headwindLen += segLen * headComponent;
+        }
+
+        const safeLen = totalSegLen > 0 ? totalSegLen : Math.max(1, safeNum(distanceMeters, 1));
+        const crosswindRatio = Math.min(1, crosswindLen / safeLen);
+        const headwindRatio = Math.min(1, headwindLen / safeLen);
+        const openRatio = Math.min(1, openPeripheralLen / safeLen);
+        const wadiRatio = Math.min(1, wadiCloseLen / safeLen);
+
+        // Wind exposure (0..100): stronger gusts & crosswinds on open stretches increase risk
+        const windIntensity = Math.min(1, (windSpeed * 0.65 + windGusts * 0.35) / 55);
+        const windExposure = Math.round(
+          Math.min(100, windIntensity * (35 + crosswindRatio * 34 + headwindRatio * 14 + openRatio * 22))
+        );
+
+        // Flood risk (0..100): real Oued Oum Laachar proximity activates strongly when rain is forecast
+        let floodRisk = 0;
+        if (isRainActive) {
+          const rainFactor = isHeavyRain ? 1.0 : Math.min(0.85, Math.max(0.35, precipProb / 70));
+          if (minWadiDistM <= 115) {
+            floodRisk = Math.round(Math.min(100, (58 + wadiCrossings * 12 + wadiRatio * 35) * rainFactor));
+          } else if (minWadiDistM <= 260) {
+            floodRisk = Math.round(Math.min(80, (32 + wadiRatio * 30) * rainFactor));
+          } else {
+            floodRisk = Math.round(Math.min(25, 12 * rainFactor));
+          }
+        }
+
+        // Dust exposure (0..100): higher on open/eastern exposed roads when PM10 rises or Chergui blows
+        const dustIntensity = Math.min(1, pm10 / 450);
+        const cherguiBonus = isEastChergui ? 1.15 : 1.0;
+        const dustExposure = Math.round(
+          Math.min(100, dustIntensity * (45 + openRatio * 42) * cherguiBonus)
+        );
+
+        // Slight daytime UV exposure for longer open routes
+        const uvExposure = isDay && uv > 3
+          ? Math.round(Math.min(100, (uv / 10) * (40 + openRatio * 40 + Math.min(20, safeLen / 350))))
+          : 0;
+
+        // Weighted total risk (0..100): lower = safer
+        const totalRisk = Math.round(
+          Math.min(
+            100,
+            floodRisk * 0.42 +
+              windExposure * 0.30 +
+              dustExposure * 0.20 +
+              uvExposure * 0.08 +
+              Math.min(8, (safeLen / 1000) * 1.1)
+          )
+        );
+
+        let windRelationLabel = 'رياح خفيفة';
+        if (windSpeed >= 18 || windGusts >= 35) {
+          if (crosswindRatio >= 0.62) windRelationLabel = 'تعرض لرياح جانبية';
+          else if (headwindRatio >= 0.55) windRelationLabel = 'رياح معاكسة للاتجاه';
+          else windRelationLabel = 'رياح معتدلة التأثير';
+        }
+
+        return {
+          totalRisk,
+          windExposure,
+          floodRisk,
+          dustExposure,
+          uvExposure,
+          crosswindRatio: Number(crosswindRatio.toFixed(2)),
+          openRatio: Number(openRatio.toFixed(2)),
+          wadiRatio: Number(wadiRatio.toFixed(2)),
+          wadiCrossings,
+          minWadiDistM: Number.isFinite(minWadiDistM) ? Math.round(minWadiDistM) : 9999,
+          windRelationLabel,
+          isRainActive,
+        };
+      }
+
+      /**
+       * Ranks and classifies candidate real Guelmim routes into:
+       *  - 'safe'  (green):  lowest risk recommended route
+       *  - 'warn'  (orange): higher exposure alternative
+       *  - 'avoid' (red):    avoid due to flood/wadi crossing or high wind+dust exposure
+       */
+      function classifyGuelmimRoutes(routes, metrics) {
+        if (!Array.isArray(routes) || !routes.length) return [];
+
+        const scored = routes.map((r, originalIdx) => {
+          const score = scoreRouteForGuelmim(r.coords, metrics, r.distance);
+          return {
+            ...r,
+            originalIdx,
+            score,
+          };
+        });
+
+        scored.sort((a, b) => {
+          if (a.score.totalRisk !== b.score.totalRisk) return a.score.totalRisk - b.score.totalRisk;
+          return safeNum(a.distance, 0) - safeNum(b.distance, 0);
+        });
+
+        const bestRisk = scored[0].score.totalRisk;
+
+        return scored.map((r, rank) => {
+          const s = r.score;
+          const tags = [];
+          if (s.floodRisk >= 45) tags.push('خطر فيضان / عبور واد أم العشار');
+          else if (s.floodRisk >= 22) tags.push('قريب من مجرى واد أم العشار');
+          if (s.windExposure >= 48) tags.push(s.windRelationLabel);
+          if (s.dustExposure >= 45) tags.push('تعرض أعلى للغبار PM10');
+          if (s.openRatio >= 0.45 && (s.windExposure >= 30 || s.dustExposure >= 30)) {
+            tags.push('مقطع طريق مفتوح');
+          }
+
+          let status = 'safe';
+          let color = '#16A34A';
+          let label = 'مسار آمن مقترح';
+          let reason = '';
+
+          if (rank === 0) {
+            if (s.floodRisk >= 55) {
+              status = 'warn';
+              color = '#EA580C';
+              label = 'أفضل خيار متاح (انتبه للواد)';
+              reason = 'جميع المسارات المتاحة قريبة من مجرى واد أم العشار مع توقع أمطار؛ تحرّك بحذر شديد.';
+            } else {
+              status = 'safe';
+              color = '#16A34A';
+              label = 'مسار آمن مقترح';
+              reason =
+                scored.length > 1
+                  ? 'الأقل تعرضاً للرياح والغبار ومخاطر الواد مقارنةً بالبدائل الأخرى.'
+                  : 'مسار مباشر ومناسب نسبياً حسب توقعات الطقس للساعة المختارة.';
+            }
+          } else {
+            const delta = s.totalRisk - bestRisk;
+            if (s.floodRisk >= 45 || s.totalRisk >= 62 || delta >= 14) {
+              status = 'avoid';
+              color = '#DC2626';
+              label = 'يُنصح بتجنّبه';
+            } else {
+              status = 'warn';
+              color = '#EA580C';
+              label = 'بديل أعلى تعرضاً';
+            }
+            reason = tags.length
+              ? tags.join(' · ') + '.'
+              : 'أكثر تعرضاً نسبياً للرياح أو الطريق المفتوح مقارنةً بالمسار الأخضر.';
+          }
+
+          return {
+            ...r,
+            rank,
+            status,
+            color,
+            label,
+            reason,
+            tags,
+          };
+        });
+      }
+
       if (typeof module !== 'undefined' && module.exports) {
         module.exports = {
           GUELMIM_CONFIG,
+          GUELMIM_BOUNDS,
+          GUELMIM_LANDMARKS,
+          GUELMIM_WADI_OUM_LAACHAR,
+          isInsideGuelmim,
+          haversineMeters,
+          pointToSegmentDistMeters,
+          bearingDeg,
+          scoreRouteForGuelmim,
+          classifyGuelmimRoutes,
           evaluateGuelmimDecision,
           getWindDirectionArabic,
           getAqiRating,
@@ -4281,6 +4820,11 @@
 
           // Update 48h Chart highlight
           renderChart();
+
+          // Re-score & re-color Guelmim Safe Route Map live with selected hour weather
+          if (typeof updateRouteMapForCurrentWeather === 'function') {
+            updateRouteMapForCurrentWeather();
+          }
         }
 
         function selectIndex(idx) {
@@ -4421,6 +4965,547 @@
         el.refreshBtn.addEventListener('click', () => loadData(true));
         el.retryBtn.addEventListener('click', () => loadData(false));
         el.inlineRetryBtn.addEventListener('click', () => loadData(true));
+
+        /* =====================================================================
+         * GUELMIM SAFE ROUTE MAP CONTROLLER (Leaflet + OpenStreetMap + OSRM)
+         * Locked strictly to Guelmim (28.942..29.046, -10.118..-10.002)
+         * =================================================================== */
+        const routeEl = {
+          originSelect: document.getElementById('routeOriginSelect'),
+          destSelect: document.getElementById('routeDestSelect'),
+          swapBtn: document.getElementById('routeSwapBtn'),
+          computeBtn: document.getElementById('routeComputeBtn'),
+          pickOriginBtn: document.getElementById('pickOriginBtn'),
+          pickDestBtn: document.getElementById('pickDestBtn'),
+          status: document.getElementById('routeMapStatus'),
+          cardsWrap: document.getElementById('routeCardsWrap'),
+          mapWindArrow: document.getElementById('mapWindArrow'),
+          mapWindLabel: document.getElementById('mapWindLabel'),
+          mapWadiRiskLabel: document.getElementById('mapWadiRiskLabel'),
+        };
+
+        const routeState = {
+          map: null,
+          wadiLayer: null,
+          wadiGlowLayer: null,
+          routesLayerGroup: null,
+          markersLayerGroup: null,
+          origin: { id: 'center', name: 'وسط المدينة — شارع محمد السادس', lat: 28.98724, lon: -10.05796 },
+          dest: { id: 'est', name: 'المدرسة العليا للتكنولوجيا (EST كلميم)', lat: 29.00140, lon: -10.08288 },
+          mode: 'driving', // 'driving' | 'foot'
+          pickTarget: null, // null | 'origin' | 'dest'
+          rawRoutes: [],
+          classifiedRoutes: [],
+          focusedRank: 0,
+          isFetching: false,
+          fetchSeq: 0,
+          hasInitialFit: false,
+        };
+
+        function populateRouteSelects() {
+          if (!routeEl.originSelect || !routeEl.destSelect) return;
+          const optionsHtml =
+            GUELMIM_LANDMARKS.map(
+              (lm) => '<option value="' + lm.id + '">' + lm.name + '</option>'
+            ).join('') + '<option value="custom">نقطة مخصصة على الخريطة</option>';
+          routeEl.originSelect.innerHTML = optionsHtml;
+          routeEl.destSelect.innerHTML = optionsHtml;
+          routeEl.originSelect.value = routeState.origin.id;
+          routeEl.destSelect.value = routeState.dest.id;
+        }
+
+        function setPickTarget(target) {
+          routeState.pickTarget = routeState.pickTarget === target ? null : target;
+          routeEl.pickOriginBtn.classList.toggle('route-pick-active', routeState.pickTarget === 'origin');
+          routeEl.pickDestBtn.classList.toggle('route-pick-active', routeState.pickTarget === 'dest');
+          if (routeState.pickTarget === 'origin') {
+            routeEl.status.textContent = 'انقر داخل خريطة كلميم لتحديد نقطة الانطلاق';
+          } else if (routeState.pickTarget === 'dest') {
+            routeEl.status.textContent = 'انقر داخل خريطة كلميم لتحديد الوجهة';
+          } else {
+            routeEl.status.textContent = routeState.classifiedRoutes.length
+              ? 'تم عرض ' + routeState.classifiedRoutes.length + ' مسارات داخل كلميم'
+              : 'جاهز لعرض مسارات كلميم';
+          }
+        }
+
+        function ensureRouteMapInit() {
+          if (routeState.map) {
+            setTimeout(() => routeState.map.invalidateSize(), 60);
+            return true;
+          }
+          if (typeof L === 'undefined') {
+            routeEl.status.textContent = 'تعذّر تحميل مكتبة الخريطة حالياً — تحقق من الاتصال بالإنترنت.';
+            return false;
+          }
+
+          const bounds = L.latLngBounds(
+            [GUELMIM_BOUNDS.south, GUELMIM_BOUNDS.west],
+            [GUELMIM_BOUNDS.north, GUELMIM_BOUNDS.east]
+          );
+
+          const map = L.map('guelmimRouteMap', {
+            center: [28.992, -10.062],
+            zoom: 13,
+            minZoom: 12,
+            maxZoom: 18,
+            maxBounds: bounds,
+            maxBoundsViscosity: 1.0,
+            scrollWheelZoom: false,
+            zoomControl: true,
+          });
+
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap | كلميم فقط',
+            maxZoom: 19,
+          }).addTo(map);
+
+          // Real Oued Oum Laachar flood corridor overlay (from OpenStreetMap LineString)
+          routeState.wadiGlowLayer = L.polyline(GUELMIM_WADI_OUM_LAACHAR, {
+            color: '#38bdf8',
+            weight: 16,
+            opacity: 0.16,
+            lineCap: 'round',
+            lineJoin: 'round',
+            interactive: false,
+          }).addTo(map);
+
+          routeState.wadiLayer = L.polyline(GUELMIM_WADI_OUM_LAACHAR, {
+            color: '#0284c7',
+            weight: 3,
+            opacity: 0.65,
+            dashArray: '6 6',
+            lineCap: 'round',
+            lineJoin: 'round',
+          }).addTo(map);
+          routeState.wadiLayer.bindTooltip('مجرى واد أم العشار (كلميم)', { sticky: true });
+
+          routeState.routesLayerGroup = L.layerGroup().addTo(map);
+          routeState.markersLayerGroup = L.layerGroup().addTo(map);
+
+          map.on('click', (ev) => {
+            if (!routeState.pickTarget) return;
+            const lat = ev.latlng.lat;
+            const lon = ev.latlng.lng;
+            if (!isInsideGuelmim(lat, lon)) {
+              routeEl.status.textContent = 'يُرجى النقر داخل حدود مدينة كلميم فقط.';
+              return;
+            }
+            const customPoint = {
+              id: 'custom',
+              name: 'نقطة مخصصة (' + lat.toFixed(4) + ', ' + lon.toFixed(4) + ')',
+              lat,
+              lon,
+            };
+            if (routeState.pickTarget === 'origin') {
+              routeState.origin = customPoint;
+              routeEl.originSelect.value = 'custom';
+            } else {
+              routeState.dest = customPoint;
+              routeEl.destSelect.value = 'custom';
+            }
+            setPickTarget(null);
+            fetchAndRenderGuelmimRoutes();
+          });
+
+          routeState.map = map;
+          setTimeout(() => map.invalidateSize(), 120);
+          return true;
+        }
+
+        function createPinIcon(text, bg) {
+          return L.divIcon({
+            className: '',
+            html: '<div class="route-pin-badge" style="background:' + bg + ';">' + text + '</div>',
+            iconSize: [28, 28],
+            iconAnchor: [14, 14],
+            popupAnchor: [0, -14],
+          });
+        }
+
+        function renderOriginDestMarkers() {
+          if (!routeState.markersLayerGroup) return;
+          routeState.markersLayerGroup.clearLayers();
+          L.marker([routeState.origin.lat, routeState.origin.lon], {
+            icon: createPinIcon('أ', '#0f172a'),
+          })
+            .bindPopup('<strong>نقطة الانطلاق</strong><br/>' + routeState.origin.name)
+            .addTo(routeState.markersLayerGroup);
+
+          L.marker([routeState.dest.lat, routeState.dest.lon], {
+            icon: createPinIcon('ب', '#0284c7'),
+          })
+            .bindPopup('<strong>الوجهة</strong><br/>' + routeState.dest.name)
+            .addTo(routeState.markersLayerGroup);
+        }
+
+        function computeRouteFingerprint(coords) {
+          if (!coords || !coords.length) return '';
+          const step = Math.max(1, Math.floor(coords.length / 8));
+          const pts = [];
+          for (let i = 0; i < coords.length; i += step) {
+            pts.push(Math.round(coords[i][0] * 1000) + ':' + Math.round(coords[i][1] * 1000));
+          }
+          return pts.join('|');
+        }
+
+        function extractStreetSummary(osrmRoute) {
+          const names = [];
+          const seen = {};
+          const legs = (osrmRoute && osrmRoute.legs) || [];
+          for (let l = 0; l < legs.length; l++) {
+            const steps = legs[l].steps || [];
+            for (let s = 0; s < steps.length; s++) {
+              const nm = (steps[s].name || '').trim();
+              if (nm && !seen[nm]) {
+                seen[nm] = true;
+                names.push(nm);
+              }
+            }
+          }
+          return names.slice(0, 3);
+        }
+
+        async function fetchOsrmRoutes(coordsList) {
+          const coordStr = coordsList.map((pt) => pt.lon.toFixed(5) + ',' + pt.lat.toFixed(5)).join(';');
+          const url =
+            'https://router.project-osrm.org/route/v1/driving/' +
+            coordStr +
+            '?alternatives=3&overview=full&geometries=geojson&steps=true';
+          const res = await fetchWithTimeout(url, 9000);
+          if (!res || res.code !== 'Ok' || !Array.isArray(res.routes)) return [];
+          return res.routes.map((rt) => ({
+            distance: rt.distance || 0,
+            drivingDuration: rt.duration || 0,
+            coords: rt.geometry.coordinates.map((c) => [c[1], c[0]]), // [lat, lon]
+            streets: extractStreetSummary(rt),
+          }));
+        }
+
+        async function fetchAndRenderGuelmimRoutes() {
+          if (!ensureRouteMapInit()) return;
+          renderOriginDestMarkers();
+
+          if (
+            Math.abs(routeState.origin.lat - routeState.dest.lat) < 0.0005 &&
+            Math.abs(routeState.origin.lon - routeState.dest.lon) < 0.0005
+          ) {
+            routeEl.status.textContent = 'اختر نقطتين مختلفتين داخل كلميم.';
+            routeState.rawRoutes = [];
+            routeState.classifiedRoutes = [];
+            routeState.routesLayerGroup.clearLayers();
+            routeEl.cardsWrap.innerHTML = '';
+            return;
+          }
+
+          const seq = ++routeState.fetchSeq;
+          routeState.isFetching = true;
+          routeEl.status.textContent = 'جاري حساب أفضل المسارات داخل شوارع كلميم...';
+
+          try {
+            const direct = await fetchOsrmRoutes([routeState.origin, routeState.dest]);
+            if (seq !== routeState.fetchSeq) return;
+
+            const candidates = [];
+            const seenFp = {};
+            const pushUnique = (rt, hint) => {
+              const fp = computeRouteFingerprint(rt.coords);
+              if (seenFp[fp]) return;
+              // Also skip if nearly same distance & endpoints midpoint overlap
+              for (let i = 0; i < candidates.length; i++) {
+                const other = candidates[i];
+                const distDiff = Math.abs(other.distance - rt.distance);
+                const m1 = other.coords[Math.floor(other.coords.length / 2)];
+                const m2 = rt.coords[Math.floor(rt.coords.length / 2)];
+                if (distDiff < 120 && haversineMeters(m1[0], m1[1], m2[0], m2[1]) < 140) {
+                  return;
+                }
+              }
+              seenFp[fp] = true;
+              candidates.push({ ...rt, hint });
+            };
+
+            direct.forEach((rt, idx) => pushUnique(rt, idx === 0 ? 'مباشر' : 'بديل ' + idx));
+
+            // Guarantee genuine street-level alternatives via strategic Guelmim hubs
+            if (candidates.length < 3) {
+              const viaOptions = [
+                { lat: 28.98724, lon: -10.05796, hint: 'عبر وسط المدينة' },
+                { lat: 29.00138, lon: -10.05402, hint: 'عبر حي القدس' },
+                { lat: 28.99099, lon: -10.06139, hint: 'عبر حي المسيرة' },
+                { lat: 28.96965, lon: -10.04740, hint: 'عبر الطريق المداري' },
+              ].filter(
+                (v) =>
+                  haversineMeters(v.lat, v.lon, routeState.origin.lat, routeState.origin.lon) > 450 &&
+                  haversineMeters(v.lat, v.lon, routeState.dest.lat, routeState.dest.lon) > 450
+              );
+
+              const extraPromises = viaOptions.slice(0, 2).map((v) =>
+                fetchOsrmRoutes([routeState.origin, v, routeState.dest])
+                  .then((list) => list.map((r) => ({ ...r, hint: v.hint })))
+                  .catch(() => [])
+              );
+              const extraResults = await Promise.all(extraPromises);
+              if (seq !== routeState.fetchSeq) return;
+              extraResults.flat().forEach((rt) => pushUnique(rt, rt.hint));
+            }
+
+            routeState.rawRoutes = candidates.slice(0, 3);
+            routeState.focusedRank = 0;
+
+            if (!routeState.rawRoutes.length) {
+              routeEl.status.textContent = 'لم يتم العثور على مسار بين هاتين النقطتين داخل كلميم.';
+              routeState.routesLayerGroup.clearLayers();
+              routeEl.cardsWrap.innerHTML = '';
+              return;
+            }
+
+            routeState.hasInitialFit = false;
+            updateRouteMapForCurrentWeather();
+          } catch (err) {
+            if (seq !== routeState.fetchSeq) return;
+            routeEl.status.textContent = 'تعذّر الاتصال بخدمة المسارات (OSRM) حالياً — حاول مجدداً بعد لحظات.';
+          } finally {
+            if (seq === routeState.fetchSeq) {
+              routeState.isFetching = false;
+            }
+          }
+        }
+
+        function formatDurationAr(distanceM, drivingDurationS) {
+          // Public OSRM demo server returns driving durations only; compute realistic walking speed (4.5 km/h)
+          const minutes =
+            routeState.mode === 'foot'
+              ? Math.max(1, Math.round(distanceM / 75))
+              : Math.max(1, Math.round(drivingDurationS / 60));
+          return minutes + ' د';
+        }
+
+        function updateRouteMapForCurrentWeather() {
+          const slot = state.hourly[state.selectedIndex];
+          if (!slot) return;
+
+          // Update wind direction badge & wadi visual state even before map is interacted with
+          if (routeEl.mapWindArrow) {
+            routeEl.mapWindArrow.style.transform = 'rotate(' + ((slot.windDirection + 180) % 360) + 'deg)';
+          }
+          if (routeEl.mapWindLabel) {
+            routeEl.mapWindLabel.textContent =
+              Math.round(slot.windSpeed) + ' كم/س · هبات ' + Math.round(slot.windGusts);
+          }
+
+          const isRainActive =
+            slot.precipProb >= 25 ||
+            (slot.weatherCode >= 51 && slot.weatherCode <= 67) ||
+            (slot.weatherCode >= 80 && slot.weatherCode <= 82) ||
+            slot.weatherCode >= 95;
+
+          if (routeEl.mapWadiRiskLabel) {
+            if (isRainActive) {
+              routeEl.mapWadiRiskLabel.textContent = 'واد أم العشار: خطر فيضان محتمل';
+              routeEl.mapWadiRiskLabel.className = 'block text-[10px] font-bold text-red-600';
+            } else {
+              routeEl.mapWadiRiskLabel.textContent = 'واد أم العشار: جاف حالياً';
+              routeEl.mapWadiRiskLabel.className = 'block text-[10px] font-semibold text-emerald-700';
+            }
+          }
+
+          if (!ensureRouteMapInit()) return;
+
+          // Update real Oued Oum Laachar corridor highlight on map
+          if (routeState.wadiLayer && routeState.wadiGlowLayer) {
+            if (isRainActive) {
+              routeState.wadiGlowLayer.setStyle({ color: '#dc2626', opacity: 0.28, weight: 22 });
+              routeState.wadiLayer.setStyle({ color: '#b91c1c', opacity: 0.9, weight: 4, dashArray: '8 5' });
+            } else {
+              routeState.wadiGlowLayer.setStyle({ color: '#38bdf8', opacity: 0.14, weight: 14 });
+              routeState.wadiLayer.setStyle({ color: '#0284c7', opacity: 0.6, weight: 3, dashArray: '6 6' });
+            }
+          }
+
+          if (!routeState.rawRoutes.length) {
+            if (!routeState.isFetching) {
+              fetchAndRenderGuelmimRoutes();
+            }
+            return;
+          }
+
+          const classified = classifyGuelmimRoutes(routeState.rawRoutes, slot);
+          routeState.classifiedRoutes = classified;
+          routeState.routesLayerGroup.clearLayers();
+
+          const allBounds = L.latLngBounds([
+            [routeState.origin.lat, routeState.origin.lon],
+            [routeState.dest.lat, routeState.dest.lon],
+          ]);
+
+          // Draw riskier routes FIRST so the green safest route always renders cleanly on top
+          const drawOrder = classified.slice().reverse();
+          drawOrder.forEach((rt) => {
+            const isSafe = rt.status === 'safe';
+            const isFocused = rt.rank === routeState.focusedRank;
+
+            // Subtle white halo for contrast over map streets
+            L.polyline(rt.coords, {
+              color: '#ffffff',
+              weight: isSafe || isFocused ? 10 : 7,
+              opacity: isSafe || isFocused ? 0.9 : 0.6,
+              lineCap: 'round',
+              lineJoin: 'round',
+              interactive: false,
+            }).addTo(routeState.routesLayerGroup);
+
+            const line = L.polyline(rt.coords, {
+              color: rt.color,
+              weight: isSafe ? 6 : isFocused ? 5.5 : 4.5,
+              opacity: isSafe ? 0.96 : isFocused ? 0.95 : 0.78,
+              dashArray: isSafe ? null : '9 7',
+              lineCap: 'round',
+              lineJoin: 'round',
+            }).addTo(routeState.routesLayerGroup);
+
+            const distKm = (rt.distance / 1000).toFixed(1);
+            const durText = formatDurationAr(rt.distance, rt.drivingDuration);
+            const popupHtml =
+              '<div style="min-width:190px;">' +
+              '<strong style="color:' + rt.color + ';font-size:13px;">' + rt.label + '</strong><br/>' +
+              '<span style="color:#334155;">المسافة: <strong>' + distKm + ' كم</strong> · الوقت: <strong>' + durText + '</strong></span><br/>' +
+              '<span style="color:#475569;">' + rt.reason + '</span>' +
+              '</div>';
+            line.bindPopup(popupHtml);
+            line.on('click', () => {
+              routeState.focusedRank = rt.rank;
+              renderRouteCards();
+            });
+
+            rt.coords.forEach((c) => allBounds.extend(c));
+          });
+
+          renderOriginDestMarkers();
+
+          if (!routeState.hasInitialFit && allBounds.isValid()) {
+            routeState.map.fitBounds(allBounds, { padding: [36, 36], maxZoom: 15 });
+            routeState.hasInitialFit = true;
+          }
+
+          routeEl.status.textContent =
+            'تم تحليل ' + classified.length + ' مسار' + (classified.length > 1 ? 'ات' : '') + ' حسب طقس كلميم (' + formatHour12Ar(slot.hour) + ')';
+
+          renderRouteCards();
+        }
+
+        function renderRouteCards() {
+          if (!routeEl.cardsWrap) return;
+          const list = routeState.classifiedRoutes;
+          if (!list.length) {
+            routeEl.cardsWrap.innerHTML = '';
+            return;
+          }
+
+          routeEl.cardsWrap.innerHTML = list
+            .map((rt) => {
+              const distKm = (rt.distance / 1000).toFixed(1);
+              const durText = formatDurationAr(rt.distance, rt.drivingDuration);
+              const isFocused = rt.rank === routeState.focusedRank;
+              const borderCls =
+                rt.status === 'safe'
+                  ? 'border-emerald-300 bg-emerald-50/70'
+                  : rt.status === 'avoid'
+                    ? 'border-red-200 bg-red-50/60'
+                    : 'border-orange-200 bg-orange-50/60';
+              const badgeCls =
+                rt.status === 'safe'
+                  ? 'bg-emerald-600 text-white'
+                  : rt.status === 'avoid'
+                    ? 'bg-red-600 text-white'
+                    : 'bg-orange-500 text-white';
+              const streetsText = rt.streets && rt.streets.length
+                ? rt.streets.join(' ← ')
+                : rt.hint || 'شوارع داخل كلميم';
+              const focusRing = isFocused ? ' ring-2 ring-slate-900/15' : '';
+
+              return (
+                '<button type="button" data-route-rank="' + rt.rank + '" class="route-card-item text-right rounded-2xl border p-3.5 flex flex-col justify-between gap-2 ' + borderCls + focusRing + '">' +
+                '<div class="flex items-start justify-between gap-2 w-full">' +
+                '<span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold whitespace-nowrap ' + badgeCls + '">' + rt.label + '</span>' +
+                '<span class="text-xs font-extrabold text-slate-800 tabular whitespace-nowrap">' + distKm + ' كم · ' + durText + '</span>' +
+                '</div>' +
+                '<p class="text-[11px] font-bold text-slate-800 leading-snug">' + streetsText + '</p>' +
+                '<p class="text-[11px] text-slate-600 leading-relaxed">' + rt.reason + '</p>' +
+                '<div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-1.5 border-t border-black/5 text-[10px] font-semibold text-slate-600 tabular w-full">' +
+                '<span>رياح: ' + rt.score.windExposure + '%</span>' +
+                '<span>غبار: ' + rt.score.dustExposure + '%</span>' +
+                '<span>فيضان: ' + rt.score.floodRisk + '%</span>' +
+                '</div>' +
+                '</button>'
+              );
+            })
+            .join('');
+
+          routeEl.cardsWrap.querySelectorAll('[data-route-rank]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const rank = parseInt(btn.getAttribute('data-route-rank'), 10);
+              const rt = routeState.classifiedRoutes.find((item) => item.rank === rank);
+              if (!rt || !routeState.map) return;
+              routeState.focusedRank = rank;
+              renderRouteCards();
+              routeState.map.fitBounds(L.latLngBounds(rt.coords), { padding: [40, 40], maxZoom: 16 });
+            });
+          });
+        }
+
+        function bindRouteMapControls() {
+          if (!routeEl.originSelect) return;
+          populateRouteSelects();
+
+          routeEl.originSelect.addEventListener('change', (e) => {
+            const lm = GUELMIM_LANDMARKS.find((item) => item.id === e.target.value);
+            if (lm) {
+              routeState.origin = { ...lm };
+              fetchAndRenderGuelmimRoutes();
+            } else if (e.target.value === 'custom') {
+              setPickTarget('origin');
+            }
+          });
+
+          routeEl.destSelect.addEventListener('change', (e) => {
+            const lm = GUELMIM_LANDMARKS.find((item) => item.id === e.target.value);
+            if (lm) {
+              routeState.dest = { ...lm };
+              fetchAndRenderGuelmimRoutes();
+            } else if (e.target.value === 'custom') {
+              setPickTarget('dest');
+            }
+          });
+
+          routeEl.swapBtn.addEventListener('click', () => {
+            const tmp = routeState.origin;
+            routeState.origin = routeState.dest;
+            routeState.dest = tmp;
+            routeEl.originSelect.value = routeState.origin.id;
+            routeEl.destSelect.value = routeState.dest.id;
+            fetchAndRenderGuelmimRoutes();
+          });
+
+          routeEl.computeBtn.addEventListener('click', () => fetchAndRenderGuelmimRoutes());
+          routeEl.pickOriginBtn.addEventListener('click', () => setPickTarget('origin'));
+          routeEl.pickDestBtn.addEventListener('click', () => setPickTarget('dest'));
+
+          document.querySelectorAll('[data-route-mode]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              routeState.mode = btn.getAttribute('data-route-mode');
+              document.querySelectorAll('[data-route-mode]').forEach((b) => {
+                const active = b === btn;
+                b.setAttribute('aria-pressed', active ? 'true' : 'false');
+                b.classList.toggle('route-mode-btn-active', active);
+                b.classList.toggle('route-mode-btn-idle', !active);
+              });
+              renderRouteCards();
+            });
+          });
+        }
+
+        bindRouteMapControls();
 
         // Initial load immediately on open
         loadData(false);

@@ -24,6 +24,12 @@ const {
   selectWeatherScene,
   computeCelestialState,
   mergeOpenMeteoData,
+  GUELMIM_BOUNDS,
+  GUELMIM_LANDMARKS,
+  GUELMIM_WADI_OUM_LAACHAR,
+  isInsideGuelmim,
+  scoreRouteForGuelmim,
+  classifyGuelmimRoutes,
 } = loadDecisionEngine();
 
 test('Guelmim coordinates and timezone are fixed correctly', () => {
@@ -366,4 +372,80 @@ test('mergeOpenMeteoData anchors nowIndex to Open-Meteo current.time and backfil
   const closest = mergeOpenMeteoData({ ...weatherJson, current: undefined }, aqJson, '2026-12-24T19:30');
   assert.equal(closest.nowIndex, 19);
   assert.equal(closest.meta.nowMatchedBy, 'closest');
+});
+
+test('Guelmim route bounds lock strictly to Guelmim city and verify landmarks and wadi polyline', () => {
+  assert.ok(GUELMIM_LANDMARKS.length >= 10);
+  assert.ok(GUELMIM_WADI_OUM_LAACHAR.length >= 20);
+  for (const lm of GUELMIM_LANDMARKS) {
+    assert.equal(isInsideGuelmim(lm.lat, lm.lon), true, `Expected landmark ${lm.id} inside Guelmim`);
+  }
+  // Outside cities (Agadir, Tan-Tan, Casablanca) must be rejected
+  assert.equal(isInsideGuelmim(30.4278, -9.5981), false);
+  assert.equal(isInsideGuelmim(28.4380, -11.1032), false);
+  assert.equal(isInsideGuelmim(33.5731, -7.5898), false);
+  assert.ok(GUELMIM_BOUNDS.north > GUELMIM_BOUNDS.south);
+});
+
+test('scoreRouteForGuelmim penalizes Oued Oum Laachar crossings heavily during rain and stays dry when precip is 0', () => {
+  const crossingWadi = [
+    [29.0020, -10.0560],
+    [29.0012, -10.06165], // directly on Oued Oum Laachar
+    [29.0014, -10.0725],
+  ];
+  const eastDryZone = [
+    [28.9872, -10.0579],
+    [28.9885, -10.0500],
+    [28.9904, -10.0429],
+  ];
+
+  const dryScore = scoreRouteForGuelmim(crossingWadi, { windSpeed: 10, windGusts: 15, windDirection: 90, pm10: 20, precipProb: 0, weatherCode: 0, isDay: true }, 1800);
+  assert.equal(dryScore.floodRisk, 0);
+  assert.equal(dryScore.isRainActive, false);
+
+  const rainyWadiScore = scoreRouteForGuelmim(crossingWadi, { windSpeed: 18, windGusts: 28, windDirection: 270, pm10: 20, precipProb: 80, weatherCode: 63, isDay: true }, 1800);
+  const rainyEastScore = scoreRouteForGuelmim(eastDryZone, { windSpeed: 18, windGusts: 28, windDirection: 270, pm10: 20, precipProb: 80, weatherCode: 63, isDay: true }, 1800);
+  assert.ok(rainyWadiScore.floodRisk >= 55);
+  assert.ok(rainyWadiScore.totalRisk > rainyEastScore.totalRisk);
+});
+
+test('classifyGuelmimRoutes marks safest route GREEN and riskier exposed/flood route AVOID/WARN', () => {
+  const routes = [
+    {
+      name: 'wadicross',
+      distance: 2100,
+      coords: [
+        [29.0020, -10.0560],
+        [29.0012, -10.06165],
+        [29.0014, -10.0725],
+      ],
+    },
+    {
+      name: 'sheltered_east',
+      distance: 2200,
+      coords: [
+        [28.98724, -10.05796],
+        [28.9895, -10.0565],
+        [28.9920, -10.0550],
+      ],
+    },
+  ];
+  const classified = classifyGuelmimRoutes(routes, {
+    windSpeed: 38,
+    windGusts: 58,
+    windDirection: 95,
+    pm10: 240,
+    precipProb: 75,
+    weatherCode: 63,
+    isDay: true,
+  });
+
+  assert.equal(classified.length, 2);
+  assert.equal(classified[0].name, 'sheltered_east');
+  assert.equal(classified[0].status, 'safe');
+  assert.equal(classified[0].color, '#16A34A');
+  assert.equal(classified[1].name, 'wadicross');
+  assert.equal(classified[1].status, 'avoid');
+  assert.equal(classified[1].color, '#DC2626');
+  assert.ok(classified[1].reason.includes('واد أم العشار'));
 });
