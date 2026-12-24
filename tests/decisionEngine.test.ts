@@ -34,41 +34,50 @@ test('Guelmim coordinates and timezone are fixed correctly', () => {
   assert.ok(GUELMIM_CONFIG.airQualityUrl.includes('Africa%2FCasablanca'));
 });
 
-test('Going-out decision: GREEN when PM10 < 50 and wind < 25', () => {
+test('Going-out decision: GREEN (أخضر) when gusts < 45, wind < 30, and PM10 < 100', () => {
   const res = evaluateGuelmimDecision({ temp: 22, pm10: 32, windSpeed: 14, windGusts: 21, uv: 4, precipProb: 5, isDay: true });
   assert.equal(res.decision.level, 'go');
+  assert.equal(res.decision.colorName, 'أخضر');
   assert.equal(res.decision.title, 'اخرج براحتك');
   assert.equal(res.clothing.needsWindbreaker, false);
 });
 
-test('Going-out decision: ORANGE when PM10 is 50-100 or gusts 25-40 or windSpeed >= 25', () => {
-  const dust50 = evaluateGuelmimDecision({ temp: 22, pm10: 50, windSpeed: 10, windGusts: 15, uv: 2, precipProb: 0, isDay: true });
-  assert.equal(dust50.decision.level, 'caution');
-  assert.equal(dust50.decision.title, 'اخرج بحذر');
+test('Going-out decision: YELLOW (أصفر) matches Morocco DGM local wind/dust vigilance (45-79 km/h gusts)', () => {
+  const guelmimLive = evaluateGuelmimDecision({ temp: 20, pm10: 421, windSpeed: 44, windGusts: 77, uv: 4.7, precipProb: 0, isDay: true });
+  assert.equal(guelmimLive.decision.level, 'yellow');
+  assert.equal(guelmimLive.decision.colorName, 'أصفر');
+  assert.equal(guelmimLive.decision.title, 'اخرج مع الانتباه');
+  assert.equal(guelmimLive.clothing.needsWindbreaker, true);
 
-  const dust100 = evaluateGuelmimDecision({ temp: 22, pm10: 100, windSpeed: 10, windGusts: 15, uv: 2, precipProb: 0, isDay: true });
-  assert.equal(dust100.decision.level, 'caution');
+  const gust45 = evaluateGuelmimDecision({ temp: 22, pm10: 25, windSpeed: 24, windGusts: 45, uv: 2, precipProb: 0, isDay: true });
+  assert.equal(gust45.decision.level, 'yellow');
 
-  const gusts32 = evaluateGuelmimDecision({ temp: 22, pm10: 25, windSpeed: 18, windGusts: 32, uv: 2, precipProb: 0, isDay: true });
-  assert.equal(gusts32.decision.level, 'caution');
-
-  const gusts40 = evaluateGuelmimDecision({ temp: 22, pm10: 25, windSpeed: 20, windGusts: 40, uv: 2, precipProb: 0, isDay: true });
-  assert.equal(gusts40.decision.level, 'caution');
-
-  const wind25 = evaluateGuelmimDecision({ temp: 22, pm10: 25, windSpeed: 25, windGusts: 24, uv: 2, precipProb: 0, isDay: true });
-  assert.equal(wind25.decision.level, 'caution');
+  const dust120 = evaluateGuelmimDecision({ temp: 22, pm10: 120, windSpeed: 12, windGusts: 20, uv: 2, precipProb: 0, isDay: true });
+  assert.equal(dust120.decision.level, 'yellow');
 });
 
-test('Going-out decision: RED when PM10 > 100 or windGusts > 40', () => {
-  const heavyDust = evaluateGuelmimDecision({ temp: 28, pm10: 105, windSpeed: 15, windGusts: 20, uv: 6, precipProb: 0, isDay: true });
-  assert.equal(heavyDust.decision.level, 'avoid');
-  assert.equal(heavyDust.decision.title, 'يُفضّل البقاء بالداخل');
-  assert.ok(heavyDust.decision.reason.includes('شركي'));
+test('Going-out decision: ORANGE (برتقالي) when gusts 80-99, wind 55-74, or PM10 500-899', () => {
+  const gusts85 = evaluateGuelmimDecision({ temp: 22, pm10: 200, windSpeed: 45, windGusts: 85, uv: 2, precipProb: 0, isDay: true });
+  assert.equal(gusts85.decision.level, 'caution');
+  assert.equal(gusts85.decision.colorName, 'برتقالي');
+  assert.equal(gusts85.decision.title, 'قلّل من التنقلات');
 
-  const highGusts = evaluateGuelmimDecision({ temp: 18, pm10: 30, windSpeed: 28, windGusts: 44, uv: 2, precipProb: 10, isDay: true });
-  assert.equal(highGusts.decision.level, 'avoid');
-  assert.equal(highGusts.clothing.needsWindbreaker, true);
-  assert.equal(highGusts.clothing.windbreakerText, 'يُنصح بطبقة خارجية واقية من الرياح (Coupe-vent)');
+  const heavyDust = evaluateGuelmimDecision({ temp: 26, pm10: 620, windSpeed: 30, windGusts: 42, uv: 5, precipProb: 0, isDay: true });
+  assert.equal(heavyDust.decision.level, 'caution');
+  assert.equal(heavyDust.decision.colorName, 'برتقالي');
+});
+
+test('Going-out decision: RED (أحمر) only for extreme gusts >= 100, wind >= 75, or PM10 >= 900', () => {
+  const extremeGusts = evaluateGuelmimDecision({ temp: 18, pm10: 300, windSpeed: 65, windGusts: 105, uv: 2, precipProb: 10, isDay: true });
+  assert.equal(extremeGusts.decision.level, 'avoid');
+  assert.equal(extremeGusts.decision.colorName, 'أحمر');
+  assert.equal(extremeGusts.decision.title, 'يُفضّل البقاء بالداخل');
+  assert.equal(extremeGusts.clothing.needsWindbreaker, true);
+  assert.equal(extremeGusts.clothing.windbreakerText, 'يُنصح بطبقة خارجية واقية من الرياح (Coupe-vent)');
+
+  const extremeDust = evaluateGuelmimDecision({ temp: 30, pm10: 950, windSpeed: 40, windGusts: 60, uv: 6, precipProb: 0, isDay: true });
+  assert.equal(extremeDust.decision.level, 'avoid');
+  assert.equal(extremeDust.decision.colorName, 'أحمر');
 });
 
 test('Clothing recommendations match all Guelmim temperature brackets', () => {
@@ -111,12 +120,12 @@ test('Accessories logic matches UV, PM10, wind, and rain thresholds', () => {
   assert.equal(byIdHigh.mask.needed, false);
   assert.equal(byIdHigh.umbrella.needed, false);
 
-  const dustyEvening = evaluateGuelmimDecision({ temp: 20, pm10: 85, windSpeed: 18, windGusts: 26, uv: 0, precipProb: 45, isDay: false });
+  const dustyEvening = evaluateGuelmimDecision({ temp: 20, pm10: 180, windSpeed: 18, windGusts: 26, uv: 0, precipProb: 45, isDay: false });
   const byIdDust = Object.fromEntries(dustyEvening.accessories.map((a: any) => [a.id, a]));
   assert.equal(byIdDust.sunglasses.needed, true);
   assert.equal(byIdDust.sunglasses.status, 'مفيدة لحماية العين من الغبار');
   assert.equal(byIdDust.mask.needed, true);
-  assert.equal(byIdDust.mask.status, 'موصى بها');
+  assert.equal(byIdDust.mask.status, 'موصى بها للحساسين');
   assert.equal(byIdDust.umbrella.needed, true);
   assert.equal(byIdDust.umbrella.status, 'خذها معك');
   assert.equal(byIdDust.sunscreen.needed, false);

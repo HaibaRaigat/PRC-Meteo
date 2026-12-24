@@ -110,15 +110,19 @@
       }
 
       .decision-go {
-        border-color: rgba(16, 185, 129, 0.38);
+        border-color: rgba(16, 185, 129, 0.42);
+      }
+
+      .decision-yellow {
+        border-color: rgba(234, 179, 8, 0.58);
       }
 
       .decision-caution {
-        border-color: rgba(245, 158, 11, 0.45);
+        border-color: rgba(249, 115, 22, 0.52);
       }
 
       .decision-avoid {
-        border-color: rgba(239, 68, 68, 0.48);
+        border-color: rgba(239, 68, 68, 0.56);
       }
 
       .scene-layer-img {
@@ -200,22 +204,6 @@
 
       .scene-scrim {
         transition: background 600ms cubic-bezier(0.16, 1, 0.3, 1);
-      }
-
-      @media (max-width: 639px) {
-        .scene-scrim::before {
-          content: '';
-          position: absolute;
-          inset: 0;
-          background: linear-gradient(
-            to bottom,
-            rgba(7, 17, 34, 0.52) 0%,
-            rgba(7, 17, 34, 0.22) 34%,
-            rgba(7, 17, 34, 0.0) 56%,
-            rgba(7, 17, 34, 0.42) 100%
-          );
-          pointer-events: none;
-        }
       }
 
       .header-glass {
@@ -578,28 +566,12 @@
           <article
             id="decisionCard"
             data-scene="dust_wind"
-            class="lg:col-span-8 decision-card decision-go min-h-[505px] sm:min-h-[410px] p-4 sm:p-6 flex flex-col justify-between gap-6"
+            class="lg:col-span-8 decision-card decision-go min-h-[515px] sm:min-h-[415px] p-4 sm:p-6 flex flex-col justify-between gap-6"
           >
-            <!-- Layer 1: Dual crossfading Guelmim desert scene photographs -->
-            <div class="absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
-              <img
-                id="sceneImgA"
-                alt=""
-                referrerpolicy="no-referrer"
-                class="scene-layer-img animate-scene-drift"
-              />
-              <img
-                id="sceneImgB"
-                alt=""
-                referrerpolicy="no-referrer"
-                class="scene-layer-img animate-scene-drift"
-              />
-            </div>
-
-            <!-- Layer 2: Live 60fps Canvas Weather FX (sandstorm, wind ribbons, rain, sunbeams, stars, frost) -->
+            <!-- Layer 1: Full-frame 60fps articulated living Guelmim desert diorama (sky, mesas, swaying palms, animated Sahrawi figure & camel, cloth physics, live weather FX) -->
             <canvas
               id="weatherFxCanvas"
-              class="absolute inset-0 z-[2] w-full h-full pointer-events-none"
+              class="absolute inset-0 z-0 w-full h-full pointer-events-none"
               aria-hidden="true"
             ></canvas>
 
@@ -651,24 +623,24 @@
                 </p>
 
                 <div class="pt-2 border-t border-white/20 flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs sm:text-[13px] text-white/90 tabular">
-                  <div class="flex items-center gap-1.5">
+                  <div class="flex items-center gap-1.5 whitespace-nowrap">
                     <span class="text-white/75">الإحساس:</span>
                     <strong id="metaFeelsLike" class="font-bold text-white">--°</strong>
                   </div>
                   <span class="text-white/35" aria-hidden="true">·</span>
-                  <div class="flex items-center gap-1.5">
+                  <div class="flex items-center gap-1.5 whitespace-nowrap">
                     <span class="text-white/75">الغبار PM10:</span>
-                    <strong id="metaPm10" class="font-bold text-white">-- µg/m³</strong>
+                    <strong id="metaPm10" class="font-bold text-white whitespace-nowrap">-- µg/m³</strong>
                   </div>
                   <span class="text-white/35" aria-hidden="true">·</span>
-                  <div class="flex items-center gap-1.5">
+                  <div class="flex items-center gap-1.5 whitespace-nowrap">
                     <span class="text-white/75">الرياح:</span>
-                    <strong id="metaWind" class="font-bold text-white">-- كم/س</strong>
+                    <strong id="metaWind" class="font-bold text-white whitespace-nowrap">-- كم/س</strong>
                   </div>
                   <span class="text-white/35" aria-hidden="true">·</span>
-                  <div class="flex items-center gap-1.5">
+                  <div class="flex items-center gap-1.5 whitespace-nowrap">
                     <span class="text-white/75">الهبات:</span>
-                    <strong id="metaGusts" class="font-bold text-white">-- كم/س</strong>
+                    <strong id="metaGusts" class="font-bold text-white whitespace-nowrap">-- كم/س</strong>
                   </div>
                 </div>
               </div>
@@ -799,12 +771,13 @@
                   </div>
                 </div>
 
-                <!-- Segmented Dust Scale (0 -> 50 -> 100 -> 160+) -->
+                <!-- Segmented Dust Scale aligned with Saharan climate (0 -> 100 -> 500 -> 900+) -->
                 <div class="relative pt-2 pb-1">
                   <div class="h-2.5 w-full rounded-full overflow-hidden flex" aria-hidden="true">
-                    <div class="bg-emerald-400" style="width: 31.25%"></div>
-                    <div class="bg-amber-400" style="width: 31.25%"></div>
-                    <div class="bg-red-500" style="width: 37.5%"></div>
+                    <div class="bg-emerald-400" style="width: 12%"></div>
+                    <div class="bg-yellow-400" style="width: 38%"></div>
+                    <div class="bg-orange-400" style="width: 35%"></div>
+                    <div class="bg-red-500" style="width: 15%"></div>
                   </div>
                   <div
                     id="pm10Marker"
@@ -814,9 +787,9 @@
                   ></div>
                   <div class="flex items-center justify-between text-[11px] font-medium text-slate-500 tabular mt-2">
                     <span>0</span>
-                    <span>50 حذر</span>
-                    <span>100 كثيف</span>
-                    <span>160+</span>
+                    <span>100 أصفر</span>
+                    <span>500 برتقالي</span>
+                    <span>900+</span>
                   </div>
                 </div>
               </div>
@@ -903,6 +876,44 @@
           </article>
         </section>
 
+        <!-- DGM Morocco 4-level Vigilance Legend -->
+        <section class="card-surface p-4 sm:p-5" aria-label="مستويات اليقظة المعتمدة لكلميم">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-900">مستويات اليقظة (معيار الأرصاد المغربية)</h2>
+            <span class="text-[11px] font-medium text-slate-500">مُعاير لمناخ كلميم الصحراوي</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+            <div class="rounded-xl bg-emerald-50/80 border border-emerald-200/80 px-3 py-2.5 flex items-start gap-2.5">
+              <span class="w-3 h-3 rounded-sm bg-emerald-500 shrink-0 mt-0.5" aria-hidden="true"></span>
+              <div class="min-w-0">
+                <strong class="block text-emerald-900 font-bold">أخضر · لا خطر خاص</strong>
+                <span class="text-emerald-800/85 text-[11px] leading-snug">هبات &lt; 45 كم/س · غبار &lt; 100</span>
+              </div>
+            </div>
+            <div class="rounded-xl bg-yellow-50/90 border border-yellow-300/80 px-3 py-2.5 flex items-start gap-2.5">
+              <span class="w-3 h-3 rounded-sm bg-yellow-400 shrink-0 mt-0.5" aria-hidden="true"></span>
+              <div class="min-w-0">
+                <strong class="block text-yellow-900 font-bold">أصفر · يقظة صفراء</strong>
+                <span class="text-yellow-900/80 text-[11px] leading-snug">ظواهر اعتيادية محلية (45–79 كم/س)</span>
+              </div>
+            </div>
+            <div class="rounded-xl bg-orange-50/85 border border-orange-200/90 px-3 py-2.5 flex items-start gap-2.5">
+              <span class="w-3 h-3 rounded-sm bg-orange-500 shrink-0 mt-0.5" aria-hidden="true"></span>
+              <div class="min-w-0">
+                <strong class="block text-orange-900 font-bold">برتقالي · مخاطر كبيرة</strong>
+                <span class="text-orange-800/85 text-[11px] leading-snug">يقظة معززة (80–99 كم/س · غبار 500+)</span>
+              </div>
+            </div>
+            <div class="rounded-xl bg-red-50/85 border border-red-200/90 px-3 py-2.5 flex items-start gap-2.5">
+              <span class="w-3 h-3 rounded-sm bg-red-600 shrink-0 mt-0.5" aria-hidden="true"></span>
+              <div class="min-w-0">
+                <strong class="block text-red-900 font-bold">أحمر · مخاطر قصوى</strong>
+                <span class="text-red-800/85 text-[11px] leading-snug">ظواهر استثنائية (100+ كم/س · 900+)</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <!-- 5. INTERACTIVE 48-HOUR TREND CHART -->
         <section class="card-surface p-5 sm:p-6" aria-label="توقعات 48 ساعة">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
@@ -964,23 +975,12 @@
       }
 
       /**
-       * Calibrated decision engine for Guelmim's desert climate.
-       * Rules:
-       *  - Going Out:
-       *      RED (avoid): pm10 > 100 OR windGusts > 40
-       *      ORANGE (caution): pm10 >= 50 (up to 100) OR windGusts >= 25 (up to 40) OR windSpeed >= 25
-       *      GREEN (go): pm10 < 50 AND windSpeed < 25 AND windGusts < 25
-       *  - Clothing:
-       *      < 12°C: heavy winter
-       *      12°C to 18.9°C: medium layer
-       *      19°C to 25°C: light & comfortable
-       *      > 25°C: light summer cotton
-       *      + windSpeed > 25 km/h: windbreaker advisory (Coupe-vent)
-       *  - Accessories:
-       *      Sunglasses: UV > 3 (day) -> ضرورية | pm10 > 70 or wind active -> مفيدة لحماية العين من الغبار
-       *      Mask: pm10 > 80 -> موصى بها
-       *      Sunscreen: UV > 5 -> يُنصح به
-       *      Umbrella: precipProb > 40 -> خذها معك
+       * Calibrated decision engine for Guelmim's desert climate, aligned with
+       * Morocco DGM (المديرية العامة للأرصاد الجوية) 4-level vigilance scale:
+       *  - GREEN  (go):      windGusts < 45 && windSpeed < 30 && pm10 < 100
+       *  - YELLOW (yellow):  windGusts 45–79 || windSpeed 30–54 || pm10 100–499
+       *  - ORANGE (caution): windGusts 80–99 || windSpeed 55–74 || pm10 500–899
+       *  - RED    (avoid):   windGusts >= 100 || windSpeed >= 75 || pm10 >= 900
        */
       function evaluateGuelmimDecision(metrics) {
         const temp = safeNum(metrics.temp, 20);
@@ -991,44 +991,64 @@
         const precipProb = safeNum(metrics.precipProb, 0);
         const isDay = metrics.isDay === undefined ? true : Boolean(metrics.isDay);
 
-        // 1. Going out decision
+        // 1. Going out decision — 4-level DGM Morocco vigilance
         const reasons = [];
         let level = 'go';
+        let colorName = 'أخضر';
         let title = 'اخرج براحتك';
-        let shortLabel = 'أجواء مناسبة';
+        let shortLabel = 'أخضر · لا يوجد خطر خاص';
 
-        if (pm10 > 100 || windGusts > 40) {
+        if (windGusts >= 100 || windSpeed >= 75 || pm10 >= 900) {
           level = 'avoid';
+          colorName = 'أحمر';
           title = 'يُفضّل البقاء بالداخل';
-          shortLabel = 'تحذير مرتفع';
-          if (pm10 > 100) {
-            reasons.push('موجة غبار صحراوي/شركي كثيفة (\u2066PM10:\u00a0' + Math.round(pm10) + '\u00a0µg/m³\u2069)');
+          shortLabel = 'أحمر · مخاطر قصوى';
+          if (pm10 >= 900) {
+            reasons.push('عاصفة غبار شديدة جداً \u2066(PM10:\u00a0' + Math.round(pm10) + '\u00a0µg/m³)\u2069');
           }
-          if (windGusts > 40) {
-            reasons.push('هبات رياح قوية (' + Math.round(windGusts) + '\u00a0كم/س)');
+          if (windGusts >= 100) {
+            reasons.push('هبات رياح استثنائية (' + Math.round(windGusts) + '\u00a0كم/س)');
+          } else if (windSpeed >= 75) {
+            reasons.push('رياح عاصفية قوية (' + Math.round(windSpeed) + '\u00a0كم/س)');
           }
-        } else if (pm10 >= 50 || windGusts >= 25 || windSpeed >= 25) {
+        } else if (windGusts >= 80 || windSpeed >= 55 || pm10 >= 500) {
           level = 'caution';
-          title = 'اخرج بحذر';
-          shortLabel = 'تنبيه متوسط';
-          if (pm10 >= 50) {
-            reasons.push('غبار متوسط في الجو (\u2066PM10:\u00a0' + Math.round(pm10) + '\u00a0µg/m³\u2069)');
+          colorName = 'برتقالي';
+          title = 'قلّل من التنقلات';
+          shortLabel = 'برتقالي · مخاطر كبيرة';
+          if (pm10 >= 500) {
+            reasons.push('غبار صحراوي كثيف \u2066(PM10:\u00a0' + Math.round(pm10) + '\u00a0µg/m³)\u2069');
           }
-          if (windGusts >= 25) {
-            reasons.push('هبات رياح نشطة (' + Math.round(windGusts) + '\u00a0كم/س)');
-          } else if (windSpeed >= 25) {
+          if (windGusts >= 80) {
+            reasons.push('هبات رياح قوية (' + Math.round(windGusts) + '\u00a0كم/س)');
+          } else if (windSpeed >= 55) {
+            reasons.push('رياح قوية (' + Math.round(windSpeed) + '\u00a0كم/س)');
+          }
+        } else if (windGusts >= 45 || windSpeed >= 30 || pm10 >= 100) {
+          level = 'yellow';
+          colorName = 'أصفر';
+          title = 'اخرج مع الانتباه';
+          shortLabel = 'أصفر · يقظة صفراء';
+          if (windGusts >= 45) {
+            reasons.push('هبات رياح نشطة/قوية محلياً (' + Math.round(windGusts) + '\u00a0كم/س)');
+          } else if (windSpeed >= 30) {
             reasons.push('رياح نشطة (' + Math.round(windSpeed) + '\u00a0كم/س)');
           }
+          if (pm10 >= 100) {
+            reasons.push('غبار صحراوي/شركي \u2066(PM10:\u00a0' + Math.round(pm10) + '\u00a0µg/m³)\u2069');
+          }
         } else {
-          reasons.push('نسبة الغبار منخفضة والرياح هادئة، وقت ممتاز للمشي والأنشطة الخارجية في كلميم.');
+          reasons.push('لا يوجد خطر خاص؛ الرياح معتدلة وجودة الهواء مريحة للخروج والأنشطة اليومية في كلميم.');
         }
 
         const reasonText =
           level === 'avoid'
-            ? 'السبب: ' + reasons.join(' و') + '. يُنصح بتأجيل المشاوير غير الضرورية وإغلاق النوافذ.'
+            ? 'السبب: ' + reasons.join(' و') + '. ظواهر استثنائية تستوجب البقاء بالداخل وتجنّب التنقل غير الضروري.'
             : level === 'caution'
-              ? 'السبب: ' + reasons.join(' و') + '. لا بأس بالخروج مع أخذ الاحتياطات المناسبة.'
-              : reasons[0];
+              ? 'السبب: ' + reasons.join(' و') + '. يقظة معززة؛ يُفضّل تأجيل المشاوير غير الضرورية خاصة لمرضى الحساسية.'
+              : level === 'yellow'
+                ? 'ظواهر اعتيادية قد تكون مزعجة محلياً ومؤقتاً: ' + reasons.join(' و') + '. الخروج ممكن بشكل عادي مع الانتباه.'
+                : reasons[0];
 
         // 2. Clothing recommendation
         let clothingTitle = '';
@@ -1053,11 +1073,11 @@
           clothingSubtext = 'أقمشة قطنية مسامية وألوان فاتحة تساعد على عكس حرارة الشمس في كلميم.';
         }
 
-        const needsWindbreaker = windSpeed > 25;
+        const needsWindbreaker = windSpeed > 30;
 
         // 3. Accessories & Protection
         const highUvDay = isDay && uv > 3;
-        const dustyOrWindyEye = pm10 > 70 || windSpeed > 25 || windGusts > 25;
+        const dustyOrWindyEye = pm10 > 120 || windSpeed > 30 || windGusts >= 45;
         let sunglassesNeeded = false;
         let sunglassesStatus = 'غير ضرورية حالياً';
         let sunglassesDetail = 'مؤشر الأشعة والغبار في مستوى مريح';
@@ -1074,12 +1094,12 @@
           sunglassesNeeded = true;
           sunglassesStatus = 'مفيدة لحماية العين من الغبار';
           sunglassesDetail =
-            pm10 > 70
-              ? 'الغبار مرتفع (PM10 أعلى من 70)'
+            pm10 > 120
+              ? 'الغبار مرتفع (PM10 أعلى من 120)'
               : 'الرياح نشطة وقد تثير الأتربة';
         }
 
-        const maskNeeded = pm10 > 80;
+        const maskNeeded = pm10 > 150;
         const sunscreenNeeded = isDay && uv > 5;
         const umbrellaNeeded = precipProb > 40;
 
@@ -1098,8 +1118,8 @@
             name: 'الكمامة',
             needed: maskNeeded,
             badge: maskNeeded ? 'نعم' : 'لا',
-            status: maskNeeded ? 'موصى بها' : 'غير ضرورية حالياً',
-            detail: maskNeeded ? 'تركيز الغبار PM10 تجاوز 80 مكغ/م³' : 'مستوى الغبار أقل من حد التنبيه (80)',
+            status: maskNeeded ? 'موصى بها للحساسين' : 'غير ضرورية حالياً',
+            detail: maskNeeded ? 'تركيز الغبار النموذجي مرتفع (أعلى من 150)' : 'مستوى الغبار في حدود مقبولة لكلميم',
             metricLabel: 'PM10 ' + Math.round(pm10),
           },
           {
@@ -1125,6 +1145,7 @@
         return {
           decision: {
             level,
+            colorName,
             title,
             shortLabel,
             reason: reasonText,
@@ -1443,8 +1464,6 @@
           lastUpdatedDesktop: document.getElementById('lastUpdatedDesktop'),
           lastUpdatedMobile: document.getElementById('lastUpdatedMobile'),
           decisionCard: document.getElementById('decisionCard'),
-          sceneImgA: document.getElementById('sceneImgA'),
-          sceneImgB: document.getElementById('sceneImgB'),
           weatherFxCanvas: document.getElementById('weatherFxCanvas'),
           sceneScrim: document.getElementById('sceneScrim'),
           sceneAtmosphereLabel: document.getElementById('sceneAtmosphereLabel'),
@@ -1612,8 +1631,8 @@
           const maxRaw = Math.max.apply(null, values);
           const minRaw = Math.min.apply(null, values);
 
-          let yMax = metric === 'pm10' ? Math.max(120, Math.ceil(maxRaw / 20) * 20)
-            : metric === 'gusts' ? Math.max(50, Math.ceil(maxRaw / 10) * 10)
+          let yMax = metric === 'pm10' ? Math.max(200, Math.ceil(maxRaw / 100) * 100)
+            : metric === 'gusts' ? Math.max(90, Math.ceil(maxRaw / 15) * 15)
               : Math.ceil((maxRaw + 3) / 5) * 5;
           let yMin = metric === 'temp' ? Math.floor((minRaw - 2) / 5) * 5 : 0;
           if (yMax <= yMin) yMax = yMin + 10;
@@ -1628,17 +1647,19 @@
 
           let svg = '<svg viewBox="0 0 ' + width + ' ' + height + '" direction="ltr" class="w-full h-auto block select-none" role="img" aria-label="رسم بياني للتوقعات خلال 48 ساعة">';
 
-          // Subtle threshold lines
+          // Threshold lines aligned with Morocco DGM 4-level vigilance
           const refLines =
             metric === 'pm10'
               ? [
-                  { v: 50, color: '#D97706', label: '50' },
-                  { v: 100, color: '#DC2626', label: '100' },
+                  { v: 100, color: '#CA8A04', label: '100' },
+                  { v: 500, color: '#EA580C', label: '500' },
+                  { v: 900, color: '#DC2626', label: '900' },
                 ]
               : metric === 'gusts'
                 ? [
-                    { v: 25, color: '#D97706', label: '25' },
-                    { v: 40, color: '#DC2626', label: '40' },
+                    { v: 45, color: '#CA8A04', label: '45' },
+                    { v: 80, color: '#EA580C', label: '80' },
+                    { v: 100, color: '#DC2626', label: '100' },
                   ]
                 : [
                     { v: Math.round((yMin + yMax) / 2), color: '#CBD5E1', label: Math.round((yMin + yMax) / 2) + '°' },
@@ -1670,9 +1691,9 @@
 
             let fill = '#0284C7';
             if (metric === 'pm10') {
-              fill = val > 100 ? '#DC2626' : val >= 50 ? '#D97706' : '#059669';
+              fill = val >= 900 ? '#DC2626' : val >= 500 ? '#EA580C' : val >= 100 ? '#EAB308' : '#059669';
             } else if (metric === 'gusts') {
-              fill = val > 40 ? '#DC2626' : val >= 25 ? '#D97706' : '#0284C7';
+              fill = val >= 100 ? '#DC2626' : val >= 80 ? '#EA580C' : val >= 45 ? '#EAB308' : '#0284C7';
             } else {
               fill = val > 25 ? '#EA580C' : val < 12 ? '#0284C7' : '#0EA5E9';
             }
@@ -1717,18 +1738,22 @@
 
           if (metric === 'pm10') {
             el.chartLegend.innerHTML =
-              '<span><strong class="text-emerald-700">أخضر:</strong> أقل من 50 (صافي)</span>' +
+              '<span><strong class="text-emerald-700">أخضر:</strong> أقل من 100 (صافي)</span>' +
               '<span aria-hidden="true">·</span>' +
-              '<span><strong class="text-amber-700">برتقالي:</strong> 50–100 (متوسط)</span>' +
+              '<span><strong class="text-yellow-700">أصفر:</strong> 100–499 (صحراوي اعتيادي)</span>' +
               '<span aria-hidden="true">·</span>' +
-              '<span><strong class="text-red-700">أحمر:</strong> أعلى من 100 (كثيف)</span>';
+              '<span><strong class="text-orange-700">برتقالي:</strong> 500–899 (كثيف)</span>' +
+              '<span aria-hidden="true">·</span>' +
+              '<span><strong class="text-red-700">أحمر:</strong> 900+ (عاصفة شديدة)</span>';
           } else if (metric === 'gusts') {
             el.chartLegend.innerHTML =
-              '<span><strong class="text-sky-700">أزرق:</strong> أقل من 25 كم/س (هادئة)</span>' +
+              '<span><strong class="text-sky-700">أزرق:</strong> أقل من 45 كم/س (هادئة)</span>' +
               '<span aria-hidden="true">·</span>' +
-              '<span><strong class="text-amber-700">برتقالي:</strong> 25–40 كم/س (نشطة)</span>' +
+              '<span><strong class="text-yellow-700">أصفر:</strong> 45–79 كم/س (يقظة صفراء)</span>' +
               '<span aria-hidden="true">·</span>' +
-              '<span><strong class="text-red-700">أحمر:</strong> أعلى من 40 كم/س (قوية)</span>';
+              '<span><strong class="text-orange-700">برتقالي:</strong> 80–99 كم/س (برتقالية)</span>' +
+              '<span aria-hidden="true">·</span>' +
+              '<span><strong class="text-red-700">أحمر:</strong> 100+ كم/س (قصوى)</span>';
           } else {
             el.chartLegend.innerHTML =
               '<span><strong class="text-sky-700">أزرق غامق:</strong> أقل من 12°C (بارد)</span>' +
@@ -1749,42 +1774,203 @@
           const canvas = el.weatherFxCanvas;
           const ctx = canvas ? canvas.getContext('2d') : null;
           let width = 720;
-          let height = 390;
+          let height = 415;
           let dpr = 1;
           let rafId = 0;
           let lastTime = 0;
           let elapsed = 0;
+          let walkPhase = 0;
           let scene = null;
+          let slotMetrics = null;
           let particles = [];
           let ribbons = [];
           let ripples = [];
           let stars = [];
           let clouds = [];
           let motes = [];
+          let dustPuffs = [];
+          let umbrellaSparks = [];
+          let breathPuffs = [];
+          let nextBreathTime = 0.8;
           let shootingStar = null;
-          let nextShootTime = 4.5;
+          let nextShootTime = 4.2;
           let lightningAlpha = 0;
-          let nextLightningTime = 5.5;
+          let nextLightningTime = 5.0;
+          let blinkTimer = 2.8;
+          let blinkAmount = 0;
+          let lastStepSign = 1;
 
           function rand(min, max) {
             return min + Math.random() * (max - min);
           }
 
+          const PALETTES = {
+            clear_day: {
+              sky: ['#1666b0', '#3ca0dc', '#8dd3ef', '#f6dfc2'],
+              haze: 'rgba(246, 224, 192, 0.28)',
+              mesaFar: '#b87662',
+              mesaFarLit: '#d89b80',
+              mesaMid: '#9f5744',
+              mesaMidLit: '#c97a60',
+              duneFar: '#d9aa70',
+              duneMid: '#c68a4d',
+              duneMidShade: '#a46b34',
+              duneNear: '#b07238',
+              duneNearShade: '#885124',
+              duneRim: 'rgba(255, 240, 200, 0.65)',
+              palmTrunk: '#6a472c',
+              palmTrunkLit: '#8d613e',
+              palmLeaf: '#2b6b3e',
+              palmLeafLit: '#54a060',
+              camelBase: '#c68d54',
+              camelLight: '#e0ad74',
+              camelShade: '#87572c',
+              camelRim: '#ffe5af',
+              scrimDesk: 'linear-gradient(to left, rgba(8, 28, 56, 0.54) 0%, rgba(12, 38, 72, 0.24) 40%, rgba(12, 38, 72, 0.0) 64%)',
+              scrimMob: 'linear-gradient(to bottom, rgba(8, 28, 56, 0.48) 0%, rgba(8, 28, 56, 0.14) 30%, rgba(8, 28, 56, 0.0) 52%, rgba(10, 18, 30, 0.34) 100%)',
+            },
+            hot_sun: {
+              sky: ['#1f79b5', '#62b0d4', '#edd094', '#f8d594'],
+              haze: 'rgba(255, 226, 168, 0.36)',
+              mesaFar: '#c87e52',
+              mesaFarLit: '#e8a674',
+              mesaMid: '#b05b34',
+              mesaMidLit: '#d87c4a',
+              duneFar: '#e5b876',
+              duneMid: '#cf9149',
+              duneMidShade: '#a86b2c',
+              duneNear: '#b6712e',
+              duneNearShade: '#874f1c',
+              duneRim: 'rgba(255, 245, 206, 0.78)',
+              palmTrunk: '#754e2e',
+              palmTrunkLit: '#9a6a42',
+              palmLeaf: '#3b6d36',
+              palmLeafLit: '#69a24e',
+              camelBase: '#d09656',
+              camelLight: '#eab679',
+              camelShade: '#8f5d2a',
+              camelRim: '#ffebb8',
+              scrimDesk: 'linear-gradient(to left, rgba(58, 26, 8, 0.52) 0%, rgba(78, 36, 12, 0.22) 40%, rgba(78, 36, 12, 0.0) 64%)',
+              scrimMob: 'linear-gradient(to bottom, rgba(58, 26, 8, 0.44) 0%, rgba(58, 26, 8, 0.12) 30%, rgba(58, 26, 8, 0.0) 52%, rgba(36, 16, 6, 0.34) 100%)',
+            },
+            dust_wind: {
+              sky: ['#9c5922', '#c87b33', '#e09d52', '#efc07a'],
+              haze: 'rgba(235, 178, 108, 0.34)',
+              mesaFar: '#995929',
+              mesaFarLit: '#bf793d',
+              mesaMid: '#7d431b',
+              mesaMidLit: '#a65e29',
+              duneFar: '#bb7938',
+              duneMid: '#9f6027',
+              duneMidShade: '#7a451a',
+              duneNear: '#854a1c',
+              duneNearShade: '#603312',
+              duneRim: 'rgba(255, 224, 168, 0.55)',
+              palmTrunk: '#4d2e17',
+              palmTrunkLit: '#6e4524',
+              palmLeaf: '#3d4f28',
+              palmLeafLit: '#6f7b3b',
+              camelBase: '#bc8144',
+              camelLight: '#d8a263',
+              camelShade: '#784820',
+              camelRim: '#ffe0a2',
+              scrimDesk: 'linear-gradient(to left, rgba(48, 22, 6, 0.56) 0%, rgba(68, 32, 10, 0.24) 42%, rgba(68, 32, 10, 0.0) 66%)',
+              scrimMob: 'linear-gradient(to bottom, rgba(52, 24, 6, 0.48) 0%, rgba(52, 24, 6, 0.14) 30%, rgba(52, 24, 6, 0.0) 54%, rgba(28, 12, 4, 0.36) 100%)',
+            },
+            cloudy: {
+              sky: ['#3e5875', '#5d7a98', '#8ba4bc', '#c8d4df'],
+              haze: 'rgba(200, 212, 224, 0.26)',
+              mesaFar: '#596373',
+              mesaFarLit: '#798598',
+              mesaMid: '#454e5e',
+              mesaMidLit: '#636e82',
+              duneFar: '#948a82',
+              duneMid: '#786e66',
+              duneMidShade: '#5d544e',
+              duneNear: '#625952',
+              duneNearShade: '#49423d',
+              duneRim: 'rgba(226, 232, 240, 0.42)',
+              palmTrunk: '#403832',
+              palmTrunkLit: '#5b5048',
+              palmLeaf: '#2d4d44',
+              palmLeafLit: '#4c7567',
+              camelBase: '#a88c72',
+              camelLight: '#c4ab92',
+              camelShade: '#6e5947',
+              camelRim: '#dce5f0',
+              scrimDesk: 'linear-gradient(to left, rgba(15, 29, 52, 0.54) 0%, rgba(22, 40, 68, 0.24) 40%, rgba(22, 40, 68, 0.0) 64%)',
+              scrimMob: 'linear-gradient(to bottom, rgba(15, 29, 52, 0.46) 0%, rgba(15, 29, 52, 0.14) 30%, rgba(15, 29, 52, 0.0) 52%, rgba(10, 18, 30, 0.34) 100%)',
+            },
+            rain: {
+              sky: ['#1e384e', '#315770', '#50788f', '#7a9cab'],
+              haze: 'rgba(130, 168, 188, 0.24)',
+              mesaFar: '#324856',
+              mesaFarLit: '#4b6678',
+              mesaMid: '#233642',
+              mesaMidLit: '#385263',
+              duneFar: '#4e5d64',
+              duneMid: '#3d484d',
+              duneMidShade: '#2c3438',
+              duneNear: '#2f373b',
+              duneNearShade: '#1f2528',
+              duneRim: 'rgba(186, 230, 253, 0.45)',
+              palmTrunk: '#2a2d2d',
+              palmTrunkLit: '#424747',
+              palmLeaf: '#1c423e',
+              palmLeafLit: '#386e66',
+              camelBase: '#967452',
+              camelLight: '#b3906b',
+              camelShade: '#5c442e',
+              camelRim: '#c8ebff',
+              scrimDesk: 'linear-gradient(to left, rgba(10, 26, 44, 0.58) 0%, rgba(16, 38, 60, 0.26) 42%, rgba(16, 38, 60, 0.0) 66%)',
+              scrimMob: 'linear-gradient(to bottom, rgba(10, 26, 44, 0.50) 0%, rgba(10, 26, 44, 0.14) 30%, rgba(10, 26, 44, 0.0) 54%, rgba(6, 16, 28, 0.38) 100%)',
+            },
+            clear_night: {
+              sky: ['#071226', '#0e2447', '#1a3b6b', '#30598c'],
+              haze: 'rgba(72, 118, 178, 0.18)',
+              mesaFar: '#162744',
+              mesaFarLit: '#29426b',
+              mesaMid: '#0f1c33',
+              mesaMidLit: '#1f3357',
+              duneFar: '#213657',
+              duneMid: '#182845',
+              duneMidShade: '#101b30',
+              duneNear: '#101d34',
+              duneNearShade: '#091121',
+              duneRim: 'rgba(186, 230, 253, 0.52)',
+              palmTrunk: '#0c1524',
+              palmTrunkLit: '#1d2d47',
+              palmLeaf: '#143040',
+              palmLeafLit: '#295770',
+              camelBase: '#687991',
+              camelLight: '#8ea2bd',
+              camelShade: '#39465c',
+              camelRim: '#cce9ff',
+              scrimDesk: 'linear-gradient(to left, rgba(4, 10, 24, 0.56) 0%, rgba(8, 18, 38, 0.24) 40%, rgba(8, 18, 38, 0.0) 64%)',
+              scrimMob: 'linear-gradient(to bottom, rgba(4, 10, 24, 0.48) 0%, rgba(4, 10, 24, 0.14) 30%, rgba(4, 10, 24, 0.0) 54%, rgba(4, 10, 22, 0.36) 100%)',
+            },
+          };
+
           function resize() {
             if (!canvas || !el.decisionCard) return;
             const rect = el.decisionCard.getBoundingClientRect();
-            width = Math.max(240, rect.width || 720);
-            height = Math.max(240, rect.height || 390);
+            width = Math.max(260, rect.width || 720);
+            height = Math.max(280, rect.height || 415);
             dpr = Math.min(window.devicePixelRatio || 1, 2);
             canvas.width = Math.round(width * dpr);
             canvas.height = Math.round(height * dpr);
             if (ctx) {
               ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             }
+            if (scene && el.sceneScrim) {
+              const pal = PALETTES[scene.key] || PALETTES.clear_day;
+              el.sceneScrim.style.background = width < 640 ? pal.scrimMob : pal.scrimDesk;
+            }
           }
 
-          function seedPools(nextScene) {
+          function seedPools(nextScene, slot) {
             scene = nextScene;
+            slotMetrics = slot || {};
             const fx = nextScene.effects;
             particles = [];
             ribbons = [];
@@ -1792,430 +1978,1659 @@
             stars = [];
             clouds = [];
             motes = [];
+            dustPuffs = [];
+            umbrellaSparks = [];
+            breathPuffs = [];
+
+            const pal = PALETTES[nextScene.key] || PALETTES.clear_day;
+            if (el.sceneScrim) {
+              el.sceneScrim.style.background = width < 640 ? pal.scrimMob : pal.scrimDesk;
+            }
 
             if (nextScene.key === 'dust_wind') {
-              const count = Math.round(70 + fx.dustDensity * 105);
+              const count = Math.round(52 + fx.dustDensity * 70);
               for (let i = 0; i < count; i++) {
                 const depth = rand(0.35, 1.0);
                 particles.push({
                   x: rand(0, width),
-                  y: rand(0, height),
-                  vx: rand(190, 440) * (0.65 + fx.windStrength * 0.9) * depth,
-                  vy: rand(-22, 42) * depth,
-                  size: rand(0.9, 2.9) * depth,
-                  streak: rand(6, 26) * (0.6 + fx.windStrength * 0.9) * depth,
-                  alpha: rand(0.22, 0.72) * depth,
+                  y: rand(0, height * 0.85),
+                  vx: rand(190, 380) * (0.6 + fx.windStrength * 0.85) * depth,
+                  vy: rand(-14, 24) * depth,
+                  size: rand(0.9, 2.5) * depth,
+                  streak: rand(3, 9) * (0.6 + fx.windStrength * 0.7) * depth,
+                  alpha: rand(0.2, 0.58) * depth,
                   phase: rand(0, Math.PI * 2),
-                  warm: Math.random() > 0.35,
+                  warm: Math.random() > 0.28,
                 });
               }
-              const ribbonCount = Math.round(5 + fx.windStrength * 5);
+              const ribbonCount = Math.round(7 + fx.windStrength * 5);
               for (let i = 0; i < ribbonCount; i++) {
                 ribbons.push({
-                  x: rand(-width * 0.4, width * 1.2),
-                  y: rand(height * 0.14, height * 0.88),
-                  len: rand(140, 290),
-                  amp: rand(8, 22),
-                  speed: rand(150, 290) * (0.65 + fx.windStrength * 0.8),
+                  x: rand(-width * 0.25, width * 1.15),
+                  y: rand(height * 0.2, height * 0.74),
+                  len: rand(140, 300),
+                  amp: rand(10, 26),
+                  speed: rand(150, 290) * (0.65 + fx.windStrength * 0.75),
                   alpha: rand(0.14, 0.34),
-                  width: rand(1.1, 2.4),
+                  width: rand(1.4, 3.2),
                   phase: rand(0, Math.PI * 2),
                 });
               }
             } else if (nextScene.key === 'rain') {
-              const count = Math.round(fx.storm ? 150 : 105);
+              const count = Math.round(fx.storm ? 155 : 110);
               for (let i = 0; i < count; i++) {
                 const depth = rand(0.4, 1.0);
                 particles.push({
-                  x: rand(-40, width + 40),
+                  x: rand(-40, width + 60),
                   y: rand(-height, height),
                   vy: rand(440, 740) * depth,
-                  vx: rand(-110, -55) * (0.6 + fx.windStrength * 0.65) * depth,
+                  vx: rand(-115, -55) * (0.6 + fx.windStrength * 0.6) * depth,
                   len: rand(14, 28) * depth,
-                  alpha: rand(0.24, 0.65) * depth,
-                  lw: rand(0.75, 1.45) * depth,
+                  alpha: rand(0.26, 0.66) * depth,
+                  lw: rand(0.8, 1.4) * depth,
                 });
               }
               for (let i = 0; i < 14; i++) {
                 ripples.push({
                   x: rand(width * 0.04, width * 0.96),
-                  y: rand(height * 0.72, height * 0.95),
+                  y: rand(height * 0.69, height * 0.82),
                   r: rand(1, 14),
-                  maxR: rand(10, 22),
-                  alpha: rand(0.2, 0.5),
+                  maxR: rand(10, 20),
+                  alpha: rand(0.24, 0.55),
                 });
               }
-            } else if (nextScene.key === 'cloudy') {
-              for (let i = 0; i < 7; i++) {
+            }
+
+            if (nextScene.key === 'cloudy' || nextScene.key === 'rain') {
+              const cCount = nextScene.key === 'rain' ? 8 : 7;
+              for (let i = 0; i < cCount; i++) {
                 clouds.push({
-                  x: rand(-width * 0.25, width * 1.15),
-                  y: rand(height * 0.06, height * 0.52),
-                  rx: rand(110, 240),
-                  ry: rand(22, 48),
-                  speed: rand(8, 22),
-                  alpha: rand(0.08, 0.19),
+                  x: rand(-width * 0.2, width * 1.15),
+                  y: rand(height * 0.08, height * 0.42),
+                  scale: rand(0.75, 1.35),
+                  speed: rand(10, 28) * (0.7 + fx.windStrength * 0.7),
+                  alpha: nextScene.key === 'rain' ? rand(0.28, 0.5) : rand(0.42, 0.72),
                 });
               }
-              for (let i = 0; i < 24; i++) {
-                motes.push({
-                  x: rand(0, width),
-                  y: rand(height * 0.25, height * 0.92),
-                  vx: rand(12, 34),
-                  vy: rand(-4, 6),
-                  r: rand(1, 2.2),
-                  alpha: rand(0.14, 0.34),
-                  phase: rand(0, Math.PI * 2),
+            } else if (nextScene.key === 'clear_day') {
+              for (let i = 0; i < 4; i++) {
+                clouds.push({
+                  x: rand(-width * 0.1, width * 1.1),
+                  y: rand(height * 0.1, height * 0.34),
+                  scale: rand(0.6, 1.0),
+                  speed: rand(7, 15),
+                  alpha: rand(0.22, 0.38),
                 });
               }
-            } else if (nextScene.key === 'clear_night') {
-              for (let i = 0; i < 64; i++) {
+            }
+
+            if (nextScene.key === 'clear_night') {
+              for (let i = 0; i < 72; i++) {
                 stars.push({
                   x: rand(0, width),
-                  y: rand(height * 0.03, height * 0.58),
-                  r: rand(0.7, 1.9),
-                  baseAlpha: rand(0.32, 0.92),
+                  y: rand(height * 0.03, height * 0.56),
+                  r: rand(0.6, 2.0),
+                  baseAlpha: rand(0.35, 0.95),
                   speed: rand(1.1, 3.2),
                   phase: rand(0, Math.PI * 2),
                 });
               }
             } else {
-              // clear_day or hot_sun
-              const count = nextScene.key === 'hot_sun' ? 38 : 26;
-              for (let i = 0; i < count; i++) {
+              const mCount = nextScene.key === 'hot_sun' ? 34 : 22;
+              for (let i = 0; i < mCount; i++) {
                 motes.push({
                   x: rand(0, width),
-                  y: rand(height * 0.08, height * 0.92),
+                  y: rand(height * 0.08, height * 0.8),
                   vx: rand(6, 20),
-                  vy: nextScene.key === 'hot_sun' ? rand(-16, -4) : rand(-6, 4),
-                  r: rand(1, 2.6),
-                  alpha: rand(0.18, 0.52),
+                  vy: nextScene.key === 'hot_sun' ? rand(-16, -5) : rand(-5, 5),
+                  r: rand(0.9, 2.3),
+                  alpha: rand(0.16, 0.45),
                   phase: rand(0, Math.PI * 2),
                 });
               }
             }
-
-            if (fx.frost) {
-              for (let i = 0; i < 6; i++) {
-                clouds.push({
-                  x: rand(-width * 0.2, width * 1.1),
-                  y: rand(height * 0.66, height * 0.95),
-                  rx: rand(120, 260),
-                  ry: rand(26, 50),
-                  speed: rand(10, 24),
-                  alpha: rand(0.08, 0.16),
-                  frost: true,
-                });
-              }
-            }
           }
 
-          function drawDustWind(dt) {
-            const dir = scene.effects.windFromEast ? -1 : 1;
-            const gustWave = 0.86 + 0.34 * Math.sin(elapsed * 1.35) + 0.14 * Math.sin(elapsed * 3.1);
-
-            // Rolling warm amber haze waves along the horizon
-            ctx.save();
-            const grad = ctx.createLinearGradient(0, height * 0.52, 0, height);
-            grad.addColorStop(0, 'rgba(217, 155, 84, 0)');
-            grad.addColorStop(0.55, 'rgba(196, 130, 58, ' + (0.08 + scene.effects.dustDensity * 0.12).toFixed(3) + ')');
-            grad.addColorStop(1, 'rgba(154, 88, 30, ' + (0.14 + scene.effects.dustDensity * 0.14).toFixed(3) + ')');
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, height * 0.52, width, height * 0.48);
-            ctx.restore();
-
-            // Sweeping translucent wind ribbons
-            ctx.save();
-            ctx.lineCap = 'round';
-            for (const r of ribbons) {
-              r.x += dir * r.speed * gustWave * dt;
-              if (dir < 0 && r.x + r.len < -40) {
-                r.x = width + rand(20, 120);
-                r.y = rand(height * 0.14, height * 0.88);
-              } else if (dir > 0 && r.x > width + 40) {
-                r.x = -r.len - rand(20, 120);
-                r.y = rand(height * 0.14, height * 0.88);
-              }
-
-              const rg = ctx.createLinearGradient(r.x, r.y, r.x + r.len, r.y);
-              rg.addColorStop(0, 'rgba(255, 236, 200, 0)');
-              rg.addColorStop(0.45, 'rgba(255, 230, 185, ' + (r.alpha * (0.85 + 0.15 * gustWave)).toFixed(3) + ')');
-              rg.addColorStop(1, 'rgba(255, 236, 200, 0)');
-              ctx.strokeStyle = rg;
-              ctx.lineWidth = r.width;
-              ctx.beginPath();
-              ctx.moveTo(r.x, r.y);
-              ctx.bezierCurveTo(
-                r.x + r.len * 0.35,
-                r.y + Math.sin(elapsed * 2 + r.phase) * r.amp,
-                r.x + r.len * 0.68,
-                r.y - Math.cos(elapsed * 1.8 + r.phase) * r.amp * 0.85,
-                r.x + r.len,
-                r.y + Math.sin(elapsed * 1.5 + r.phase) * r.amp * 0.4
-              );
-              ctx.stroke();
-            }
-            ctx.restore();
-
-            // Flying desert sand streaks & grains
-            ctx.save();
-            ctx.lineCap = 'round';
-            for (const p of particles) {
-              p.x += dir * p.vx * gustWave * dt;
-              p.y += (p.vy + Math.sin(elapsed * 2.5 + p.phase) * 18) * dt;
-
-              if (dir < 0 && p.x < -40) {
-                p.x = width + rand(5, 45);
-                p.y = rand(0, height);
-              } else if (dir > 0 && p.x > width + 40) {
-                p.x = -rand(5, 45);
-                p.y = rand(0, height);
-              }
-              if (p.y < -20) p.y = height + 10;
-              if (p.y > height + 20) p.y = -10;
-
-              ctx.strokeStyle = p.warm
-                ? 'rgba(253, 215, 148, ' + p.alpha.toFixed(3) + ')'
-                : 'rgba(255, 245, 224, ' + (p.alpha * 0.82).toFixed(3) + ')';
-              ctx.lineWidth = p.size * 0.72;
-              ctx.beginPath();
-              ctx.moveTo(p.x, p.y);
-              ctx.lineTo(p.x - dir * p.streak * (0.75 + 0.25 * gustWave), p.y - p.vy * 0.045);
-              ctx.stroke();
-            }
-            ctx.restore();
-          }
-
-          function drawRain(dt) {
-            // Optional gentle lightning flash on thunderstorm codes
-            if (scene.effects.storm) {
-              if (elapsed >= nextLightningTime) {
-                lightningAlpha = 0.42;
-                nextLightningTime = elapsed + rand(4.5, 9.0);
-              }
-              if (lightningAlpha > 0.005) {
-                ctx.fillStyle = 'rgba(224, 242, 254, ' + lightningAlpha.toFixed(3) + ')';
-                ctx.fillRect(0, 0, width, height);
-                lightningAlpha *= Math.pow(0.06, dt);
-              }
-            }
-
-            // Rain streaks
-            ctx.save();
-            ctx.lineCap = 'round';
-            for (const p of particles) {
-              p.x += p.vx * dt;
-              p.y += p.vy * dt;
-              if (p.y > height + 20 || p.x < -60) {
-                p.x = rand(-20, width + 110);
-                p.y = rand(-40, -10);
-              }
-              ctx.strokeStyle = 'rgba(214, 238, 255, ' + p.alpha.toFixed(3) + ')';
-              ctx.lineWidth = p.lw;
-              ctx.beginPath();
-              ctx.moveTo(p.x, p.y);
-              ctx.lineTo(p.x - p.vx * 0.036, p.y - p.len);
-              ctx.stroke();
-            }
-            ctx.restore();
-
-            // Micro ground splash ripples
-            ctx.save();
-            for (const rp of ripples) {
-              rp.r += 24 * dt;
-              if (rp.r >= rp.maxR) {
-                rp.x = rand(width * 0.04, width * 0.96);
-                rp.y = rand(height * 0.72, height * 0.95);
-                rp.r = 1;
-                rp.maxR = rand(10, 22);
-              }
-              const life = 1 - rp.r / rp.maxR;
-              ctx.strokeStyle = 'rgba(224, 242, 254, ' + (life * rp.alpha).toFixed(3) + ')';
-              ctx.lineWidth = 1;
-              ctx.beginPath();
-              ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.28, 0, 0, Math.PI * 2);
-              ctx.stroke();
-            }
-            ctx.restore();
-          }
-
-          function drawClouds(dt, onlyFrost) {
-            ctx.save();
-            for (const c of clouds) {
-              if (onlyFrost && !c.frost) continue;
-              if (!onlyFrost && c.frost) continue;
-              c.x += c.speed * dt;
-              if (c.x - c.rx > width + 60) {
-                c.x = -c.rx - 40;
-              }
-              const g = ctx.createRadialGradient(c.x, c.y, c.ry * 0.1, c.x, c.y, c.rx);
-              if (c.frost) {
-                g.addColorStop(0, 'rgba(186, 230, 253, ' + c.alpha.toFixed(3) + ')');
-                g.addColorStop(1, 'rgba(186, 230, 253, 0)');
-              } else {
-                g.addColorStop(0, 'rgba(255, 255, 255, ' + c.alpha.toFixed(3) + ')');
-                g.addColorStop(1, 'rgba(255, 255, 255, 0)');
-              }
-              ctx.fillStyle = g;
-              ctx.beginPath();
-              ctx.ellipse(c.x, c.y, c.rx, c.ry, 0, 0, Math.PI * 2);
-              ctx.fill();
-            }
-            ctx.restore();
-          }
-
-          function drawSunRays(isHot) {
-            const originX = width * 0.16;
-            const originY = height * -0.06;
-            const pulse = 0.85 + 0.15 * Math.sin(elapsed * 0.9);
-            ctx.save();
-            const bloom = ctx.createRadialGradient(originX, originY + 26, 8, originX, originY + 26, isHot ? 250 : 190);
-            bloom.addColorStop(0, 'rgba(255, 245, 200, ' + (isHot ? 0.34 : 0.24) * pulse + ')');
-            bloom.addColorStop(0.5, 'rgba(253, 210, 120, ' + (isHot ? 0.13 : 0.08) * pulse + ')');
-            bloom.addColorStop(1, 'rgba(253, 210, 120, 0)');
-            ctx.fillStyle = bloom;
+          function drawSkyAndCelestial(pal, dt) {
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, height * 0.78);
+            skyGrad.addColorStop(0, pal.sky[0]);
+            skyGrad.addColorStop(0.38, pal.sky[1]);
+            skyGrad.addColorStop(0.75, pal.sky[2]);
+            skyGrad.addColorStop(1, pal.sky[3]);
+            ctx.fillStyle = skyGrad;
             ctx.fillRect(0, 0, width, height);
 
-            // Diagonal volumetric rays
-            const rayAngles = [0.22, 0.42, 0.64, 0.84];
-            rayAngles.forEach((ang, idx) => {
-              const drift = Math.sin(elapsed * 0.45 + idx * 1.4) * 0.04;
-              const a = ang + drift;
-              const rLen = Math.max(width, height) * 0.95;
-              const spread = isHot ? 0.095 : 0.07;
-              ctx.fillStyle = 'rgba(255, 244, 210, ' + ((isHot ? 0.07 : 0.045) * (0.7 + 0.3 * Math.sin(elapsed * 0.8 + idx))).toFixed(3) + ')';
+            const isMob = width < 640;
+
+            if (scene.key === 'clear_night') {
+              // Twinkling starfield
+              for (const s of stars) {
+                const a = s.baseAlpha * (0.42 + 0.58 * (0.5 + 0.5 * Math.sin(elapsed * s.speed + s.phase)));
+                ctx.fillStyle = 'rgba(241, 245, 255, ' + a.toFixed(3) + ')';
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                ctx.fill();
+              }
+
+              // Occasional shooting star
+              if (!shootingStar && elapsed >= nextShootTime) {
+                shootingStar = {
+                  x: rand(width * 0.25, width * 0.75),
+                  y: rand(height * 0.07, height * 0.24),
+                  vx: rand(-260, -185),
+                  vy: rand(70, 110),
+                  life: 0,
+                  maxLife: 0.9,
+                };
+                nextShootTime = elapsed + rand(6.0, 10.5);
+              }
+              if (shootingStar) {
+                shootingStar.x += shootingStar.vx * dt;
+                shootingStar.y += shootingStar.vy * dt;
+                shootingStar.life += dt;
+                const p = 1 - shootingStar.life / shootingStar.maxLife;
+                if (p <= 0) shootingStar = null;
+                else {
+                  const tg = ctx.createLinearGradient(shootingStar.x, shootingStar.y, shootingStar.x - shootingStar.vx * 0.22, shootingStar.y - shootingStar.vy * 0.22);
+                  tg.addColorStop(0, 'rgba(255,255,255,' + (p * 0.92).toFixed(3) + ')');
+                  tg.addColorStop(1, 'rgba(186,230,253,0)');
+                  ctx.strokeStyle = tg;
+                  ctx.lineWidth = 1.9;
+                  ctx.lineCap = 'round';
+                  ctx.beginPath();
+                  ctx.moveTo(shootingStar.x, shootingStar.y);
+                  ctx.lineTo(shootingStar.x - shootingStar.vx * 0.22, shootingStar.y - shootingStar.vy * 0.22);
+                  ctx.stroke();
+                }
+              }
+
+              // Sculpted crescent moon with pulsing halo
+              const mx = isMob ? width * 0.2 : width * 0.19;
+              const my = isMob ? height * 0.37 : height * 0.2;
+              const pulse = 0.88 + 0.12 * Math.sin(elapsed * 1.15);
+              const halo = ctx.createRadialGradient(mx, my, 8, mx, my, 92);
+              halo.addColorStop(0, 'rgba(224,242,254,' + (0.34 * pulse).toFixed(3) + ')');
+              halo.addColorStop(0.5, 'rgba(147,197,253,' + (0.12 * pulse).toFixed(3) + ')');
+              halo.addColorStop(1, 'rgba(147,197,253,0)');
+              ctx.fillStyle = halo;
               ctx.beginPath();
-              ctx.moveTo(originX, originY);
-              ctx.lineTo(originX + Math.cos(a - spread) * rLen, originY + Math.sin(a - spread) * rLen);
-              ctx.lineTo(originX + Math.cos(a + spread) * rLen, originY + Math.sin(a + spread) * rLen);
+              ctx.arc(mx, my, 92, 0, Math.PI * 2);
+              ctx.fill();
+
+              // True translucent-free crescent moon path (no dark eclipse disk!)
+              ctx.save();
+              ctx.translate(mx, my);
+              ctx.rotate(-0.42);
+              ctx.fillStyle = '#f8fafc';
+              ctx.beginPath();
+              ctx.arc(0, 0, 21, Math.PI * 0.5, Math.PI * 1.5, false);
+              ctx.bezierCurveTo(-10, -10, -10, 10, 0, 21);
               ctx.closePath();
               ctx.fill();
-            });
+              ctx.restore();
+            } else if (scene.key === 'clear_day' || scene.key === 'hot_sun' || scene.key === 'dust_wind') {
+              const sx = isMob ? width * 0.22 : width * 0.17;
+              const sy = isMob ? height * 0.38 : height * 0.2;
+              const isHot = scene.key === 'hot_sun';
+              const isDust = scene.key === 'dust_wind';
+              const pulse = 0.88 + 0.12 * Math.sin(elapsed * 1.1);
+              const radius = isHot ? 30 : isDust ? 22 : 24;
 
-            // Subtle rising heat-shimmer waves for hot_sun
-            if (isHot) {
-              ctx.strokeStyle = 'rgba(255, 234, 182, 0.14)';
-              ctx.lineWidth = 1.6;
-              for (let i = 0; i < 4; i++) {
-                const yBase = height * (0.64 + i * 0.075);
+              const halo = ctx.createRadialGradient(sx, sy, radius * 0.5, sx, sy, isHot ? 180 : 135);
+              halo.addColorStop(0, isDust ? 'rgba(253, 210, 128, ' + (0.48 * pulse).toFixed(3) + ')' : 'rgba(255, 248, 200, ' + (isHot ? 0.65 : 0.48) * pulse + ')');
+              halo.addColorStop(0.45, isDust ? 'rgba(235, 155, 65, 0.16)' : 'rgba(253, 214, 110, 0.18)');
+              halo.addColorStop(1, 'rgba(253, 214, 110, 0)');
+              ctx.fillStyle = halo;
+              ctx.beginPath();
+              ctx.arc(sx, sy, isHot ? 180 : 135, 0, Math.PI * 2);
+              ctx.fill();
+
+              // Volumetric diagonal sun rays
+              if (!isDust) {
+                ctx.save();
+                for (let i = 0; i < 4; i++) {
+                  const a = 0.25 + i * 0.24 + Math.sin(elapsed * 0.45 + i * 1.5) * 0.04;
+                  const len = Math.max(width, height) * 0.9;
+                  const spread = isHot ? 0.09 : 0.065;
+                  ctx.fillStyle = 'rgba(255,245,212,' + ((isHot ? 0.08 : 0.05) * (0.7 + 0.3 * Math.sin(elapsed * 0.9 + i))).toFixed(3) + ')';
+                  ctx.beginPath();
+                  ctx.moveTo(sx, sy);
+                  ctx.lineTo(sx + Math.cos(a - spread) * len, sy + Math.sin(a - spread) * len);
+                  ctx.lineTo(sx + Math.cos(a + spread) * len, sy + Math.sin(a + spread) * len);
+                  ctx.closePath();
+                  ctx.fill();
+                }
+                ctx.restore();
+              }
+
+              // Soft painterly sun glow (no harsh cutout circle)
+              const sunCore = ctx.createRadialGradient(sx, sy, 2, sx, sy, radius * 1.55);
+              sunCore.addColorStop(0, isDust ? 'rgba(255, 240, 196, 0.96)' : 'rgba(255, 253, 240, 1)');
+              sunCore.addColorStop(0.55, isDust ? 'rgba(250, 206, 122, 0.72)' : 'rgba(255, 236, 168, 0.75)');
+              sunCore.addColorStop(1, 'rgba(255, 214, 128, 0)');
+              ctx.fillStyle = sunCore;
+              ctx.beginPath();
+              ctx.arc(sx, sy, radius * 1.55, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            // Drifting sculpted clouds
+            if (clouds.length) {
+              const dir = scene.effects.windFromEast ? -1 : 1;
+              for (const c of clouds) {
+                c.x += dir * c.speed * dt;
+                if (dir < 0 && c.x < -140 * c.scale) c.x = width + 140 * c.scale;
+                if (dir > 0 && c.x > width + 140 * c.scale) c.x = -140 * c.scale;
+                ctx.save();
+                ctx.translate(c.x, c.y);
+                ctx.scale(c.scale, c.scale);
+                ctx.fillStyle = scene.key === 'rain'
+                  ? 'rgba(54, 78, 98, ' + c.alpha.toFixed(3) + ')'
+                  : scene.key === 'cloudy'
+                    ? 'rgba(226, 234, 242, ' + c.alpha.toFixed(3) + ')'
+                    : 'rgba(255, 255, 255, ' + c.alpha.toFixed(3) + ')';
                 ctx.beginPath();
-                for (let x = 0; x <= width; x += 18) {
-                  const y = yBase + Math.sin(x * 0.025 + elapsed * 2.8 + i * 1.8) * 3.2;
+                ctx.ellipse(0, 0, 52, 16, 0, 0, Math.PI * 2);
+                ctx.ellipse(-26, -8, 28, 16, 0, 0, Math.PI * 2);
+                ctx.ellipse(10, -14, 32, 20, 0, 0, Math.PI * 2);
+                ctx.ellipse(36, -4, 22, 14, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+              }
+            }
+          }
+
+          function drawTerrain(pal, baseLineY) {
+            // Far Anti-Atlas flat-topped tabular mesas with sunlit left face gradient
+            const mFarGrad = ctx.createLinearGradient(0, baseLineY - 98, 0, baseLineY);
+            mFarGrad.addColorStop(0, pal.mesaFarLit);
+            mFarGrad.addColorStop(0.55, pal.mesaFar);
+            mFarGrad.addColorStop(1, pal.mesaFar);
+            ctx.fillStyle = mFarGrad;
+            ctx.beginPath();
+            ctx.moveTo(0, height);
+            ctx.lineTo(0, baseLineY - 72);
+            ctx.lineTo(width * 0.08, baseLineY - 96);
+            ctx.lineTo(width * 0.25, baseLineY - 95);
+            ctx.lineTo(width * 0.32, baseLineY - 68);
+            ctx.lineTo(width * 0.43, baseLineY - 62);
+            ctx.lineTo(width * 0.51, baseLineY - 92);
+            ctx.lineTo(width * 0.68, baseLineY - 90);
+            ctx.lineTo(width * 0.75, baseLineY - 58);
+            ctx.lineTo(width * 0.87, baseLineY - 82);
+            ctx.lineTo(width, baseLineY - 76);
+            ctx.lineTo(width, height);
+            ctx.closePath();
+            ctx.fill();
+
+            // Atmospheric valley haze separating far & mid Anti-Atlas ridges
+            const hazeGrad = ctx.createLinearGradient(0, baseLineY - 88, 0, baseLineY - 26);
+            hazeGrad.addColorStop(0, 'rgba(255,255,255,0)');
+            hazeGrad.addColorStop(0.65, pal.haze);
+            hazeGrad.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = hazeGrad;
+            ctx.fillRect(0, baseLineY - 88, width, 62);
+
+            // Mid closer Anti-Atlas mesas & ridges
+            const mMidGrad = ctx.createLinearGradient(0, baseLineY - 68, 0, baseLineY);
+            mMidGrad.addColorStop(0, pal.mesaMidLit);
+            mMidGrad.addColorStop(0.55, pal.mesaMid);
+            mMidGrad.addColorStop(1, pal.mesaMid);
+            ctx.fillStyle = mMidGrad;
+            ctx.beginPath();
+            ctx.moveTo(0, height);
+            ctx.lineTo(0, baseLineY - 46);
+            ctx.lineTo(width * 0.13, baseLineY - 66);
+            ctx.lineTo(width * 0.28, baseLineY - 60);
+            ctx.lineTo(width * 0.37, baseLineY - 38);
+            ctx.lineTo(width * 0.55, baseLineY - 56);
+            ctx.lineTo(width * 0.71, baseLineY - 50);
+            ctx.lineTo(width * 0.87, baseLineY - 70);
+            ctx.lineTo(width, baseLineY - 44);
+            ctx.lineTo(width, height);
+            ctx.closePath();
+            ctx.fill();
+
+            // Sunlit escarpment highlights on left-facing mesa flanks
+            ctx.fillStyle = pal.mesaMidLit;
+            ctx.globalAlpha = 0.32;
+            ctx.beginPath();
+            ctx.moveTo(width * 0.13, baseLineY - 66);
+            ctx.lineTo(width * 0.20, baseLineY - 42);
+            ctx.lineTo(width * 0.04, baseLineY - 44);
+            ctx.closePath();
+            ctx.moveTo(width * 0.55, baseLineY - 56);
+            ctx.lineTo(width * 0.62, baseLineY - 34);
+            ctx.lineTo(width * 0.44, baseLineY - 36);
+            ctx.closePath();
+            ctx.fill();
+            ctx.globalAlpha = 1;
+
+            // Subtle rising heat shimmer waves in hot_sun
+            if (scene.key === 'hot_sun') {
+              ctx.save();
+              ctx.strokeStyle = 'rgba(255, 240, 195, 0.26)';
+              ctx.lineWidth = 1.8;
+              for (let i = 0; i < 3; i++) {
+                const yb = baseLineY - 22 - i * 16;
+                ctx.beginPath();
+                for (let x = 0; x <= width; x += 14) {
+                  const y = yb + Math.sin(x * 0.028 + elapsed * 3.2 + i * 2) * 3.2;
                   if (x === 0) ctx.moveTo(x, y);
                   else ctx.lineTo(x, y);
                 }
                 ctx.stroke();
               }
+              ctx.restore();
+            }
+
+            // Rolling sand dune 1 (far) with soft sunlit crest gradient
+            const dFarGrad = ctx.createLinearGradient(0, baseLineY - 40, 0, baseLineY + 18);
+            dFarGrad.addColorStop(0, pal.duneFar);
+            dFarGrad.addColorStop(1, pal.duneMidShade);
+            ctx.fillStyle = dFarGrad;
+            ctx.beginPath();
+            ctx.moveTo(0, height);
+            ctx.lineTo(0, baseLineY - 22);
+            ctx.bezierCurveTo(width * 0.22, baseLineY - 44, width * 0.50, baseLineY + 4, width * 0.77, baseLineY - 28);
+            ctx.bezierCurveTo(width * 0.89, baseLineY - 38, width, baseLineY - 16, width, baseLineY - 14);
+            ctx.lineTo(width, height);
+            ctx.closePath();
+            ctx.fill();
+
+            // Rolling sand dune 2 (mid) with sculpted shadow slipface
+            const dMidGrad = ctx.createLinearGradient(0, baseLineY - 24, 0, height);
+            dMidGrad.addColorStop(0, pal.duneMid);
+            dMidGrad.addColorStop(0.55, pal.duneMidShade);
+            dMidGrad.addColorStop(1, pal.duneNearShade);
+            ctx.fillStyle = dMidGrad;
+            ctx.beginPath();
+            ctx.moveTo(0, height);
+            ctx.lineTo(0, baseLineY - 8);
+            ctx.bezierCurveTo(width * 0.28, baseLineY - 22, width * 0.58, baseLineY + 10, width, baseLineY - 12);
+            ctx.lineTo(width, height);
+            ctx.closePath();
+            ctx.fill();
+
+            // Near walking dune ridge (ground where Sahrawi person & camel walk!)
+            const dNearGrad = ctx.createLinearGradient(0, baseLineY - 8, 0, height);
+            dNearGrad.addColorStop(0, pal.duneNear);
+            dNearGrad.addColorStop(0.55, pal.duneNearShade);
+            dNearGrad.addColorStop(1, pal.duneNearShade);
+            ctx.fillStyle = dNearGrad;
+            ctx.beginPath();
+            ctx.moveTo(0, height);
+            ctx.lineTo(0, baseLineY + 2);
+            ctx.bezierCurveTo(width * 0.28, baseLineY - 9, width * 0.65, baseLineY + 8, width, baseLineY - 3);
+            ctx.lineTo(width, height);
+            ctx.closePath();
+            ctx.fill();
+
+            // Delicate sunlit rim & subtle wind-ripple lines on foreground sand
+            ctx.strokeStyle = pal.duneRim;
+            ctx.globalAlpha = 0.42;
+            ctx.lineWidth = 1.25;
+            ctx.beginPath();
+            ctx.moveTo(0, baseLineY + 2);
+            ctx.bezierCurveTo(width * 0.28, baseLineY - 9, width * 0.65, baseLineY + 8, width, baseLineY - 3);
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+
+            ctx.strokeStyle = pal.duneRim;
+            ctx.globalAlpha = 0.16;
+            ctx.lineWidth = 1.1;
+            for (let r = 0; r < 3; r++) {
+              const ry = baseLineY + 10 + r * 9;
+              ctx.beginPath();
+              ctx.moveTo(width * 0.04, ry);
+              ctx.quadraticCurveTo(width * 0.3, ry - 4, width * 0.56, ry + 3);
+              ctx.stroke();
+            }
+            ctx.globalAlpha = 1;
+
+            // Low rolling dust haze hug in dust_wind
+            if (scene.key === 'dust_wind') {
+              const dh = ctx.createLinearGradient(0, baseLineY - 26, 0, baseLineY + 24);
+              dh.addColorStop(0, 'rgba(235, 178, 108, 0)');
+              dh.addColorStop(0.55, 'rgba(222, 152, 74, 0.24)');
+              dh.addColorStop(1, 'rgba(180, 110, 46, 0.08)');
+              ctx.fillStyle = dh;
+              ctx.fillRect(0, baseLineY - 26, width, 50);
+            }
+
+            // Subtle frost ground mist when cold (< 12°C)
+            if (scene.effects.frost) {
+              const fg = ctx.createLinearGradient(0, baseLineY - 26, 0, baseLineY + 34);
+              fg.addColorStop(0, 'rgba(186, 230, 253, 0)');
+              fg.addColorStop(0.55, 'rgba(186, 230, 253, 0.18)');
+              fg.addColorStop(1, 'rgba(186, 230, 253, 0)');
+              ctx.fillStyle = fg;
+              ctx.fillRect(0, baseLineY - 26, width, 60);
+            }
+          }
+
+          function drawPalm(px, py, palmScale, swayOffset, pal, windDir, gustFactor) {
+            const lean = windDir * (0.1 + gustFactor * 0.32) + Math.sin(elapsed * (1.6 + gustFactor * 2.4) + swayOffset) * (0.04 + gustFactor * 0.11);
+            const trunkH = 78 * palmScale;
+            const ctrlX = px + Math.sin(lean * 0.45) * trunkH * 0.42;
+            const ctrlY = py - trunkH * 0.56;
+            const topX = px + Math.sin(lean) * trunkH;
+            const topY = py - Math.cos(lean) * trunkH;
+
+            ctx.save();
+            // Tapered curved trunk polygon (wider bark base, slender top)
+            const tGrad = ctx.createLinearGradient(px - 6 * palmScale, py, topX + 4 * palmScale, topY);
+            tGrad.addColorStop(0, pal.palmTrunkLit);
+            tGrad.addColorStop(1, pal.palmTrunk);
+            ctx.fillStyle = tGrad;
+            ctx.beginPath();
+            ctx.moveTo(px - 5.2 * palmScale, py);
+            ctx.quadraticCurveTo(ctrlX - 3.6 * palmScale, ctrlY, topX - 2.1 * palmScale, topY);
+            ctx.lineTo(topX + 2.1 * palmScale, topY);
+            ctx.quadraticCurveTo(ctrlX + 3.6 * palmScale, ctrlY, px + 5.2 * palmScale, py);
+            ctx.closePath();
+            ctx.fill();
+
+            // Subtle ringed bark marks
+            ctx.strokeStyle = 'rgba(0,0,0,0.22)';
+            ctx.lineWidth = 1.0 * palmScale;
+            for (let k = 1; k <= 7; k++) {
+              const t = k / 8;
+              const rx = (1 - t) * (1 - t) * px + 2 * (1 - t) * t * ctrlX + t * t * topX;
+              const ry = (1 - t) * (1 - t) * py + 2 * (1 - t) * t * ctrlY + t * t * topY;
+              const hw = (4.8 - t * 2.6) * palmScale;
+              ctx.beginPath();
+              ctx.moveTo(rx - hw, ry);
+              ctx.lineTo(rx + hw, ry + 0.5 * palmScale);
+              ctx.stroke();
+            }
+
+            // Small hanging golden date clusters
+            ctx.fillStyle = '#9a5b1e';
+            ctx.beginPath();
+            ctx.arc(topX - 3.2 * palmScale, topY + 5 * palmScale, 2.8 * palmScale, 0, Math.PI * 2);
+            ctx.arc(topX + 3.5 * palmScale, topY + 5.5 * palmScale, 2.4 * palmScale, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 9 lush arching feather fronds whipping individually with gusts
+            const frondAngles = [-2.75, -2.25, -1.78, -1.32, -0.86, -0.4, 0.05, 0.45, 0.85];
+            for (let i = 0; i < frondAngles.length; i++) {
+              const baseA = frondAngles[i];
+              const whip = windDir * (0.14 + gustFactor * 0.44) + Math.sin(elapsed * (2.3 + gustFactor * 3.1) + swayOffset + i * 0.65) * (0.07 + gustFactor * 0.17);
+              const a = baseA + whip;
+              const fLen = (36 + (i % 3) * 6) * palmScale;
+              const ex = topX + Math.cos(a) * fLen;
+              const ey = topY + Math.sin(a) * fLen + fLen * 0.42;
+              const cx = topX + Math.cos(a) * fLen * 0.52;
+              const cy = topY + Math.sin(a) * fLen * 0.46 - 9 * palmScale;
+
+              // Full feather blade silhouette
+              ctx.fillStyle = i % 2 === 0 ? pal.palmLeaf : pal.palmLeafLit;
+              ctx.beginPath();
+              ctx.moveTo(topX, topY);
+              ctx.quadraticCurveTo(cx - 2 * palmScale, cy - 6.5 * palmScale, ex, ey);
+              ctx.quadraticCurveTo(cx + 2 * palmScale, cy + 5.5 * palmScale, topX, topY);
+              ctx.fill();
+
+              // Crisp central spine highlight
+              ctx.strokeStyle = pal.palmLeafLit;
+              ctx.globalAlpha = 0.65;
+              ctx.lineWidth = 1.2 * palmScale;
+              ctx.beginPath();
+              ctx.moveTo(topX, topY);
+              ctx.quadraticCurveTo(cx, cy, ex, ey);
+              ctx.stroke();
+              ctx.globalAlpha = 1;
             }
             ctx.restore();
           }
 
-          function drawNight(dt) {
+          function drawGuelmimGate(gx, gy, sc, pal, isNight) {
             ctx.save();
-            // Subtle moon halo pulse on left sky
-            const pulse = 0.85 + 0.15 * Math.sin(elapsed * 1.1);
-            const moonHalo = ctx.createRadialGradient(width * 0.24, height * 0.22, 6, width * 0.24, height * 0.22, 110);
-            moonHalo.addColorStop(0, 'rgba(224, 242, 254, ' + (0.22 * pulse).toFixed(3) + ')');
-            moonHalo.addColorStop(1, 'rgba(224, 242, 254, 0)');
-            ctx.fillStyle = moonHalo;
-            ctx.fillRect(0, 0, width, height);
+            ctx.translate(gx, gy);
+            ctx.scale(sc, sc);
 
-            // Twinkling stars
-            for (const s of stars) {
-              const a = s.baseAlpha * (0.45 + 0.55 * (0.5 + 0.5 * Math.sin(elapsed * s.speed + s.phase)));
-              ctx.fillStyle = 'rgba(241, 245, 255, ' + a.toFixed(3) + ')';
+            // Warm sandstone ochre & terracotta trim matching Guelmim's iconic entrance gate
+            const stone = isNight ? '#5c4d3e' : scene.key === 'rain' ? '#6d6258' : scene.key === 'cloudy' ? '#a0876e' : '#d2a15e';
+            const stoneShade = isNight ? '#3d3329' : scene.key === 'rain' ? '#4d463e' : scene.key === 'cloudy' ? '#7a6552' : '#ab7e44';
+            const trimRed = isNight ? '#5e2e24' : scene.key === 'rain' ? '#6e3b30' : scene.key === 'cloudy' ? '#8c4432' : '#b24328';
+            const shadowRecess = isNight ? '#2c1c16' : 'rgba(92, 34, 22, 0.55)';
+
+            // Atmospheric blend shadow beneath gate
+            ctx.fillStyle = 'rgba(0,0,0,0.16)';
+            ctx.fillRect(-132, -2, 264, 5);
+
+            const drawSteppedArch = (cx, archW, archH) => {
+              const hw = archW / 2;
               ctx.beginPath();
-              ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-              ctx.fill();
-            }
+              ctx.moveTo(cx - hw, 0);
+              ctx.lineTo(cx - hw, -archH * 0.62);
+              ctx.lineTo(cx - hw * 0.84, -archH * 0.62);
+              ctx.lineTo(cx - hw * 0.84, -archH * 0.77);
+              ctx.lineTo(cx - hw * 0.62, -archH * 0.77);
+              ctx.lineTo(cx - hw * 0.62, -archH * 0.9);
+              ctx.lineTo(cx - hw * 0.32, -archH * 0.9);
+              ctx.lineTo(cx - hw * 0.32, -archH);
+              ctx.lineTo(cx + hw * 0.32, -archH);
+              ctx.lineTo(cx + hw * 0.32, -archH * 0.9);
+              ctx.lineTo(cx + hw * 0.62, -archH * 0.9);
+              ctx.lineTo(cx + hw * 0.62, -archH * 0.77);
+              ctx.lineTo(cx + hw * 0.84, -archH * 0.77);
+              ctx.lineTo(cx + hw * 0.84, -archH * 0.62);
+              ctx.lineTo(cx + hw, -archH * 0.62);
+              ctx.lineTo(cx + hw, 0);
+              ctx.closePath();
+            };
 
-            // Occasional graceful shooting star
-            if (!shootingStar && elapsed >= nextShootTime) {
-              shootingStar = {
-                x: rand(width * 0.18, width * 0.72),
-                y: rand(height * 0.06, height * 0.22),
-                vx: rand(-260, -190),
-                vy: rand(75, 115),
-                life: 0,
-                maxLife: 0.9,
-              };
-              nextShootTime = elapsed + rand(6.5, 11.5);
+            const drawMainBlock = (centerX) => {
+              ctx.save();
+              // Outer terracotta border wing flanks
+              ctx.fillStyle = trimRed;
+              ctx.beginPath();
+              ctx.moveTo(centerX - 42, 0);
+              ctx.lineTo(centerX - 38, -68);
+              ctx.lineTo(centerX + 38, -68);
+              ctx.lineTo(centerX + 42, 0);
+              ctx.closePath();
+              ctx.fill();
+
+              // Main tapered ochre body
+              ctx.fillStyle = stone;
+              ctx.beginPath();
+              ctx.moveTo(centerX - 39, 0);
+              ctx.lineTo(centerX - 35, -67);
+              ctx.lineTo(centerX + 35, -67);
+              ctx.lineTo(centerX + 39, 0);
+              ctx.closePath();
+              ctx.fill();
+
+              // Stepped arch opening blended seamlessly to distant Anti-Atlas horizon & hills
+              ctx.save();
+              ctx.globalCompositeOperation = 'source-over';
+              const archGrad = ctx.createLinearGradient(0, -48, 0, 0);
+              archGrad.addColorStop(0, pal.mesaFarLit);
+              archGrad.addColorStop(0.55, pal.mesaMid);
+              archGrad.addColorStop(1, pal.mesaFar);
+              ctx.fillStyle = archGrad;
+              drawSteppedArch(centerX, 46, 48);
+              ctx.fill();
+              // Subtle recessed sandstone depth rim inside top of arch
+              ctx.strokeStyle = stoneShade;
+              ctx.lineWidth = 4.2;
+              drawSteppedArch(centerX, 46, 48);
+              ctx.stroke();
+              ctx.strokeStyle = trimRed;
+              ctx.lineWidth = 2.4;
+              drawSteppedArch(centerX, 46, 48);
+              ctx.stroke();
+              ctx.restore();
+
+              // Upper entablature frieze & terracotta band
+              ctx.fillStyle = stoneShade;
+              ctx.fillRect(centerX - 39, -76, 78, 9);
+              ctx.fillStyle = trimRed;
+              ctx.fillRect(centerX - 40, -78, 80, 2.8);
+
+              // Row of vertical crenellation dentil notches
+              ctx.fillStyle = trimRed;
+              for (let x = centerX - 34; x <= centerX + 32; x += 6) {
+                ctx.fillRect(x, -74, 2.2, 5.2);
+              }
+
+              // Stepped top crown parapet + corner Sahrawi horns
+              ctx.fillStyle = stone;
+              ctx.beginPath();
+              ctx.moveTo(centerX - 41, -78);
+              ctx.lineTo(centerX - 41, -88);
+              ctx.lineTo(centerX - 35, -83);
+              ctx.lineTo(centerX + 35, -83);
+              ctx.lineTo(centerX + 41, -88);
+              ctx.lineTo(centerX + 41, -78);
+              ctx.closePath();
+              ctx.fill();
+              ctx.restore();
+            };
+
+            const drawSidePortal = (centerX) => {
+              // Red outer sloped pilaster
+              ctx.fillStyle = trimRed;
+              ctx.beginPath();
+              ctx.moveTo(centerX - 24, 0);
+              ctx.lineTo(centerX - 18, -50);
+              ctx.lineTo(centerX + 18, -50);
+              ctx.lineTo(centerX + 24, 0);
+              ctx.closePath();
+              ctx.fill();
+
+              // Stone body
+              ctx.fillStyle = stone;
+              ctx.beginPath();
+              ctx.moveTo(centerX - 21, 0);
+              ctx.lineTo(centerX - 16, -48);
+              ctx.lineTo(centerX + 16, -48);
+              ctx.lineTo(centerX + 21, 0);
+              ctx.closePath();
+              ctx.fill();
+
+              // Dark inner portal
+              ctx.fillStyle = shadowRecess;
+              drawSteppedArch(centerX, 18, 28);
+              ctx.fill();
+              ctx.strokeStyle = trimRed;
+              ctx.lineWidth = 2.0;
+              drawSteppedArch(centerX, 18, 28);
+              ctx.stroke();
+
+              // Top terracotta lip & horns
+              ctx.fillStyle = trimRed;
+              ctx.fillRect(centerX - 20, -52, 40, 3.2);
+              ctx.fillStyle = stone;
+              ctx.beginPath();
+              ctx.moveTo(centerX - 20, -52);
+              ctx.lineTo(centerX - 20, -58);
+              ctx.lineTo(centerX - 14, -54);
+              ctx.lineTo(centerX + 14, -54);
+              ctx.lineTo(centerX + 20, -58);
+              ctx.lineTo(centerX + 20, -52);
+              ctx.closePath();
+              ctx.fill();
+            };
+
+            // Back recessed terracotta connectors flanking central pylon
+            ctx.fillStyle = trimRed;
+            ctx.fillRect(-16, -54, 32, 54);
+
+            // Twin monumental arches (left & right of central pylon)
+            drawMainBlock(-54);
+            drawMainBlock(54);
+
+            // Central solid tapered rectangular pylon
+            ctx.fillStyle = stone;
+            ctx.beginPath();
+            ctx.moveTo(-14, 0);
+            ctx.lineTo(-10, -64);
+            ctx.lineTo(10, -64);
+            ctx.lineTo(14, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = stoneShade;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(0, -64);
+            ctx.lineTo(10, -64);
+            ctx.lineTo(14, 0);
+            ctx.closePath();
+            ctx.fill();
+
+            // Smaller outer flanking portals
+            drawSidePortal(-110);
+            drawSidePortal(110);
+
+            // Ornate glowing crown filigree lights (bright & sparkling at night, subtle pearly ironwork by day)
+            const crownPositions = [[-110, -56, 0.72], [-74, -84, 0.8], [-34, -84, 0.8], [0, -65, 0.84], [34, -84, 0.8], [74, -84, 0.8], [110, -56, 0.72]];
+            ctx.save();
+            if (isNight) {
+              ctx.shadowColor = 'rgba(224, 242, 254, 0.95)';
+              ctx.shadowBlur = 10;
             }
-            if (shootingStar) {
-              shootingStar.x += shootingStar.vx * dt;
-              shootingStar.y += shootingStar.vy * dt;
-              shootingStar.life += dt;
-              const p = 1 - shootingStar.life / shootingStar.maxLife;
-              if (p <= 0) {
-                shootingStar = null;
-              } else {
-                const tg = ctx.createLinearGradient(
-                  shootingStar.x,
-                  shootingStar.y,
-                  shootingStar.x - shootingStar.vx * 0.24,
-                  shootingStar.y - shootingStar.vy * 0.24
-                );
-                tg.addColorStop(0, 'rgba(255, 255, 255, ' + (p * 0.92).toFixed(3) + ')');
-                tg.addColorStop(1, 'rgba(186, 230, 253, 0)');
-                ctx.strokeStyle = tg;
-                ctx.lineWidth = 1.8;
-                ctx.lineCap = 'round';
-                ctx.beginPath();
-                ctx.moveTo(shootingStar.x, shootingStar.y);
-                ctx.lineTo(shootingStar.x - shootingStar.vx * 0.24, shootingStar.y - shootingStar.vy * 0.24);
-                ctx.stroke();
+            const crownStroke = isNight ? 'rgba(248, 250, 252, 0.96)' : 'rgba(255, 255, 255, 0.52)';
+            ctx.strokeStyle = crownStroke;
+            ctx.lineWidth = isNight ? 1.8 : 1.05;
+            for (const [lx, ly, ls] of crownPositions) {
+              ctx.beginPath();
+              ctx.moveTo(lx - 8 * ls, ly);
+              ctx.lineTo(lx - 6 * ls, ly - 10 * ls);
+              ctx.quadraticCurveTo(lx - 3 * ls, ly - 13 * ls, lx, ly - 16 * ls);
+              ctx.quadraticCurveTo(lx + 3 * ls, ly - 13 * ls, lx + 6 * ls, ly - 10 * ls);
+              ctx.lineTo(lx + 8 * ls, ly);
+              ctx.stroke();
+              // Inner filigree diamond curl
+              ctx.beginPath();
+              ctx.moveTo(lx - 3.5 * ls, ly - 3 * ls);
+              ctx.lineTo(lx, ly - 10.5 * ls);
+              ctx.lineTo(lx + 3.5 * ls, ly - 3 * ls);
+              ctx.stroke();
+              if (isNight) {
+                ctx.fillStyle = '#ffffff';
+                for (const [dx, dy] of [[0, -16], [-5.5, -9.5], [5.5, -9.5]]) {
+                  ctx.beginPath();
+                  ctx.arc(lx + dx * ls, ly + dy * ls, 1.35 * ls, 0, Math.PI * 2);
+                  ctx.fill();
+                }
               }
             }
+            if (isNight) {
+              // Sparkling overhead filigree arch bridge linking twin main pylons
+              ctx.strokeStyle = 'rgba(240, 249, 255, 0.92)';
+              ctx.lineWidth = 1.6;
+              ctx.beginPath();
+              ctx.moveTo(-34, -85);
+              ctx.quadraticCurveTo(0, -108, 34, -85);
+              ctx.stroke();
+              ctx.strokeStyle = 'rgba(224, 242, 254, 0.65)';
+              ctx.lineWidth = 1.0;
+              ctx.strokeRect(-34, -103, 68, 12);
+              ctx.fillStyle = '#ffffff';
+              for (let bx = -30; bx <= 30; bx += 7.5) {
+                const twinkle = 0.65 + 0.35 * Math.sin(elapsed * 3.8 + bx * 0.4);
+                ctx.globalAlpha = twinkle;
+                ctx.beginPath();
+                ctx.arc(bx, -97 + Math.abs(bx) * 0.14, 1.1, 0, Math.PI * 2);
+                ctx.fill();
+              }
+              ctx.globalAlpha = 1;
+            }
+            ctx.restore();
+
             ctx.restore();
           }
 
-          function drawMotes(dt) {
+          function drawArticulatedCamel(cx, groundY, sc, pal, windDir, gustFactor, isNight, dt) {
+            const walking = !isNight;
+            const stride = walking ? walkPhase : elapsed * 0.45;
+            const bob = walking ? Math.sin(stride * 2) * 3.0 * sc : Math.sin(elapsed * 1.1) * 1.2 * sc;
+            const breath = Math.sin(elapsed * 1.9) * 1.8 * sc;
+
+            // Blink cycle
+            blinkTimer -= dt;
+            if (blinkTimer <= 0) {
+              blinkAmount = 1;
+              blinkTimer = rand(2.6, 5.2);
+            }
+            blinkAmount = Math.max(0, blinkAmount - dt * 5.5);
+
+            // Soft ground contact shadow
             ctx.save();
-            for (const m of motes) {
-              m.x += m.vx * dt;
-              m.y += (m.vy + Math.sin(elapsed * 1.4 + m.phase) * 5) * dt;
-              if (m.x > width + 10) m.x = -10;
-              if (m.y < -10) m.y = height + 10;
-              if (m.y > height + 10) m.y = -10;
-              const a = m.alpha * (0.65 + 0.35 * Math.sin(elapsed * 2 + m.phase));
-              ctx.fillStyle = 'rgba(255, 248, 224, ' + a.toFixed(3) + ')';
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.24)';
+            ctx.beginPath();
+            ctx.ellipse(cx, groundY + 3 * sc, 52 * sc, 7.2 * sc, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.translate(cx, groundY + bob);
+            const lean = scene.key === 'dust_wind' ? -0.04 - gustFactor * 0.03 : 0;
+            ctx.rotate(lean);
+
+            // True camel pacing/ambling gait facing LEFT (-x):
+            // Both legs on the SAME side swing together (left front + left hind; right front + right hind).
+            // Front legs bend carpal knee BACK (+x) when lifted forward (-x).
+            // Hind legs have anatomical backward hock joint so legs ALWAYS look natural moving LEFT!
+            const drawCamelFrontLeg = (hipX, hipY, phase, shade, isBack) => {
+              const s = walking ? Math.sin(phase) : 0; // +1 = swinging forward LEFT (-x), -1 = pushing back RIGHT (+x)
+              const c = walking ? Math.cos(phase) : 0;
+              const lift = walking ? Math.max(0, c) : 0; // leg lifts during forward swing
+              const thighLen = 28 * sc;
+              const shinLen = 27 * sc;
+
+              // Upper arm swings forward LEFT (-x) when s > 0
+              const upperAng = -s * 0.39;
+              const kx = hipX + Math.sin(upperAng) * thighLen;
+              const ky = hipY + Math.cos(upperAng) * thighLen - lift * 6.5 * sc;
+
+              // Carpal knee folds lower shin BACK (+x) when lifted so leg never bends backwards!
+              const kneeFold = lift * 0.62;
+              const lowerAng = upperAng + kneeFold;
+              const fx = kx + Math.sin(lowerAng) * shinLen;
+              const fy = Math.min(2 * sc - bob, ky + Math.cos(lowerAng) * shinLen);
+
+              if (walking && scene.key !== 'rain' && s < -0.88 && Math.random() < 0.22) {
+                dustPuffs.push({ x: cx + fx, y: groundY, vx: -windDir * rand(18, 45), vy: rand(-14, -4), r: rand(3.2, 6.2) * sc, life: 0, maxLife: 0.78 });
+              }
+
+              // Upper leg (tapered shoulder/forearm)
+              ctx.strokeStyle = shade;
+              ctx.lineWidth = (isBack ? 7.6 : 8.6) * sc;
+              ctx.lineCap = 'round';
               ctx.beginPath();
-              ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+              ctx.moveTo(hipX, hipY);
+              ctx.lineTo(kx, ky);
+              ctx.stroke();
+
+              // Slender lower cannon bone
+              ctx.lineWidth = (isBack ? 5.0 : 5.6) * sc;
+              ctx.beginPath();
+              ctx.moveTo(kx, ky);
+              ctx.lineTo(fx, fy - 2 * sc);
+              ctx.stroke();
+
+              // Camel carpal knee pad
+              ctx.fillStyle = shade;
+              ctx.beginPath();
+              ctx.arc(kx, ky, (isBack ? 3.5 : 4.0) * sc, 0, Math.PI * 2);
+              ctx.fill();
+
+              // Padded desert foot pointed LEFT (-x)
+              ctx.beginPath();
+              ctx.ellipse(fx - 3.2 * sc, fy, 7.2 * sc, 2.9 * sc, 0, 0, Math.PI * 2);
+              ctx.fill();
+            };
+
+            const drawCamelHindLeg = (hipX, hipY, phase, shade, isBack) => {
+              const s = walking ? Math.sin(phase) : 0; // +1 = swinging forward LEFT (-x)
+              const c = walking ? Math.cos(phase) : 0;
+              const lift = walking ? Math.max(0, c) : 0;
+              const upperLen = 28 * sc;
+              const lowerLen = 28 * sc;
+
+              // Camel thigh slopes slightly forward, bending at rear hock (+x)
+              const thighAng = -s * 0.35 + 0.14;
+              const hx = hipX + Math.sin(thighAng) * upperLen;
+              const hy = hipY + Math.cos(thighAng) * upperLen - lift * 6.5 * sc;
+
+              // Lower shin swings cleanly down from rear hock with natural backward bend
+              const hockAng = thighAng - (0.30 + lift * 0.38);
+              const fx = hx + Math.sin(hockAng) * lowerLen;
+              const fy = Math.min(2 * sc - bob, hy + Math.cos(hockAng) * lowerLen);
+
+              if (walking && scene.key !== 'rain' && s < -0.88 && Math.random() < 0.22) {
+                dustPuffs.push({ x: cx + fx, y: groundY, vx: -windDir * rand(18, 45), vy: rand(-14, -4), r: rand(3.2, 6.2) * sc, life: 0, maxLife: 0.78 });
+              }
+
+              // Muscular upper thigh
+              ctx.strokeStyle = shade;
+              ctx.lineWidth = (isBack ? 9.0 : 10.2) * sc;
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              ctx.moveTo(hipX, hipY);
+              ctx.lineTo(hx, hy);
+              ctx.stroke();
+
+              // Slender lower hind shin
+              ctx.lineWidth = (isBack ? 5.0 : 5.6) * sc;
+              ctx.beginPath();
+              ctx.moveTo(hx, hy);
+              ctx.lineTo(fx, fy - 2 * sc);
+              ctx.stroke();
+
+              // Hock joint
+              ctx.fillStyle = shade;
+              ctx.beginPath();
+              ctx.arc(hx, hy, (isBack ? 3.5 : 4.0) * sc, 0, Math.PI * 2);
+              ctx.fill();
+
+              // Padded desert foot pointed LEFT (-x)
+              ctx.beginPath();
+              ctx.ellipse(fx - 3.2 * sc, fy, 7.2 * sc, 2.9 * sc, 0, 0, Math.PI * 2);
+              ctx.fill();
+            };
+
+            // Back-side legs (far/right pair in true pacing gait: synchronized together!)
+            drawCamelFrontLeg(-18 * sc, -52 * sc, stride + Math.PI, pal.camelShade, true);
+            drawCamelHindLeg(24 * sc, -53 * sc, stride + Math.PI, pal.camelShade, true);
+
+            // Flowing tail with wind physics
+            const tailWhip = windDir * (10 + gustFactor * 16) + Math.sin(elapsed * 4.2) * 7;
+            ctx.strokeStyle = pal.camelShade;
+            ctx.lineWidth = 3.6 * sc;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(35 * sc, -60 * sc);
+            ctx.quadraticCurveTo(45 * sc + tailWhip * 0.4 * sc, -42 * sc, 42 * sc + tailWhip * sc, -24 * sc);
+            ctx.stroke();
+            ctx.fillStyle = '#53351a';
+            ctx.beginPath();
+            ctx.ellipse(42 * sc + tailWhip * sc, -22 * sc, 3.8 * sc, 6.2 * sc, 0.25 * windDir, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Front-side legs (near/left pair in true pacing gait: synchronized together!)
+            drawCamelFrontLeg(-15 * sc, -51 * sc, stride, pal.camelBase, false);
+            drawCamelHindLeg(28 * sc, -52 * sc, stride, pal.camelBase, false);
+
+            // Shaded torso + single dromedary hump (facing LEFT)
+            const bodyGrad = ctx.createLinearGradient(0, -104 * sc, 0, -40 * sc);
+            bodyGrad.addColorStop(0, pal.camelLight);
+            bodyGrad.addColorStop(0.5, pal.camelBase);
+            bodyGrad.addColorStop(1, pal.camelShade);
+            ctx.fillStyle = bodyGrad;
+            ctx.beginPath();
+            ctx.moveTo(36 * sc, -60 * sc);
+            ctx.bezierCurveTo(40 * sc, -78 * sc, 26 * sc, -82 * sc, 17 * sc, -85 * sc);
+            ctx.bezierCurveTo(9 * sc, -108 * sc, -9 * sc, -108 * sc, -15 * sc, -84 * sc);
+            ctx.bezierCurveTo(-26 * sc, -80 * sc, -35 * sc, -72 * sc, -34 * sc, -56 * sc);
+            ctx.bezierCurveTo(-25 * sc, -39 * sc, 20 * sc, -38 * sc + breath, 36 * sc, -60 * sc);
+            ctx.fill();
+
+            // Dark leather girth strap wrapping securely beneath camel belly
+            ctx.strokeStyle = '#4a2614';
+            ctx.lineWidth = 2.6 * sc;
+            ctx.beginPath();
+            ctx.moveTo(-2 * sc, -76 * sc);
+            ctx.lineTo(-4 * sc, -42 * sc + breath * 0.6);
+            ctx.stroke();
+
+            // Authentic Sahrawi Camel Saddle — Al-Rahla (الراحلة) closely matched to reference
+            ctx.save();
+            ctx.translate(1 * sc, -81 * sc);
+
+            // Broad sweeping dark-trimmed rear backrest wing extending gracefully back (+x)
+            ctx.fillStyle = '#c48136';
+            ctx.strokeStyle = '#381d0e';
+            ctx.lineWidth = 1.6 * sc;
+            ctx.beginPath();
+            ctx.moveTo(4 * sc, -10 * sc);
+            ctx.quadraticCurveTo(22 * sc, -38 * sc, 33 * sc, -34 * sc);
+            ctx.quadraticCurveTo(30 * sc, -12 * sc, 15 * sc, 8 * sc);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            // Dark brown inner leather recess of rear backrest
+            ctx.fillStyle = '#3b2112';
+            ctx.beginPath();
+            ctx.moveTo(8 * sc, -11 * sc);
+            ctx.quadraticCurveTo(22 * sc, -32 * sc, 29 * sc, -29 * sc);
+            ctx.quadraticCurveTo(26 * sc, -12 * sc, 14 * sc, 3 * sc);
+            ctx.closePath();
+            ctx.fill();
+
+            // Twin prominent flared cream-tan wing-ears flanking the crimson pommel
+            ctx.fillStyle = '#eed4b8';
+            ctx.strokeStyle = '#6d3e1e';
+            ctx.lineWidth = 1.2 * sc;
+            ctx.beginPath();
+            ctx.ellipse(-9 * sc, -19 * sc, 5.2 * sc, 10.5 * sc, -0.52, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.ellipse(5 * sc, -18 * sc, 5.0 * sc, 10.0 * sc, 0.42, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Tall iconic upright crimson-red front pommel (القربوس) with white beaded diamond stripe!
+            ctx.fillStyle = '#a32325';
+            ctx.strokeStyle = '#5e2c14';
+            ctx.lineWidth = 1.4 * sc;
+            ctx.beginPath();
+            ctx.moveTo(-6.5 * sc, -11 * sc);
+            ctx.lineTo(-5 * sc, -32 * sc);
+            ctx.quadraticCurveTo(-0.5 * sc, -37 * sc, 4 * sc, -32 * sc);
+            ctx.lineTo(5.5 * sc, -11 * sc);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            // White beaded collar + vertical center seam down pommel
+            ctx.fillStyle = '#f8fafc';
+            for (let bx = -5; bx <= 4; bx += 2.3) {
+              ctx.beginPath();
+              ctx.arc(bx * sc, -13 * sc, 0.9 * sc, 0, Math.PI * 2);
               ctx.fill();
             }
+            for (let by = -29; by <= -15; by += 3.2) {
+              ctx.beginPath();
+              ctx.arc(-0.5 * sc, by * sc, 1.0 * sc, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            // Main sculpted caramel-leather arched saddle skirt hugging the hump
+            ctx.fillStyle = '#c48136';
+            ctx.strokeStyle = '#472512';
+            ctx.lineWidth = 1.5 * sc;
+            ctx.beginPath();
+            ctx.moveTo(-24 * sc, 24 * sc);
+            ctx.quadraticCurveTo(-20 * sc, -5 * sc, -7.5 * sc, -13 * sc);
+            ctx.lineTo(7.5 * sc, -13 * sc);
+            ctx.quadraticCurveTo(20 * sc, -4 * sc, 24 * sc, 25 * sc);
+            ctx.lineTo(14 * sc, 26 * sc);
+            ctx.quadraticCurveTo(0.5 * sc, 4 * sc, -14 * sc, 26 * sc);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Dark brown lower leather scalloped trim hugging underside arch
+            ctx.strokeStyle = '#381d0e';
+            ctx.lineWidth = 2.8 * sc;
+            ctx.beginPath();
+            ctx.moveTo(-14 * sc, 25 * sc);
+            ctx.quadraticCurveTo(0.5 * sc, 4 * sc, 14 * sc, 25 * sc);
+            ctx.stroke();
+
+            // Signature circular crimson leather medallions with gold rings
+            ctx.fillStyle = '#9f2325';
+            ctx.strokeStyle = '#e5b869';
+            ctx.lineWidth = 1.0 * sc;
+            for (const [mx, my, mr] of [[-14, 3, 2.9], [-11, 12, 2.2], [-15, 19, 1.7], [10, 3, 3.1], [13, 12, 2.4]]) {
+              ctx.beginPath();
+              ctx.arc(mx * sc, my * sc, mr * sc, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+            }
+
             ctx.restore();
+
+            // Graceful tapered S-curve camel neck (polygon ribbon)
+            const headBob = Math.sin(stride + 0.5) * 5.2 * sc + (isNight ? -4 * sc : 0);
+            const neckEndX = -56 * sc;
+            const neckEndY = -102 * sc + headBob;
+            const neckGrad = ctx.createLinearGradient(-30 * sc, -70 * sc, neckEndX, neckEndY);
+            neckGrad.addColorStop(0, pal.camelBase);
+            neckGrad.addColorStop(1, pal.camelLight);
+            ctx.fillStyle = neckGrad;
+            ctx.beginPath();
+            ctx.moveTo(-25 * sc, -76 * sc);
+            ctx.bezierCurveTo(-40 * sc, -76 * sc, -46 * sc, -96 * sc, neckEndX + 2 * sc, neckEndY - 5 * sc);
+            ctx.lineTo(neckEndX + 4 * sc, neckEndY + 7 * sc);
+            ctx.bezierCurveTo(-42 * sc, -72 * sc, -36 * sc, -48 * sc, -21 * sc, -54 * sc);
+            ctx.closePath();
+            ctx.fill();
+
+            // Sculpted camel head facing left
+            ctx.save();
+            ctx.translate(neckEndX, neckEndY);
+            ctx.rotate((isNight ? -0.18 : 0.05) + Math.sin(stride) * 0.07);
+            ctx.fillStyle = pal.camelLight;
+            ctx.beginPath();
+            ctx.ellipse(-6 * sc, 2 * sc, 13.5 * sc, 7.2 * sc, 0.08, 0, Math.PI * 2);
+            ctx.fill();
+            // Soft muzzle & lower jaw
+            ctx.fillStyle = pal.camelBase;
+            ctx.beginPath();
+            ctx.ellipse(-18 * sc, 5 * sc, 5.8 * sc, 4.6 * sc, 0.12, 0, Math.PI * 2);
+            ctx.fill();
+            // Nostril
+            ctx.fillStyle = '#4a2e16';
+            ctx.beginPath();
+            ctx.ellipse(-20 * sc, 4 * sc, 1.4 * sc, 0.9 * sc, 0.3, 0, Math.PI * 2);
+            ctx.fill();
+            // Ear flick
+            ctx.fillStyle = pal.camelShade;
+            ctx.beginPath();
+            ctx.ellipse(4 * sc, -6.5 * sc, 3.3 * sc, 5.4 * sc, -0.35 + Math.sin(elapsed * 2.5) * 0.16, 0, Math.PI * 2);
+            ctx.fill();
+            // Expressive blinking eye
+            ctx.fillStyle = '#1e1b18';
+            if (blinkAmount > 0.55) {
+              ctx.fillRect(-10 * sc, -0.5 * sc, 3.8 * sc, 1.1 * sc);
+            } else {
+              ctx.beginPath();
+              ctx.arc(-8 * sc, -0.5 * sc, 1.8 * sc, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = 'rgba(255,255,255,0.6)';
+              ctx.beginPath();
+              ctx.arc(-8.6 * sc, -1.1 * sc, 0.6 * sc, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            // Halter leather strap
+            ctx.strokeStyle = '#6b2719';
+            ctx.lineWidth = 2.0 * sc;
+            ctx.beginPath();
+            ctx.moveTo(-15 * sc, 0.5 * sc);
+            ctx.lineTo(-15 * sc, 9.5 * sc);
+            ctx.moveTo(-15 * sc, 4 * sc);
+            ctx.lineTo(-1 * sc, 2 * sc);
+            ctx.stroke();
+            ctx.fillStyle = '#d4af37';
+            ctx.beginPath();
+            ctx.arc(-15 * sc, 9.5 * sc, 2.0 * sc, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+            ctx.restore();
+
+            // Accurate world coordinates for halter ring so lead rope connects cleanly
+            const localHX = (neckEndX - 15 * sc);
+            const localHY = (neckEndY + 9.5 * sc);
+            return {
+              x: cx + localHX * Math.cos(lean) - localHY * Math.sin(lean),
+              y: groundY + bob + localHX * Math.sin(lean) + localHY * Math.cos(lean),
+            };
+          }
+
+          function drawSahrawiPerson(px, groundY, sc, windDir, gustFactor, dt) {
+            const isWoman = scene.key === 'cloudy' || scene.key === 'rain';
+            const isNight = scene.key === 'clear_night';
+            const isDust = scene.key === 'dust_wind';
+            const isHot = scene.key === 'hot_sun';
+            const isRain = scene.key === 'rain';
+            const walking = !isNight;
+            const stride = walking ? walkPhase + 0.35 : elapsed * 0.5;
+            const bob = walking ? Math.abs(Math.sin(stride)) * 4.0 * sc : Math.sin(elapsed * 1.1) * 1.1 * sc;
+
+            // Authentic Guelmim / Sahrawi wardrobe palettes matching the attached sky-blue Daraa!
+            const robeMain = isRain ? '#0f766e' : isWoman ? '#4f377b' : isDust ? '#2c5da0' : isHot ? '#f4f6f9' : isNight ? '#1d366e' : '#85bcf0';
+            const robeLight = isRain ? '#1b998b' : isWoman ? '#6b4ca3' : isDust ? '#4f82c4' : isHot ? '#ffffff' : isNight ? '#335596' : '#b7d9f9';
+            const robeShade = isRain ? '#0b4f4a' : isWoman ? '#332055' : isDust ? '#183768' : isHot ? '#cfd6e0' : isNight ? '#101f44' : '#5890c9';
+            const robeRim = isRain ? '#99f6e4' : isWoman ? '#ddd6fe' : isDust ? '#bfdbfe' : isHot ? '#ffffff' : isNight ? '#93c5fd' : '#e6f3ff';
+            // Signature caramel-brown Sahrawi embroidery from reference photo
+            const embBrown = isNight ? '#9c663b' : '#b36b38';
+            const skin = '#b4764c';
+            const headWrap = isDust ? '#132852' : isHot ? '#fff8e6' : isRain ? '#0f766e' : isWoman ? '#4f377b' : '#f8fafc';
+
+            // Person ALWAYS leads forward facing LEFT (-x) into the weather!
+            const forwardLean = isDust ? -0.14 - gustFactor * 0.07 : isRain ? -0.06 : isNight ? 0.02 : -0.04;
+
+            // Soft ground shadow
+            ctx.save();
+            ctx.fillStyle = 'rgba(0,0,0,0.26)';
+            ctx.beginPath();
+            ctx.ellipse(px, groundY + 3 * sc, 28 * sc, 5.2 * sc, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.translate(px, groundY - bob);
+            ctx.rotate(forwardLean);
+
+            // Bold visible stepping legs + desert sandals POINTING LEFT (-x)!
+            const legA = walking ? -Math.sin(stride) * 14 * sc : -3 * sc; // negative = forward LEFT
+            const legB = walking ? Math.sin(stride) * 14 * sc : 4 * sc;
+            const liftA = walking ? Math.max(0, Math.cos(stride)) * 5 * sc : 0;
+            const liftB = walking ? Math.max(0, Math.cos(stride + Math.PI)) * 5 * sc : 0;
+
+            ctx.strokeStyle = '#382012';
+            ctx.lineWidth = 6.0 * sc;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(4 * sc, -26 * sc);
+            ctx.lineTo(4 * sc + legB, -2 * sc - liftB);
+            ctx.moveTo(-4 * sc, -26 * sc);
+            ctx.lineTo(-4 * sc + legA, -2 * sc - liftA);
+            ctx.stroke();
+
+            // Sandals facing LEFT (-x)
+            ctx.fillStyle = '#5c341d';
+            ctx.beginPath();
+            ctx.ellipse(1 * sc + legB, -1 * sc - liftB, 6.2 * sc, 2.4 * sc, 0, 0, Math.PI * 2);
+            ctx.ellipse(-7 * sc + legA, -1 * sc - liftA, 6.2 * sc, 2.4 * sc, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (walking && !isRain && Math.abs(Math.sin(stride)) > 0.9 && Math.random() < 0.28) {
+              dustPuffs.push({ x: px + legA, y: groundY, vx: -windDir * rand(18, 42), vy: rand(-12, -3), r: rand(3, 5.6) * sc, life: 0, maxLife: 0.72 });
+            }
+
+            // Flowing voluminous billow drifting RIGHT (+x) behind walking figure!
+            const backBillow = (12 + gustFactor * 26 + (windDir < 0 ? 8 : -2)) * sc;
+            const ripple = Math.sin(elapsed * (4.0 + gustFactor * 4.8)) * (3.5 + gustFactor * 7.5) * sc;
+
+            // Back flowing wing-sleeve & cape drape (classic wide Sahrawi Daraa silhouette!)
+            const wingGrad = ctx.createLinearGradient(-22 * sc, -80 * sc, 28 * sc + backBillow, -14 * sc);
+            wingGrad.addColorStop(0, robeLight);
+            wingGrad.addColorStop(0.55, robeMain);
+            wingGrad.addColorStop(1, robeShade);
+            ctx.fillStyle = wingGrad;
+            ctx.beginPath();
+            ctx.moveTo(-14 * sc, -80 * sc);
+            ctx.lineTo(14 * sc, -80 * sc);
+            // Wide rectangular trailing wing-sleeve opening billowing back (+x)
+            ctx.quadraticCurveTo(30 * sc + backBillow * 0.45, -62 * sc, 34 * sc + backBillow * 0.65, -42 * sc + ripple * 0.4);
+            ctx.lineTo(22 * sc + backBillow * 0.4, -39 * sc + ripple * 0.3);
+            ctx.quadraticCurveTo(22 * sc + backBillow * 0.9, -24 * sc, 24 * sc + backBillow * 1.05 + ripple * 0.4, -12 * sc);
+            // Full wide pleated bottom hem
+            ctx.quadraticCurveTo(2 * sc + backBillow * 0.35, -8 * sc - ripple * 0.2, -22 * sc, -12 * sc);
+            // Front wing-sleeve sweeping down into skirt folds
+            ctx.quadraticCurveTo(-24 * sc, -30 * sc, -26 * sc, -42 * sc);
+            ctx.lineTo(-30 * sc, -44 * sc);
+            ctx.quadraticCurveTo(-27 * sc, -66 * sc, -14 * sc, -80 * sc);
+            ctx.closePath();
+            ctx.fill();
+
+            // Subtle vertical woven sheen folds mirroring the real Daraa drape
+            ctx.strokeStyle = robeShade;
+            ctx.globalAlpha = 0.28;
+            ctx.lineWidth = 1.4 * sc;
+            for (const fx of [-10, -2, 7, 15]) {
+              ctx.beginPath();
+              ctx.moveTo(fx * sc, -76 * sc);
+              ctx.quadraticCurveTo((fx + 3) * sc + backBillow * 0.14, -44 * sc, (fx + 4) * sc + backBillow * 0.3, -13 * sc);
+              ctx.stroke();
+            }
+            ctx.globalAlpha = 1;
+
+            // Sunlit rim highlight along front leading shoulder edge
+            ctx.strokeStyle = robeRim;
+            ctx.lineWidth = 1.5 * sc;
+            ctx.beginPath();
+            ctx.moveTo(-14 * sc, -80 * sc);
+            ctx.quadraticCurveTo(-27 * sc, -66 * sc, -30 * sc, -44 * sc);
+            ctx.stroke();
+
+            // Signature Sahrawi Daraa Caramel-Brown Embroidery (from reference photo!)
+            if (!isWoman) {
+              // Deep V-neck slit bordered in thick brown
+              ctx.fillStyle = embBrown;
+              ctx.beginPath();
+              ctx.moveTo(-7.5 * sc, -80 * sc);
+              ctx.lineTo(-2.5 * sc, -56 * sc);
+              ctx.lineTo(1.5 * sc, -56 * sc);
+              ctx.lineTo(5.5 * sc, -80 * sc);
+              ctx.lineTo(3.2 * sc, -80 * sc);
+              ctx.lineTo(-0.5 * sc, -60 * sc);
+              ctx.lineTo(-5.0 * sc, -80 * sc);
+              ctx.closePath();
+              ctx.fill();
+
+              // Iconic asymmetric chest yoke panel dropping cleanly toward waist
+              ctx.beginPath();
+              ctx.moveTo(-7.5 * sc, -80 * sc);
+              ctx.lineTo(-9.2 * sc, -49 * sc);
+              ctx.lineTo(2.5 * sc, -41 * sc);
+              ctx.lineTo(-2.8 * sc, -50 * sc);
+              ctx.lineTo(-2.5 * sc, -56 * sc);
+              ctx.lineTo(-5.0 * sc, -80 * sc);
+              ctx.closePath();
+              ctx.fill();
+
+              // Horizontal chest cross-band linking to sleeve seam
+              ctx.fillRect(-6.5 * sc, -61.5 * sc, 20 * sc, 2.4 * sc);
+
+              // Ornate diamond-quatrefoil brown medallions with vertical finials (matching Daraa reference!)
+              const drawMedallion = (mx, my, ms) => {
+                ctx.beginPath();
+                ctx.moveTo(mx, my - 7.8 * ms);
+                ctx.lineTo(mx + 1.0 * ms, my - 3.6 * ms);
+                ctx.lineTo(mx + 4.4 * ms, my);
+                ctx.lineTo(mx + 1.0 * ms, my + 3.6 * ms);
+                ctx.lineTo(mx, my + 7.8 * ms);
+                ctx.lineTo(mx - 1.0 * ms, my + 3.6 * ms);
+                ctx.lineTo(mx - 4.4 * ms, my);
+                ctx.lineTo(mx - 1.0 * ms, my - 3.6 * ms);
+                ctx.closePath();
+                ctx.fill();
+              };
+              drawMedallion(5.6 * sc, -70.5 * sc, 0.86 * sc);
+              drawMedallion(3.0 * sc, -52.5 * sc, 0.92 * sc);
+            } else {
+              // Subtle vertical gold/lavender Melhfa trim for woman
+              ctx.strokeStyle = robeRim;
+              ctx.globalAlpha = 0.55;
+              ctx.lineWidth = 1.6 * sc;
+              ctx.beginPath();
+              ctx.moveTo(-5 * sc, -78 * sc);
+              ctx.quadraticCurveTo(-4 * sc, -46 * sc, -3 * sc + backBillow * 0.14, -14 * sc);
+              ctx.stroke();
+              ctx.globalAlpha = 1;
+            }
+
+            // Back/trailing arm reaching RIGHT (+x) gripping the camel's lead rope!
+            const ropeHandLocalX = 28 * sc + (walking ? Math.sin(stride) * 4.5 * sc : 0);
+            const ropeHandLocalY = -50 * sc + (walking ? Math.cos(stride) * 3.5 * sc : 0);
+            ctx.strokeStyle = robeShade;
+            ctx.lineWidth = 5.4 * sc;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(14 * sc, -66 * sc);
+            ctx.quadraticCurveTo(22 * sc, -56 * sc, ropeHandLocalX, ropeHandLocalY);
+            ctx.stroke();
+            ctx.fillStyle = skin;
+            ctx.beginPath();
+            ctx.arc(ropeHandLocalX, ropeHandLocalY, 3.2 * sc, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Front/leading arm facing LEFT (-x) with clear weather-reactive action!
+            let frontHandX = -22 * sc;
+            let frontHandY = -48 * sc;
+            if (isDust || isHot) {
+              // Lifts front hand forward/up to shield eyes facing the LEFT weather!
+              const shieldLift = isHot ? 0.92 + 0.08 * Math.sin(elapsed * 1.4) : 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(elapsed * 2.2));
+              frontHandX = (-24 + shieldLift * 14) * sc;
+              frontHandY = (-50 - shieldLift * 41) * sc;
+            } else if (isRain) {
+              // Holds Navy umbrella cleanly forward and lifted above face!
+              frontHandX = -18 * sc;
+              frontHandY = -72 * sc;
+            } else {
+              const armSwing = walking ? -Math.sin(stride) * 11 * sc : 0;
+              frontHandX = (-22 + armSwing) * sc;
+              frontHandY = (-49 - Math.abs(Math.sin(stride)) * 3.5) * sc;
+            }
+
+            ctx.strokeStyle = robeMain;
+            ctx.lineWidth = 5.6 * sc;
+            ctx.beginPath();
+            ctx.moveTo(-14 * sc, -68 * sc);
+            ctx.quadraticCurveTo(-22 * sc, -58 * sc, frontHandX, frontHandY);
+            ctx.stroke();
+            ctx.fillStyle = skin;
+            ctx.beginPath();
+            ctx.arc(frontHandX, frontHandY, 3.2 * sc, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Head & expressive LEFT-facing gaze looking forward into the weather!
+            const headTilt = isNight ? 0.28 : scene.key === 'cloudy' ? 0.14 : isDust ? -0.14 : 0;
+            ctx.save();
+            ctx.translate(-1 * sc, -91 * sc);
+            ctx.rotate(headTilt);
+
+            // Lush tapered waving Letham scarf tail trailing RIGHT (+x) behind head!
+            if (isDust || !isWoman) {
+              const segs = 10;
+              const sLen = (isDust ? 48 : 24) * (0.7 + gustFactor * 0.65);
+              const upper = [];
+              const lower = [];
+              for (let n = 0; n <= segs; n++) {
+                const nt = n / segs;
+                const sx = (4 + nt * sLen) * sc; // ALWAYS trails behind (+x)
+                const wave = Math.sin(elapsed * (5.2 + gustFactor * 6.8) - n * 0.72) * (isDust ? 7.5 : 3.4) * nt * sc;
+                const sy = (2 + nt * (isDust ? 10 : 18)) * sc + wave;
+                const halfW = (4.8 * (1 - nt * 0.72)) * sc;
+                upper.push([sx, sy - halfW]);
+                lower.push([sx, sy + halfW]);
+              }
+              ctx.fillStyle = headWrap;
+              ctx.beginPath();
+              ctx.moveTo(upper[0][0], upper[0][1]);
+              for (let n = 1; n <= segs; n++) ctx.lineTo(upper[n][0], upper[n][1]);
+              for (let n = segs; n >= 0; n--) ctx.lineTo(lower[n][0], lower[n][1]);
+              ctx.closePath();
+              ctx.fill();
+            }
+
+            // Head / warm skin tone
+            ctx.fillStyle = skin;
+            ctx.beginPath();
+            ctx.arc(0, 0, 9.2 * sc, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Layered turban / Melhfa hood wrap
+            ctx.fillStyle = headWrap;
+            ctx.beginPath();
+            ctx.arc(0.5 * sc, -2.5 * sc, 10.2 * sc, Math.PI * 0.82, Math.PI * 2.18);
+            ctx.fill();
+            if (isDust) {
+              // Lower Letham veil covering mouth & nose facing LEFT
+              ctx.fillStyle = headWrap;
+              ctx.beginPath();
+              ctx.ellipse(-2.8 * sc, 4.4 * sc, 7.8 * sc, 5.4 * sc, 0, 0, Math.PI * 2);
+              ctx.fill();
+              // Eye peeking forward LEFT (-x)
+              ctx.fillStyle = skin;
+              ctx.fillRect(-7.2 * sc, -2 * sc, 6.2 * sc, 2.8 * sc);
+              ctx.fillStyle = '#1e1b18';
+              ctx.beginPath();
+              ctx.arc(-5.2 * sc, -0.5 * sc, 1.15 * sc, 0, Math.PI * 2);
+              ctx.fill();
+            } else if (isWoman) {
+              // Flowing Melhfa headscarf trailing RIGHT (+x) over back shoulder
+              const mw = (14 + gustFactor * 16) * sc;
+              const mr = Math.sin(elapsed * 4.5) * 4 * sc;
+              ctx.beginPath();
+              ctx.moveTo(9 * sc, -2 * sc);
+              ctx.quadraticCurveTo(20 * sc + mw * 0.6, 10 * sc + mr * 0.4, 20 * sc + mw * 1.1, 32 * sc + mr);
+              ctx.quadraticCurveTo(6 * sc + mw * 0.4, 24 * sc, 2 * sc, 11 * sc);
+              ctx.closePath();
+              ctx.fill();
+            }
+
+            // Cold breath vapor puff drifting forward LEFT (-x) when temp < 12°C
+            if (scene.effects.frost && elapsed >= nextBreathTime) {
+              const bx = px - 10 * sc;
+              const by = groundY - bob - 88 * sc;
+              breathPuffs.push({ x: bx, y: by, vx: -18, vy: -14, r: 2.8 * sc, life: 0, maxLife: 1.5 });
+              nextBreathTime = elapsed + rand(2.0, 3.2);
+            }
+            ctx.restore();
+
+            // Articulated ribbed Navy Umbrella in rain with live bouncing splash sparks!
+            let umbrellaDomeWorld = null;
+            if (isRain) {
+              const uTilt = -windDir * 0.22 + Math.sin(elapsed * 2.8) * 0.06;
+              ctx.save();
+              ctx.translate(frontHandX, frontHandY);
+              ctx.rotate(uTilt);
+              ctx.strokeStyle = '#1e293b';
+              ctx.lineWidth = 2.8 * sc;
+              ctx.beginPath();
+              ctx.moveTo(0, 7 * sc);
+              ctx.lineTo(0, -50 * sc);
+              ctx.stroke();
+
+              const ug = ctx.createLinearGradient(-36 * sc, -50 * sc, 36 * sc, -50 * sc);
+              ug.addColorStop(0, '#0f2342');
+              ug.addColorStop(0.5, '#254a8a');
+              ug.addColorStop(1, '#0b1930');
+              ctx.fillStyle = ug;
+              ctx.beginPath();
+              ctx.arc(0, -35 * sc, 36 * sc, Math.PI, Math.PI * 2);
+              ctx.quadraticCurveTo(24 * sc, -43 * sc, 12 * sc, -35 * sc);
+              ctx.quadraticCurveTo(0, -43 * sc, -12 * sc, -35 * sc);
+              ctx.quadraticCurveTo(-24 * sc, -43 * sc, -36 * sc, -35 * sc);
+              ctx.closePath();
+              ctx.fill();
+              ctx.strokeStyle = 'rgba(186,230,253,0.52)';
+              ctx.lineWidth = 1.2 * sc;
+              ctx.stroke();
+              ctx.restore();
+
+              umbrellaDomeWorld = {
+                x: px + frontHandX + Math.sin(uTilt) * 50 * sc,
+                y: groundY - bob + frontHandY - Math.cos(uTilt) * 50 * sc,
+                r: 34 * sc,
+              };
+            }
+
+            ctx.restore();
+
+            return {
+              hand: {
+                x: px + ropeHandLocalX * Math.cos(forwardLean) - ropeHandLocalY * Math.sin(forwardLean),
+                y: groundY - bob + ropeHandLocalX * Math.sin(forwardLean) + ropeHandLocalY * Math.cos(forwardLean),
+              },
+              umbrellaDome: umbrellaDomeWorld,
+            };
+          }
+
+          function drawWeatherFx(dt, umbrellaDome, gustFactor) {
+            const windDir = scene.effects.windFromEast ? -1 : 1;
+
+            // Dust puffs behind feet & hooves
+            for (let i = dustPuffs.length - 1; i >= 0; i--) {
+              const p = dustPuffs[i];
+              p.x += p.vx * dt;
+              p.y += p.vy * dt;
+              p.r += 9 * dt;
+              p.life += dt;
+              const a = (1 - p.life / p.maxLife) * 0.28;
+              if (a <= 0) dustPuffs.splice(i, 1);
+              else {
+                ctx.fillStyle = 'rgba(244, 206, 150, ' + a.toFixed(3) + ')';
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+
+            // Cold breath puffs
+            for (let i = breathPuffs.length - 1; i >= 0; i--) {
+              const b = breathPuffs[i];
+              b.x += b.vx * dt;
+              b.y += b.vy * dt;
+              b.r += 4.5 * dt;
+              b.life += dt;
+              const a = (1 - b.life / b.maxLife) * 0.42;
+              if (a <= 0) breathPuffs.splice(i, 1);
+              else {
+                ctx.fillStyle = 'rgba(224, 242, 254, ' + a.toFixed(3) + ')';
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+
+            if (scene.key === 'dust_wind') {
+              // Sweeping translucent wind ribbons
+              ctx.save();
+              ctx.lineCap = 'round';
+              for (const r of ribbons) {
+                r.x += windDir * r.speed * gustFactor * dt;
+                if (windDir < 0 && r.x + r.len < -40) {
+                  r.x = width + rand(20, 120);
+                  r.y = rand(height * 0.14, height * 0.78);
+                } else if (windDir > 0 && r.x > width + 40) {
+                  r.x = -r.len - rand(20, 120);
+                  r.y = rand(height * 0.14, height * 0.78);
+                }
+                const rg = ctx.createLinearGradient(r.x, r.y, r.x + r.len, r.y);
+                rg.addColorStop(0, 'rgba(255,236,200,0)');
+                rg.addColorStop(0.5, 'rgba(255,230,185,' + r.alpha.toFixed(3) + ')');
+                rg.addColorStop(1, 'rgba(255,236,200,0)');
+                ctx.strokeStyle = rg;
+                ctx.lineWidth = r.width;
+                ctx.beginPath();
+                ctx.moveTo(r.x, r.y);
+                ctx.bezierCurveTo(
+                  r.x + r.len * 0.35,
+                  r.y + Math.sin(elapsed * 2.2 + r.phase) * r.amp,
+                  r.x + r.len * 0.65,
+                  r.y - Math.cos(elapsed * 1.9 + r.phase) * r.amp * 0.8,
+                  r.x + r.len,
+                  r.y
+                );
+                ctx.stroke();
+              }
+
+              // Soft drifting sand grains (fine organic dust specks instead of stiff rectangles)
+              for (const p of particles) {
+                p.x += windDir * p.vx * (0.7 + gustFactor * 0.5) * dt;
+                p.y += (p.vy + Math.sin(elapsed * 2.8 + p.phase) * 22) * dt;
+                if (windDir < 0 && p.x < -40) { p.x = width + rand(5, 45); p.y = rand(0, height); }
+                else if (windDir > 0 && p.x > width + 40) { p.x = -rand(5, 45); p.y = rand(0, height); }
+                if (p.y < -20) p.y = height + 10;
+                if (p.y > height + 20) p.y = -10;
+                ctx.fillStyle = p.warm ? 'rgba(255,222,162,' + p.alpha.toFixed(3) + ')' : 'rgba(255,244,218,' + (p.alpha * 0.85).toFixed(3) + ')';
+                ctx.beginPath();
+                ctx.ellipse(p.x, p.y, p.size * (1.2 + p.streak * 0.14), p.size * 0.62, 0.06 * windDir, 0, Math.PI * 2);
+                ctx.fill();
+              }
+              ctx.restore();
+            } else if (scene.key === 'rain') {
+              if (scene.effects.storm) {
+                if (elapsed >= nextLightningTime) {
+                  lightningAlpha = 0.45;
+                  nextLightningTime = elapsed + rand(4.5, 8.5);
+                }
+                if (lightningAlpha > 0.005) {
+                  ctx.fillStyle = 'rgba(224,242,254,' + lightningAlpha.toFixed(3) + ')';
+                  ctx.fillRect(0, 0, width, height);
+                  lightningAlpha *= Math.pow(0.05, dt);
+                }
+              }
+
+              ctx.save();
+              ctx.lineCap = 'round';
+              for (const p of particles) {
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                if (umbrellaDome && Math.hypot(p.x - umbrellaDome.x, p.y - (umbrellaDome.y - 6)) < umbrellaDome.r && p.y < umbrellaDome.y + 8) {
+                  umbrellaSparks.push({ x: p.x, y: p.y, vx: rand(-45, 45), vy: rand(-65, -25), life: 0, maxLife: 0.32 });
+                  p.x = rand(-20, width + 100);
+                  p.y = rand(-40, -10);
+                } else if (p.y > height + 20 || p.x < -60) {
+                  p.x = rand(-20, width + 100);
+                  p.y = rand(-40, -10);
+                }
+                ctx.strokeStyle = 'rgba(214,238,255,' + p.alpha.toFixed(3) + ')';
+                ctx.lineWidth = p.lw;
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y);
+                ctx.lineTo(p.x - p.vx * 0.036, p.y - p.len);
+                ctx.stroke();
+              }
+
+              // Bouncing splash sparks off umbrella dome
+              for (let i = umbrellaSparks.length - 1; i >= 0; i--) {
+                const sp = umbrellaSparks[i];
+                sp.x += sp.vx * dt;
+                sp.y += sp.vy * dt;
+                sp.vy += 220 * dt;
+                sp.life += dt;
+                const a = (1 - sp.life / sp.maxLife) * 0.78;
+                if (a <= 0) umbrellaSparks.splice(i, 1);
+                else {
+                  ctx.fillStyle = 'rgba(224,242,254,' + a.toFixed(3) + ')';
+                  ctx.beginPath();
+                  ctx.arc(sp.x, sp.y, 1.3, 0, Math.PI * 2);
+                  ctx.fill();
+                }
+              }
+
+              // Ground splash ripples
+              for (const rp of ripples) {
+                rp.r += 24 * dt;
+                if (rp.r >= rp.maxR) {
+                  rp.x = rand(width * 0.04, width * 0.96);
+                  rp.y = rand(height * 0.69, height * 0.82);
+                  rp.r = 1;
+                }
+                const life = 1 - rp.r / rp.maxR;
+                ctx.strokeStyle = 'rgba(224,242,254,' + (life * rp.alpha).toFixed(3) + ')';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.28, 0, 0, Math.PI * 2);
+                ctx.stroke();
+              }
+              ctx.restore();
+            } else {
+              // Sunlit motes
+              for (const m of motes) {
+                m.x += m.vx * dt;
+                m.y += (m.vy + Math.sin(elapsed * 1.4 + m.phase) * 5) * dt;
+                if (m.x > width + 10) m.x = -10;
+                if (m.y < -10) m.y = height + 10;
+                if (m.y > height + 10) m.y = -10;
+                const a = m.alpha * (0.65 + 0.35 * Math.sin(elapsed * 2 + m.phase));
+                ctx.fillStyle = 'rgba(255,248,224,' + a.toFixed(3) + ')';
+                ctx.beginPath();
+                ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
           }
 
           function renderFrame(dt) {
             if (!ctx || !scene) return;
             elapsed += dt;
+            const ws = slotMetrics ? safeNum(slotMetrics.windSpeed, 12) : 12;
+            const wg = slotMetrics ? safeNum(slotMetrics.windGusts, ws) : ws;
+            const gustFactor = Math.max(0.18, Math.min(1.6, (wg / 52) * (0.85 + 0.28 * Math.sin(elapsed * 1.6))));
+            const windDir = scene.effects.windFromEast ? -1 : 1;
+            const walkSpeed = scene.key === 'clear_night' ? 0 : scene.key === 'dust_wind' ? 3.8 : scene.key === 'hot_sun' ? 2.1 : 2.9;
+            walkPhase += dt * walkSpeed;
+
+            const pal = PALETTES[scene.key] || PALETTES.clear_day;
+            const isMob = width < 640;
+            const groundY = isMob ? height * 0.66 : height * 0.695;
+            const charScale = isMob ? 0.88 : 1.04;
+
             ctx.clearRect(0, 0, width, height);
+            drawSkyAndCelestial(pal, dt);
+            drawTerrain(pal, groundY);
 
-            if (scene.key === 'dust_wind') {
-              drawDustWind(dt);
-            } else if (scene.key === 'rain') {
-              drawRain(dt);
-            } else if (scene.key === 'cloudy') {
-              drawClouds(dt, false);
-              drawMotes(dt);
-            } else if (scene.key === 'clear_night') {
-              drawNight(dt);
+            // Guelmim iconic city entrance gate on the mid-horizon ridge!
+            if (isMob) {
+              drawGuelmimGate(width * 0.50, groundY - 24, 0.58, pal, scene.key === 'clear_night');
+              drawPalm(width * 0.08, groundY - 8, 0.78, 0.0, pal, windDir, gustFactor);
+              drawPalm(width * 0.93, groundY - 10, 0.68, 1.4, pal, windDir, gustFactor);
             } else {
-              drawSunRays(scene.key === 'hot_sun');
-              drawMotes(dt);
+              drawGuelmimGate(width * 0.73, groundY - 4, 0.86, pal, scene.key === 'clear_night');
+              drawPalm(width * 0.055, groundY - 10, 0.92, 0.0, pal, windDir, gustFactor);
+              drawPalm(width * 0.53, groundY - 16, 0.58, 1.6, pal, windDir, gustFactor);
+              drawPalm(width * 0.935, groundY - 12, 0.78, 2.8, pal, windDir, gustFactor);
             }
 
-            if (scene.effects.frost) {
-              drawClouds(dt, true);
+            // Clean separation between Sahrawi figure (left) and camel (right) with sagging catenary lead rope
+            const personX = isMob ? width * 0.20 : width * 0.135;
+            const camelX = isMob ? width * 0.74 : width * 0.405;
+
+            const halter = drawArticulatedCamel(camelX, groundY, charScale, pal, windDir, gustFactor, scene.key === 'clear_night', dt);
+            const person = drawSahrawiPerson(personX, groundY, charScale, windDir, gustFactor, dt);
+
+            // Live catenary leather lead rope connecting Sahrawi figure's hand -> camel halter!
+            if (halter && person && person.hand) {
+              const sag = 22 * charScale + Math.sin(walkPhase) * 4.5 * charScale;
+              ctx.save();
+              ctx.strokeStyle = scene.key === 'clear_night' ? '#94a3b8' : '#582918';
+              ctx.lineWidth = 2.1 * charScale;
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              ctx.moveTo(person.hand.x, person.hand.y);
+              ctx.quadraticCurveTo((person.hand.x + halter.x) / 2, Math.max(person.hand.y, halter.y) + sag, halter.x, halter.y);
+              ctx.stroke();
+              ctx.restore();
             }
+
+            drawWeatherFx(dt, person ? person.umbrellaDome : null, gustFactor);
           }
 
           function tick(ts) {
             if (!lastTime) lastTime = ts;
             const dt = Math.min(0.05, Math.max(0.001, (ts - lastTime) / 1000));
             lastTime = ts;
-            if (!document.hidden) {
-              renderFrame(dt);
-            }
+            if (!document.hidden) renderFrame(dt);
             rafId = requestAnimationFrame(tick);
           }
 
@@ -2230,14 +3645,11 @@
             }
           }
 
-          function setScene(nextScene) {
+          function setScene(nextScene, slot) {
             resize();
-            seedPools(nextScene);
-            if (prefersReducedMotion) {
-              renderFrame(0.016);
-            } else {
-              start();
-            }
+            seedPools(nextScene, slot);
+            if (prefersReducedMotion) renderFrame(0.016);
+            else start();
           }
 
           if (typeof ResizeObserver !== 'undefined' && el.decisionCard) {
@@ -2259,31 +3671,7 @@
           el.decisionCard.setAttribute('data-scene', scene.key);
           el.sceneScrim.style.background = scene.scrim;
           el.sceneAtmosphereLabel.textContent = scene.label;
-
-          const useWindMotion = scene.key === 'dust_wind' || scene.key === 'rain';
-          const motionClass = useWindMotion ? 'animate-scene-wind' : 'animate-scene-drift';
-
-          if (state.activeSceneKey !== scene.key) {
-            const nextLayer = state.activeImgLayer === 'A' ? el.sceneImgB : el.sceneImgA;
-            const prevLayer = state.activeImgLayer === 'A' ? el.sceneImgA : el.sceneImgB;
-
-            nextLayer.classList.remove('animate-scene-drift', 'animate-scene-wind');
-            nextLayer.classList.add(motionClass);
-            if (nextLayer.getAttribute('src') !== scene.image) {
-              nextLayer.setAttribute('src', scene.image);
-            }
-            nextLayer.classList.add('is-active');
-            prevLayer.classList.remove('is-active');
-
-            state.activeImgLayer = state.activeImgLayer === 'A' ? 'B' : 'A';
-            state.activeSceneKey = scene.key;
-          } else {
-            const activeLayer = state.activeImgLayer === 'A' ? el.sceneImgA : el.sceneImgB;
-            activeLayer.classList.remove('animate-scene-drift', 'animate-scene-wind');
-            activeLayer.classList.add(motionClass);
-          }
-
-          weatherFx.setScene(scene);
+          weatherFx.setScene(scene, slot);
         }
 
         function renderSelectedHour() {
@@ -2296,28 +3684,34 @@
           const aqiInfo = getAqiRating(slot.aqi);
           const uvInfo = getUvRating(slot.uv);
 
-          // Hero Decision Card semantic styling & full-frame desert scene
-          el.decisionCard.classList.remove('decision-go', 'decision-caution', 'decision-avoid');
+          // Hero Decision Card 4-level DGM Morocco vigilance styling
+          el.decisionCard.classList.remove('decision-go', 'decision-yellow', 'decision-caution', 'decision-avoid');
           el.decisionCard.classList.add('decision-' + result.decision.level);
 
           if (result.decision.level === 'go') {
-            el.decisionIconBox.className = 'w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/85 text-white flex items-center justify-center shrink-0';
+            el.decisionIconBox.className = 'w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-500/90 text-white flex items-center justify-center shrink-0';
             el.decisionIconBox.innerHTML = SVG_ICONS.go;
             el.decisionLevelLabel.className = 'block text-[11px] font-bold leading-tight text-emerald-200';
             el.aqBadgeText.className = 'text-xs font-bold text-emerald-700';
-            el.aqBadgeText.textContent = slot.pm10 < 50 ? 'هواء نقي' : 'جيد';
-          } else if (result.decision.level === 'caution') {
-            el.decisionIconBox.className = 'w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-500/90 text-white flex items-center justify-center shrink-0';
+            el.aqBadgeText.textContent = 'أخضر · صافي';
+          } else if (result.decision.level === 'yellow') {
+            el.decisionIconBox.className = 'w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-yellow-400 text-slate-900 flex items-center justify-center shrink-0';
             el.decisionIconBox.innerHTML = SVG_ICONS.caution;
-            el.decisionLevelLabel.className = 'block text-[11px] font-bold leading-tight text-amber-200';
-            el.aqBadgeText.className = 'text-xs font-bold text-amber-700';
-            el.aqBadgeText.textContent = slot.pm10 >= 50 ? 'غبار متوسط' : 'تنبيه رياح';
+            el.decisionLevelLabel.className = 'block text-[11px] font-bold leading-tight text-yellow-200';
+            el.aqBadgeText.className = 'text-xs font-bold text-yellow-700';
+            el.aqBadgeText.textContent = slot.pm10 >= 100 ? 'أصفر · غبار صحراوي' : 'أصفر · رياح محلية';
+          } else if (result.decision.level === 'caution') {
+            el.decisionIconBox.className = 'w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-orange-500/95 text-white flex items-center justify-center shrink-0';
+            el.decisionIconBox.innerHTML = SVG_ICONS.caution;
+            el.decisionLevelLabel.className = 'block text-[11px] font-bold leading-tight text-orange-200';
+            el.aqBadgeText.className = 'text-xs font-bold text-orange-700';
+            el.aqBadgeText.textContent = slot.pm10 >= 500 ? 'برتقالي · غبار كثيف' : 'برتقالي · رياح قوية';
           } else {
-            el.decisionIconBox.className = 'w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-red-600/90 text-white flex items-center justify-center shrink-0';
+            el.decisionIconBox.className = 'w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-red-600/95 text-white flex items-center justify-center shrink-0';
             el.decisionIconBox.innerHTML = SVG_ICONS.avoid;
             el.decisionLevelLabel.className = 'block text-[11px] font-bold leading-tight text-red-200';
             el.aqBadgeText.className = 'text-xs font-bold text-red-700';
-            el.aqBadgeText.textContent = slot.pm10 > 100 ? 'غبار كثيف' : 'رياح قوية';
+            el.aqBadgeText.textContent = slot.pm10 >= 900 ? 'أحمر · عاصفة غبار' : 'أحمر · رياح قصوى';
           }
 
           const selectedLabel = formatSelectedLabel(slot);
@@ -2387,7 +3781,7 @@
 
           // Detailed Air Quality card
           el.metricPm10Val.textContent = Math.round(slot.pm10);
-          const pm10Pct = Math.min(100, Math.max(0, (slot.pm10 / 160) * 100));
+          const pm10Pct = Math.min(100, Math.max(0, (slot.pm10 / 1000) * 100));
           el.pm10Marker.style.right = pm10Pct + '%';
           el.metricPm25Val.textContent = slot.pm25.toFixed(1);
           el.metricAqiVal.textContent = Math.round(slot.aqi);
