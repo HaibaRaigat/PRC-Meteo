@@ -32,7 +32,11 @@ test('Guelmim coordinates and timezone are fixed correctly', () => {
   assert.equal(GUELMIM_CONFIG.timezone, 'Africa/Casablanca');
   assert.ok(GUELMIM_CONFIG.weatherUrl.includes('latitude=28.9870'));
   assert.ok(GUELMIM_CONFIG.weatherUrl.includes('longitude=-10.0574'));
+  assert.equal(GUELMIM_CONFIG.model, 'ecmwf_ifs');
+  assert.ok(GUELMIM_CONFIG.weatherUrl.includes('models=ecmwf_ifs'));
+  assert.ok(GUELMIM_CONFIG.weatherUrl.includes('wind_speed_unit=kmh'));
   assert.ok(GUELMIM_CONFIG.weatherUrl.includes('cloud_cover'));
+  assert.ok(GUELMIM_CONFIG.airQualityUrl.includes('uv_index'));
   assert.ok(GUELMIM_CONFIG.weatherUrl.includes('daily=sunrise,sunset'));
   assert.ok(GUELMIM_CONFIG.airQualityUrl.includes('Africa%2FCasablanca'));
 });
@@ -281,4 +285,85 @@ test('computeCelestialState tracks sun position across all times of day and gate
   assert.equal(nightCloudyScene.celestial.isDark, true);
   assert.equal(nightCloudyScene.celestial.starVisibility, 0);
   assert.equal(nightCloudyScene.label, 'ليل غائم فوق كلميم');
+});
+
+test('Decision reason separates sustained wind from intermittent gusts and dust scene avoids false alarm on mild gusts', () => {
+  const calmSustainedMildGust = evaluateGuelmimDecision({
+    temp: 20,
+    pm10: 25,
+    windSpeed: 19,
+    windGusts: 48,
+    uv: 2,
+    precipProb: 0,
+    isDay: true,
+  });
+  assert.equal(calmSustainedMildGust.decision.level, 'yellow');
+  assert.ok(calmSustainedMildGust.decision.reason.includes('19'));
+  assert.ok(calmSustainedMildGust.decision.reason.includes('48'));
+  assert.ok(calmSustainedMildGust.decision.reason.includes('متقطعة'));
+
+  const calmWith37Gust = selectWeatherScene({
+    temp: 18,
+    pm10: 25,
+    windSpeed: 21,
+    windGusts: 37,
+    precipProb: 0,
+    weatherCode: 0,
+    isDay: false,
+  });
+  assert.equal(calmWith37Gust.key, 'clear_night');
+});
+
+test('mergeOpenMeteoData anchors nowIndex to Open-Meteo current.time and backfills null ECMWF uv_index from air-quality API', () => {
+  const times: string[] = [];
+  for (let d = 24; d <= 25; d++) {
+    for (let h = 0; h < 24; h++) {
+      times.push(`2026-12-${d}T${String(h).padStart(2, '0')}:00`);
+    }
+  }
+  const weatherJson = {
+    current: {
+      time: '2026-12-24T19:15',
+      temperature_2m: 17.5,
+      wind_speed_10m: 21.3,
+      wind_gusts_10m: 37.4,
+      uv_index: null,
+      is_day: 0,
+    },
+    hourly: {
+      time: times,
+      temperature_2m: times.map(() => 18),
+      wind_speed_10m: times.map(() => 15),
+      wind_gusts_10m: times.map(() => 25),
+      uv_index: times.map(() => null),
+      precipitation_probability: times.map(() => 0),
+      weather_code: times.map(() => 0),
+      is_day: times.map(() => 0),
+    },
+  };
+  const aqJson = {
+    current: { time: '2026-12-24T19:00', pm10: 60, pm2_5: 18, us_aqi: 70, dust: 40, uv_index: 0.4 },
+    hourly: {
+      time: times,
+      pm10: times.map(() => 50),
+      pm2_5: times.map(() => 15),
+      us_aqi: times.map(() => 60),
+      dust: times.map(() => 30),
+      uv_index: times.map((_, i) => (i === 12 ? 4.2 : 0)),
+    },
+  };
+
+  // Deliberately pass a mismatched client clock hour to verify current.time takes precedence
+  const merged = mergeOpenMeteoData(weatherJson, aqJson, '2026-12-24T16:00');
+  assert.equal(merged.nowIndex, 19);
+  assert.equal(merged.meta.nowMatchedBy, 'current');
+  assert.equal(merged.meta.currentTime, '2026-12-24T19:15');
+  assert.equal(merged.meta.weatherModel, 'ecmwf_ifs');
+  assert.equal(merged.hourly[19].uv, 0.4);
+  assert.equal(merged.hourly[12].uv, 4.2);
+
+  // If neither current.time nor client clock matches exactly, fall back to closest timestamp instead of index 0
+  const closest = mergeOpenMeteoData({ ...weatherJson, current: undefined }, aqJson, '2026-12-24T19:30');
+  assert.equal(closest.nowIndex, 19);
+  assert.equal(closest.meta.nowMatchedBy, 'closest');
 });

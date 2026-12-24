@@ -402,7 +402,7 @@
 
         <div class="flex items-center gap-3 sm:gap-4 shrink-0">
           <div id="lastUpdatedWrap" class="hidden sm:flex flex-col items-end leading-tight text-right">
-            <span class="text-[11px] font-medium text-slate-500">آخر تحديث مباشر</span>
+            <span id="dataSourceLabelDesktop" class="text-[11px] font-medium text-slate-500">آخر تحديث مباشر</span>
             <span id="lastUpdatedDesktop" class="text-xs font-semibold text-slate-700 tabular">—</span>
           </div>
           <button
@@ -423,9 +423,9 @@
 
     <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 pb-10">
       <!-- Mobile live timestamp row -->
-      <div id="lastUpdatedMobileRow" class="sm:hidden flex items-center justify-between text-xs text-slate-500 mb-3 px-1">
-        <span>كلميم، المغرب</span>
-        <span class="tabular" id="lastUpdatedMobile">جاري التحميل...</span>
+      <div id="lastUpdatedMobileRow" class="sm:hidden flex items-center justify-between gap-2 text-xs text-slate-500 mb-3 px-1">
+        <span id="dataSourceLabelMobile" class="truncate">كلميم، المغرب</span>
+        <span class="tabular shrink-0" id="lastUpdatedMobile">جاري التحميل...</span>
       </div>
 
       <!-- OFFICIAL NANOSATELLITE MISSION BANNER -->
@@ -668,7 +668,7 @@
               </div>
             </div>
 
-            <!-- Wind Layer Notice (shown only when windSpeed > 25 km/h) -->
+            <!-- Wind Layer Notice (shown only when windSpeed > 30 km/h) -->
             <div id="windLayerNotice" class="hidden rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 flex items-start gap-3">
               <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -682,7 +682,7 @@
               </p>
             </div>
 
-            <!-- Calm Comfort Note (shown when windSpeed <= 25 km/h) -->
+            <!-- Calm Comfort Note (shown when windSpeed <= 30 km/h) -->
             <div id="calmLayerNote" class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
               <span>توجيه الرياح</span>
               <span id="clothingWindNote" class="font-semibold text-slate-700">الرياح هادئة، لا حاجة لواقي رياح</span>
@@ -964,10 +964,12 @@
         latitude: 28.9870,
         longitude: -10.0574,
         timezone: 'Africa/Casablanca',
+        model: 'ecmwf_ifs',
+        modelLabel: 'ECMWF IFS 9 كم',
         weatherUrl:
-          'https://api.open-meteo.com/v1/forecast?latitude=28.9870&longitude=-10.0574&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code,uv_index,is_day,precipitation,cloud_cover&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,uv_index,precipitation_probability,weather_code,is_day,cloud_cover&daily=sunrise,sunset&timezone=Africa%2FCasablanca&forecast_days=3',
+          'https://api.open-meteo.com/v1/forecast?latitude=28.9870&longitude=-10.0574&models=ecmwf_ifs&wind_speed_unit=kmh&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code,uv_index,is_day,precipitation,cloud_cover&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,uv_index,precipitation_probability,weather_code,is_day,cloud_cover&daily=sunrise,sunset&timezone=Africa%2FCasablanca&forecast_days=3',
         airQualityUrl:
-          'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=28.9870&longitude=-10.0574&current=pm10,pm2_5,us_aqi,european_aqi,dust&hourly=pm10,pm2_5,us_aqi,european_aqi,dust&timezone=Africa%2FCasablanca&forecast_days=3',
+          'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=28.9870&longitude=-10.0574&current=pm10,pm2_5,us_aqi,european_aqi,dust,uv_index&hourly=pm10,pm2_5,us_aqi,european_aqi,dust,uv_index&timezone=Africa%2FCasablanca&forecast_days=3',
       };
 
       function safeNum(val, fallback) {
@@ -1007,9 +1009,11 @@
             reasons.push('عاصفة غبار شديدة جداً \u2066(PM10:\u00a0' + Math.round(pm10) + '\u00a0µg/m³)\u2069');
           }
           if (windGusts >= 100) {
-            reasons.push('هبات رياح استثنائية (' + Math.round(windGusts) + '\u00a0كم/س)');
+            reasons.push(
+              'رياح مستمرة (' + Math.round(windSpeed) + '\u00a0كم/س) مع هبات استثنائية تصل إلى ' + Math.round(windGusts) + '\u00a0كم/س'
+            );
           } else if (windSpeed >= 75) {
-            reasons.push('رياح عاصفية قوية (' + Math.round(windSpeed) + '\u00a0كم/س)');
+            reasons.push('رياح مستمرة عاصفية قوية (' + Math.round(windSpeed) + '\u00a0كم/س)');
           }
         } else if (windGusts >= 80 || windSpeed >= 55 || pm10 >= 500) {
           level = 'caution';
@@ -1020,9 +1024,11 @@
             reasons.push('غبار صحراوي كثيف \u2066(PM10:\u00a0' + Math.round(pm10) + '\u00a0µg/m³)\u2069');
           }
           if (windGusts >= 80) {
-            reasons.push('هبات رياح قوية (' + Math.round(windGusts) + '\u00a0كم/س)');
+            reasons.push(
+              'رياح مستمرة (' + Math.round(windSpeed) + '\u00a0كم/س) مع هبات قوية تصل إلى ' + Math.round(windGusts) + '\u00a0كم/س'
+            );
           } else if (windSpeed >= 55) {
-            reasons.push('رياح قوية (' + Math.round(windSpeed) + '\u00a0كم/س)');
+            reasons.push('رياح مستمرة قوية (' + Math.round(windSpeed) + '\u00a0كم/س)');
           }
         } else if (windGusts >= 45 || windSpeed >= 30 || pm10 >= 100) {
           level = 'yellow';
@@ -1030,9 +1036,13 @@
           title = 'اخرج مع الانتباه';
           shortLabel = 'أصفر · يقظة صفراء';
           if (windGusts >= 45) {
-            reasons.push('هبات رياح نشطة/قوية محلياً (' + Math.round(windGusts) + '\u00a0كم/س)');
+            const windAdj = windSpeed >= 30 ? 'نشطة' : 'معتدلة';
+            const gustAdj = windSpeed >= 30 ? 'هبات تصل إلى ' : 'هبات متقطعة تصل إلى ';
+            reasons.push(
+              'رياح مستمرة ' + windAdj + ' (' + Math.round(windSpeed) + '\u00a0كم/س) مع ' + gustAdj + Math.round(windGusts) + '\u00a0كم/س'
+            );
           } else if (windSpeed >= 30) {
-            reasons.push('رياح نشطة (' + Math.round(windSpeed) + '\u00a0كم/س)');
+            reasons.push('رياح مستمرة نشطة (' + Math.round(windSpeed) + '\u00a0كم/س)');
           }
           if (pm10 >= 100) {
             reasons.push('غبار صحراوي/شركي \u2066(PM10:\u00a0' + Math.round(pm10) + '\u00a0µg/m³)\u2069');
@@ -1416,7 +1426,7 @@
           precipProb > 50;
         const isDustWind =
           pm10 >= 50 ||
-          windGusts >= 28 ||
+          windGusts >= 45 ||
           windSpeed >= 25 ||
           weatherCode === 45 ||
           weatherCode === 48;
@@ -1526,7 +1536,10 @@
             windSpeed: safeNum(wh.wind_speed_10m && wh.wind_speed_10m[i], 0),
             windGusts: safeNum(wh.wind_gusts_10m && wh.wind_gusts_10m[i], safeNum(wh.wind_speed_10m && wh.wind_speed_10m[i], 0)),
             windDirection: safeNum(wh.wind_direction_10m && wh.wind_direction_10m[i], 0),
-            uv: safeNum(wh.uv_index && wh.uv_index[i], 0),
+            uv: safeNum(
+              wh.uv_index && wh.uv_index[i],
+              aqIdx >= 0 ? safeNum(aqh.uv_index && aqh.uv_index[aqIdx], 0) : 0
+            ),
             precipProb: pProb,
             weatherCode: wCode,
             isDay: isDayVal,
@@ -1537,14 +1550,65 @@
           };
         });
 
-        let nowIndex = hourly.findIndex((h) => h.time === nowIsoHour);
+        const wc = weatherJson && weatherJson.current;
+        const aqc = aqJson && aqJson.current;
+
+        // Anchor "now" to Open-Meteo current.time first (already in Africa/Casablanca), then client clock
+        const apiNowHourKey =
+          wc && typeof wc.time === 'string' && wc.time.length >= 13
+            ? wc.time.slice(0, 13) + ':00'
+            : null;
+
+        let nowIndex = -1;
+        let nowMatchedBy = 'fallback';
+        if (apiNowHourKey) {
+          nowIndex = hourly.findIndex((h) => h.time === apiNowHourKey);
+          if (nowIndex >= 0) nowMatchedBy = 'current';
+        }
+        if (nowIndex < 0 && nowIsoHour) {
+          nowIndex = hourly.findIndex((h) => h.time === nowIsoHour);
+          if (nowIndex >= 0) nowMatchedBy = 'clock';
+        }
+        if (nowIndex < 0 && hourly.length) {
+          const targetKey = apiNowHourKey || nowIsoHour || '';
+          const targetMatch = targetKey.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2})/);
+          if (targetMatch) {
+            const targetStamp =
+              parseInt(targetMatch[1], 10) * 1000000 +
+              parseInt(targetMatch[2], 10) * 10000 +
+              parseInt(targetMatch[3], 10) * 100 +
+              parseInt(targetMatch[4], 10);
+            let bestIdx = 0;
+            let bestDiff = Infinity;
+            for (let i = 0; i < hourly.length; i++) {
+              const m = hourly[i].time.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2})/);
+              if (!m) continue;
+              const stamp =
+                parseInt(m[1], 10) * 1000000 +
+                parseInt(m[2], 10) * 10000 +
+                parseInt(m[3], 10) * 100 +
+                parseInt(m[4], 10);
+              const diff = Math.abs(stamp - targetStamp);
+              if (diff < bestDiff) {
+                bestDiff = diff;
+                bestIdx = i;
+              }
+            }
+            nowIndex = bestIdx;
+            nowMatchedBy = 'closest';
+          } else {
+            nowIndex = 0;
+          }
+        }
         if (nowIndex < 0) nowIndex = 0;
 
         // Blend real-time "current" observations into the "now" slot when available
-        const wc = weatherJson && weatherJson.current;
-        const aqc = aqJson && aqJson.current;
         if (hourly[nowIndex] && (wc || aqc)) {
           const base = hourly[nowIndex];
+          const resolvedUv = safeNum(
+            wc && wc.uv_index,
+            safeNum(aqc && aqc.uv_index, base.uv)
+          );
           hourly[nowIndex] = {
             ...base,
             temp: wc ? safeNum(wc.temperature_2m, base.temp) : base.temp,
@@ -1553,7 +1617,7 @@
             windSpeed: wc ? safeNum(wc.wind_speed_10m, base.windSpeed) : base.windSpeed,
             windGusts: wc ? safeNum(wc.wind_gusts_10m, base.windGusts) : base.windGusts,
             windDirection: wc ? safeNum(wc.wind_direction_10m, base.windDirection) : base.windDirection,
-            uv: wc ? safeNum(wc.uv_index, base.uv) : base.uv,
+            uv: resolvedUv,
             weatherCode: wc ? safeNum(wc.weather_code, base.weatherCode) : base.weatherCode,
             cloudCover: wc && wc.cloud_cover !== undefined ? Math.max(0, Math.min(100, safeNum(wc.cloud_cover, base.cloudCover))) : base.cloudCover,
             isDay: wc && wc.is_day !== undefined ? wc.is_day === 1 : base.isDay,
@@ -1571,7 +1635,20 @@
           tomorrow14: Math.min(38, Math.max(0, hourly.length - 1)),
         };
 
-        return { hourly, nowIndex, presets };
+        const meta = {
+          currentTime:
+            wc && typeof wc.time === 'string'
+              ? wc.time
+              : hourly[nowIndex]
+                ? hourly[nowIndex].time
+                : null,
+          aqCurrentTime: aqc && typeof aqc.time === 'string' ? aqc.time : null,
+          weatherModel: GUELMIM_CONFIG.model,
+          weatherModelLabel: GUELMIM_CONFIG.modelLabel,
+          nowMatchedBy,
+        };
+
+        return { hourly, nowIndex, presets, meta };
       }
 
       if (typeof module !== 'undefined' && module.exports) {
@@ -1629,6 +1706,7 @@
           presets: { now: 0, today17: 17, tomorrow08: 32, tomorrow14: 38 },
           chartMetric: 'pm10',
           lastUpdated: null,
+          dataMeta: null,
           isLoading: false,
           activeSceneKey: null,
           activeImgLayer: 'A',
@@ -1645,6 +1723,8 @@
           retryBtn: document.getElementById('retryBtn'),
           inlineRetryBtn: document.getElementById('inlineRetryBtn'),
           lastUpdatedWrap: document.getElementById('lastUpdatedWrap'),
+          dataSourceLabelDesktop: document.getElementById('dataSourceLabelDesktop'),
+          dataSourceLabelMobile: document.getElementById('dataSourceLabelMobile'),
           lastUpdatedDesktop: document.getElementById('lastUpdatedDesktop'),
           lastUpdatedMobile: document.getElementById('lastUpdatedMobile'),
           decisionCard: document.getElementById('decisionCard'),
@@ -4254,6 +4334,7 @@
             state.hourly = merged.hourly;
             state.nowIndex = merged.nowIndex;
             state.presets = merged.presets;
+            state.dataMeta = merged.meta || null;
             state.lastUpdated = new Date();
 
             if (!isManualRefresh) {
@@ -4262,9 +4343,25 @@
               state.selectedIndex = Math.max(0, Math.min(merged.hourly.length - 1, state.selectedIndex));
             }
 
-            const formattedTime = formatLiveUpdateTime(state.lastUpdated);
-            el.lastUpdatedDesktop.textContent = formattedTime;
-            el.lastUpdatedMobile.textContent = 'تحديث: ' + formattedTime;
+            const formattedFetchTime = formatLiveUpdateTime(state.lastUpdated);
+            const apiObsTime =
+              merged.meta && typeof merged.meta.currentTime === 'string' && merged.meta.currentTime.length >= 16
+                ? merged.meta.currentTime.slice(11, 16)
+                : null;
+            const modelTag = (merged.meta && merged.meta.weatherModelLabel) || GUELMIM_CONFIG.modelLabel;
+            if (el.dataSourceLabelDesktop) {
+              el.dataSourceLabelDesktop.textContent = 'نموذج ' + modelTag + (apiObsTime ? ' · قراءة ' + apiObsTime : '');
+            }
+            if (el.dataSourceLabelMobile) {
+              el.dataSourceLabelMobile.textContent = 'كلميم · ' + modelTag;
+            }
+            el.lastUpdatedDesktop.textContent = formattedFetchTime;
+            el.lastUpdatedDesktop.title = apiObsTime
+              ? 'وقت القراءة من Open-Meteo (' + modelTag + '): ' + merged.meta.currentTime + ' | وقت الجلب: ' + formattedFetchTime
+              : formattedFetchTime;
+            el.lastUpdatedMobile.textContent = apiObsTime
+              ? 'قراءة ' + apiObsTime + ' · تحديث ' + formattedFetchTime
+              : 'تحديث: ' + formattedFetchTime;
 
             el.loadingState.classList.add('hidden');
             el.errorState.classList.add('hidden');
