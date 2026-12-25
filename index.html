@@ -795,6 +795,17 @@
               aria-hidden="true"
             ></canvas>
 
+            <!-- Discreet character switcher (auto-alternates by hour; tap to preview Woman in Melhfa / Man in Daraa) -->
+            <button
+              id="heroCharacterToggleBtn"
+              type="button"
+              title="تبديل الشخصية: رجل صحراوي / امرأة بالملحفة"
+              aria-label="تبديل الشخصية الصحراوية"
+              class="absolute top-3 left-3 z-20 rounded-full bg-slate-900/45 hover:bg-slate-900/65 backdrop-blur-md border border-white/25 px-2.5 py-1 text-[11px] font-bold text-white/95 transition"
+            >
+              تبديل: تلقائي
+            </button>
+
             <!-- Layer 3: Measured RTL contrast scrim (keeps right two-thirds crisp, leaves camel & Sahrawi figure vivid on left) -->
             <div
               id="sceneScrim"
@@ -3785,33 +3796,82 @@
               shootingStar = null;
             }
 
-            // Dynamic crescent moon along its real sunset->sunrise arc (dimmed by clouds/dust/rain)
+            // Photorealistic luminous Moon along its real sunset->sunrise arc (earthshine + lunar maria craters + corona)
             if (cel.moonVisibility > 0.04) {
               const mx = isMob ? width * (0.18 + (cel.moonPos.xNorm - 0.14) * 0.85) : width * cel.moonPos.xNorm;
-              const my = isMob ? height * (0.30 + (cel.moonPos.yNorm - 0.18) * 0.55) : height * cel.moonPos.yNorm;
-              const pulse = 0.88 + 0.12 * Math.sin(elapsed * 1.15);
+              const my = isMob ? height * (0.28 + (cel.moonPos.yNorm - 0.18) * 0.55) : height * cel.moonPos.yNorm;
+              const pulse = 0.90 + 0.10 * Math.sin(elapsed * 0.9);
               const mv = cel.moonVisibility;
+              const mr = isMob ? 20 : 25;
 
-              const halo = ctx.createRadialGradient(mx, my, 8, mx, my, 92);
-              halo.addColorStop(0, 'rgba(224,242,254,' + (0.34 * pulse * mv).toFixed(3) + ')');
-              halo.addColorStop(0.5, 'rgba(147,197,253,' + (0.12 * pulse * mv).toFixed(3) + ')');
-              halo.addColorStop(1, 'rgba(147,197,253,0)');
-              ctx.fillStyle = halo;
+              // Outer atmospheric twilight halo
+              const haloOuter = ctx.createRadialGradient(mx, my, mr * 0.5, mx, my, mr * 4.6);
+              haloOuter.addColorStop(0, 'rgba(219, 234, 254, ' + (0.34 * pulse * mv).toFixed(3) + ')');
+              haloOuter.addColorStop(0.28, 'rgba(147, 197, 253, ' + (0.15 * pulse * mv).toFixed(3) + ')');
+              haloOuter.addColorStop(0.65, 'rgba(96, 165, 250, ' + (0.05 * mv).toFixed(3) + ')');
+              haloOuter.addColorStop(1, 'rgba(96, 165, 250, 0)');
+              ctx.fillStyle = haloOuter;
               ctx.beginPath();
-              ctx.arc(mx, my, 92, 0, Math.PI * 2);
+              ctx.arc(mx, my, mr * 4.6, 0, Math.PI * 2);
               ctx.fill();
 
-              // True translucent-free crescent moon path
               ctx.save();
               ctx.globalAlpha = mv;
               ctx.translate(mx, my);
-              ctx.rotate(-0.42);
-              ctx.fillStyle = '#f8fafc';
+              ctx.rotate(-0.34);
+
+              // Clip to full lunar sphere so earthshine & craters stay razor crisp
               ctx.beginPath();
-              ctx.arc(0, 0, 21, Math.PI * 0.5, Math.PI * 1.5, false);
-              ctx.bezierCurveTo(-10, -10, -10, 10, 0, 21);
+              ctx.arc(0, 0, mr, 0, Math.PI * 2);
+              ctx.clip();
+
+              // Cool earthshine shadowed face (subtle blue-slate sphere instead of hollow void)
+              const earthGrad = ctx.createRadialGradient(-mr * 0.35, -mr * 0.2, mr * 0.1, 0, 0, mr);
+              earthGrad.addColorStop(0, '#2e4568');
+              earthGrad.addColorStop(0.7, '#1b2c47');
+              earthGrad.addColorStop(1, '#101d33');
+              ctx.fillStyle = earthGrad;
+              ctx.fillRect(-mr, -mr, mr * 2, mr * 2);
+
+              // Illuminated crescent side (luminous warm ivory-silver sphere gradient)
+              ctx.save();
+              ctx.beginPath();
+              ctx.arc(0, 0, mr, Math.PI * 0.5, Math.PI * 1.5, false);
+              ctx.bezierCurveTo(-mr * 0.32, -mr * 0.45, -mr * 0.32, mr * 0.45, 0, mr);
               ctx.closePath();
-              ctx.fill();
+              ctx.clip();
+
+              const litGrad = ctx.createRadialGradient(-mr * 0.45, -mr * 0.28, mr * 0.12, -mr * 0.15, 0, mr * 1.15);
+              litGrad.addColorStop(0, '#fffef9');
+              litGrad.addColorStop(0.55, '#eef3f9');
+              litGrad.addColorStop(0.88, '#c7d5e8');
+              litGrad.addColorStop(1, '#8ea6c7');
+              ctx.fillStyle = litGrad;
+              ctx.fillRect(-mr, -mr, mr * 2, mr * 2);
+
+              // Realistic subtle lunar maria (dark basaltic seas) & crater shading
+              ctx.fillStyle = 'rgba(116, 134, 158, 0.28)';
+              ctx.beginPath(); ctx.ellipse(-mr * 0.55, -mr * 0.26, mr * 0.26, mr * 0.18, 0.35, 0, Math.PI * 2); ctx.fill();
+              ctx.beginPath(); ctx.ellipse(-mr * 0.42, mr * 0.22, mr * 0.22, mr * 0.16, -0.25, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = 'rgba(100, 116, 139, 0.22)';
+              ctx.beginPath(); ctx.ellipse(-mr * 0.72, mr * 0.06, mr * 0.13, mr * 0.11, 0.1, 0, Math.PI * 2); ctx.fill();
+              ctx.beginPath(); ctx.arc(-mr * 0.58, -mr * 0.48, mr * 0.08, 0, Math.PI * 2); ctx.fill();
+              ctx.beginPath(); ctx.arc(-mr * 0.44, mr * 0.46, mr * 0.09, 0, Math.PI * 2); ctx.fill();
+
+              // Crisp bright crater rim highlights
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+              ctx.lineWidth = 0.7;
+              ctx.beginPath(); ctx.arc(-mr * 0.62, -mr * 0.06, mr * 0.07, Math.PI * 0.8, Math.PI * 1.9); ctx.stroke();
+              ctx.beginPath(); ctx.arc(-mr * 0.50, mr * 0.30, mr * 0.055, Math.PI * 0.8, Math.PI * 1.9); ctx.stroke();
+              ctx.restore();
+
+              // Delicate limb rim highlight along lit crescent outer arc
+              ctx.strokeStyle = 'rgba(255, 254, 245, 0.72)';
+              ctx.lineWidth = 1.25;
+              ctx.beginPath();
+              ctx.arc(0, 0, mr - 0.6, Math.PI * 0.52, Math.PI * 1.48, false);
+              ctx.stroke();
+
               ctx.restore();
             }
 
@@ -4014,81 +4074,185 @@
           }
 
           function drawTerrain(pal, baseLineY) {
-            // Far Anti-Atlas flat-topped tabular mesas with sunlit left face gradient
-            const mFarGrad = ctx.createLinearGradient(0, baseLineY - 98, 0, baseLineY);
-            mFarGrad.addColorStop(0, pal.mesaFarLit);
-            mFarGrad.addColorStop(0.55, pal.mesaFar);
-            mFarGrad.addColorStop(1, pal.mesaFar);
-            ctx.fillStyle = mFarGrad;
+            const cel = scene.celestial || { isDark: scene.key === 'clear_night' };
+            const isDark = Boolean(cel.isDark);
+            const isRain = scene.key === 'rain';
+            const isDust = scene.key === 'dust_wind';
+
+            // Authentic Guelmim Anti-Atlas mountains (جبل تيرت / جبال باب الصحراء) — smooth rounded earthy taupe domes
+            const mtBaseLit = isDark ? '#2a3548' : isRain ? '#4d5d6b' : isDust ? '#946e4b' : '#967c68';
+            const mtBaseMid = isDark ? '#1d2738' : isRain ? '#394654' : isDust ? '#7c5a3d' : '#7a6454';
+            const mtBaseDark = isDark ? '#121a28' : isRain ? '#2a3440' : isDust ? '#5e422b' : '#5c4b3e';
+
+            // Far distant rounded mountain ridge (subtle atmospheric depth)
+            const farRidgeGrad = ctx.createLinearGradient(0, baseLineY - 135, 0, baseLineY - 10);
+            farRidgeGrad.addColorStop(0, isDark ? '#23314a' : isRain ? '#5b6f80' : '#a69282');
+            farRidgeGrad.addColorStop(1, mtBaseMid);
+            ctx.fillStyle = farRidgeGrad;
             ctx.beginPath();
             ctx.moveTo(0, height);
-            ctx.lineTo(0, baseLineY - 72);
-            ctx.lineTo(width * 0.08, baseLineY - 96);
-            ctx.lineTo(width * 0.25, baseLineY - 95);
-            ctx.lineTo(width * 0.32, baseLineY - 68);
-            ctx.lineTo(width * 0.43, baseLineY - 62);
-            ctx.lineTo(width * 0.51, baseLineY - 92);
-            ctx.lineTo(width * 0.68, baseLineY - 90);
-            ctx.lineTo(width * 0.75, baseLineY - 58);
-            ctx.lineTo(width * 0.87, baseLineY - 82);
-            ctx.lineTo(width, baseLineY - 76);
+            ctx.lineTo(0, baseLineY - 76);
+            ctx.bezierCurveTo(width * 0.12, baseLineY - 118, width * 0.25, baseLineY - 108, width * 0.34, baseLineY - 82);
+            ctx.bezierCurveTo(width * 0.44, baseLineY - 106, width * 0.56, baseLineY - 132, width * 0.69, baseLineY - 110);
+            ctx.bezierCurveTo(width * 0.80, baseLineY - 86, width * 0.90, baseLineY - 122, width, baseLineY - 104);
             ctx.lineTo(width, height);
             ctx.closePath();
             ctx.fill();
 
-            // Atmospheric valley haze separating far & mid Anti-Atlas ridges
-            const hazeGrad = ctx.createLinearGradient(0, baseLineY - 88, 0, baseLineY - 26);
+            // Soft atmospheric valley haze separating far ridge from main Tayert mountain
+            const hazeGrad = ctx.createLinearGradient(0, baseLineY - 115, 0, baseLineY - 38);
             hazeGrad.addColorStop(0, 'rgba(255,255,255,0)');
             hazeGrad.addColorStop(0.65, pal.haze);
             hazeGrad.addColorStop(1, 'rgba(255,255,255,0)');
             ctx.fillStyle = hazeGrad;
-            ctx.fillRect(0, baseLineY - 88, width, 62);
+            ctx.fillRect(0, baseLineY - 115, width, 77);
 
-            // Mid closer Anti-Atlas mesas & ridges
-            const mMidGrad = ctx.createLinearGradient(0, baseLineY - 68, 0, baseLineY);
-            mMidGrad.addColorStop(0, pal.mesaMidLit);
-            mMidGrad.addColorStop(0.55, pal.mesaMid);
-            mMidGrad.addColorStop(1, pal.mesaMid);
-            ctx.fillStyle = mMidGrad;
+            // Main Guelmim Twin/Triple Rounded Mountain Silhouette (matching user photos 1–5!)
+            const mGrad = ctx.createLinearGradient(0, baseLineY - 126, 0, baseLineY - 12);
+            mGrad.addColorStop(0, mtBaseLit);
+            mGrad.addColorStop(0.55, mtBaseMid);
+            mGrad.addColorStop(1, mtBaseDark);
+            ctx.fillStyle = mGrad;
             ctx.beginPath();
             ctx.moveTo(0, height);
-            ctx.lineTo(0, baseLineY - 46);
-            ctx.lineTo(width * 0.13, baseLineY - 66);
-            ctx.lineTo(width * 0.28, baseLineY - 60);
-            ctx.lineTo(width * 0.37, baseLineY - 38);
-            ctx.lineTo(width * 0.55, baseLineY - 56);
-            ctx.lineTo(width * 0.71, baseLineY - 50);
-            ctx.lineTo(width * 0.87, baseLineY - 70);
-            ctx.lineTo(width, baseLineY - 44);
+            ctx.lineTo(0, baseLineY - 68);
+            // Left smooth dome
+            ctx.bezierCurveTo(width * 0.09, baseLineY - 98, width * 0.19, baseLineY - 104, width * 0.31, baseLineY - 76);
+            // Central saddle & iconic broad dome holding the white Guelmim emblem!
+            ctx.bezierCurveTo(width * 0.38, baseLineY - 90, width * 0.50, baseLineY - 124, width * 0.62, baseLineY - 106);
+            ctx.bezierCurveTo(width * 0.70, baseLineY - 92, width * 0.74, baseLineY - 78, width * 0.80, baseLineY - 82);
+            // Right sweeping mountain shoulder
+            ctx.bezierCurveTo(width * 0.88, baseLineY - 102, width * 0.95, baseLineY - 114, width, baseLineY - 96);
             ctx.lineTo(width, height);
             ctx.closePath();
             ctx.fill();
 
-            // Sunlit escarpment highlights on left-facing mesa flanks
-            ctx.fillStyle = pal.mesaMidLit;
-            ctx.globalAlpha = 0.32;
+            // Subtle sedimentary rock strata & erosion shadow gullies matching real Tayert slopes
+            ctx.save();
+            ctx.globalAlpha = isDark ? 0.12 : 0.16;
+            ctx.strokeStyle = mtBaseDark;
+            ctx.lineWidth = 1.6;
             ctx.beginPath();
-            ctx.moveTo(width * 0.13, baseLineY - 66);
-            ctx.lineTo(width * 0.20, baseLineY - 42);
-            ctx.lineTo(width * 0.04, baseLineY - 44);
-            ctx.closePath();
-            ctx.moveTo(width * 0.55, baseLineY - 56);
-            ctx.lineTo(width * 0.62, baseLineY - 34);
-            ctx.lineTo(width * 0.44, baseLineY - 36);
+            ctx.moveTo(width * 0.04, baseLineY - 64);
+            ctx.quadraticCurveTo(width * 0.25, baseLineY - 72, width * 0.44, baseLineY - 58);
+            ctx.moveTo(width * 0.46, baseLineY - 78);
+            ctx.quadraticCurveTo(width * 0.58, baseLineY - 84, width * 0.72, baseLineY - 66);
+            ctx.moveTo(width * 0.82, baseLineY - 68);
+            ctx.quadraticCurveTo(width * 0.92, baseLineY - 76, width, baseLineY - 62);
+            ctx.stroke();
+
+            // Shaded eastern-flank slopes for real 3D mountain volume
+            ctx.fillStyle = mtBaseDark;
+            ctx.globalAlpha = isDark ? 0.26 : 0.20;
+            ctx.beginPath();
+            ctx.moveTo(width * 0.54, baseLineY - 118);
+            ctx.quadraticCurveTo(width * 0.63, baseLineY - 96, width * 0.69, baseLineY - 26);
+            ctx.lineTo(width * 0.48, baseLineY - 26);
             ctx.closePath();
             ctx.fill();
-            ctx.globalAlpha = 1;
+            ctx.restore();
+
+            // Iconic WHITE Guelmim hillside emblem & motto on the central mountain slope (Photos 1–5!)
+            const embX = width < 640 ? width * 0.52 : width * 0.54;
+            const embY = baseLineY - (width < 640 ? 64 : 74);
+            const embS = width < 640 ? 0.62 : 0.78;
+            ctx.save();
+            ctx.translate(embX, embY);
+            ctx.scale(embS, embS * 0.74); // Foreshortened naturally onto mountain slope!
+            ctx.globalAlpha = isDark ? 0.34 : isDust ? 0.52 : 0.80;
+            ctx.strokeStyle = '#f8fafc';
+            ctx.fillStyle = '#f8fafc';
+            ctx.lineWidth = 1.65;
+            // Trapezoid royal emblem arch frame
+            ctx.beginPath();
+            ctx.moveTo(-26, 4);
+            ctx.lineTo(-16, -24);
+            ctx.quadraticCurveTo(0, -30, 16, -24);
+            ctx.lineTo(26, 4);
+            ctx.closePath();
+            ctx.stroke();
+            // Royal crown crest dot & motto strokes
+            ctx.beginPath(); ctx.arc(0, -19, 3.2, 0, Math.PI * 2); ctx.fill();
+            ctx.font = '700 8.5px Cairo, Tajawal, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('الله', 0, -10.5);
+            ctx.font = '700 6.5px Cairo, Tajawal, sans-serif';
+            ctx.fillText('الوطن · الملك', 0, -2.5);
+            // Two curved white stone motto rows below the emblem
+            ctx.font = '700 6.2px Cairo, Tajawal, sans-serif';
+            ctx.fillText('ولاية جهة كلميم واد نون', 0, 11.5);
+            ctx.fillText('إقليم كلميم باب الصحراء', 0, 20.5);
+            ctx.restore();
+
+            // Real-proportion low terracotta/sandstone Guelmim city skyline nestled at mountain foot (Photos 1, 3, 4, 5!)
+            const cityY = baseLineY - 24;
+            const cityPalette = isDark
+              ? ['#2a262d', '#332b2d', '#25242e', '#3a3030']
+              : isRain
+                ? ['#5b5254', '#695f60', '#4f4a4f', '#726561']
+                : ['#c48b78', '#d4b59e', '#b57b6c', '#c9a68c', '#ba8f76'];
+            const houseCount = width < 640 ? 28 : 54;
+            const stepW = width / houseCount;
+            ctx.save();
+            for (let i = 0; i < houseCount; i++) {
+              const hx = i * stepW;
+              // Deterministic pseudo-random heights & widths (zero frame flicker!)
+              const seed = Math.sin(i * 12.9898 + 4.1414) * 43758.5453;
+              const r = seed - Math.floor(seed);
+              const seed2 = Math.sin(i * 78.233 + 1.91) * 24634.6345;
+              const r2 = seed2 - Math.floor(seed2);
+              const hw = stepW * (0.78 + r * 0.52);
+              const hh = 7 + r2 * 13;
+              const hy = cityY - hh + (r > 0.55 ? 2 : 0);
+
+              ctx.fillStyle = cityPalette[Math.floor(r * cityPalette.length) % cityPalette.length];
+              ctx.fillRect(hx, hy, hw, hh + 6);
+
+              // Subtle sunlit roof parapet highlight
+              ctx.fillStyle = isDark ? 'rgba(148,163,184,0.14)' : 'rgba(255,248,240,0.34)';
+              ctx.fillRect(hx, hy, hw, 1.3);
+
+              // Tiny windows (warm glowing lights at night!)
+              if (isDark && r2 > 0.35) {
+                ctx.fillStyle = r > 0.5 ? 'rgba(254, 240, 138, 0.85)' : 'rgba(253, 186, 116, 0.72)';
+                ctx.fillRect(hx + hw * 0.3, hy + 3.2, 1.8, 1.8);
+                if (hw > 10 && r > 0.45) ctx.fillRect(hx + hw * 0.65, hy + 3.2, 1.8, 1.8);
+              } else if (!isDark && r2 > 0.45) {
+                ctx.fillStyle = 'rgba(42, 28, 22, 0.25)';
+                ctx.fillRect(hx + hw * 0.28, hy + 3.0, 1.7, 2.2);
+              }
+            }
+
+            // Iconic Moroccan square Mosque Minaret rising modestly above Guelmim city center (Photo 3!)
+            const minX = width < 640 ? width * 0.40 : width * 0.435;
+            const minH = 26;
+            const minW = 6.8;
+            ctx.fillStyle = isDark ? '#3c363e' : isRain ? '#706a68' : '#c9c2b2';
+            ctx.fillRect(minX - minW / 2, cityY - minH, minW, minH + 4);
+            ctx.fillStyle = isDark ? '#29242b' : 'rgba(0,0,0,0.14)';
+            ctx.fillRect(minX + 1.2, cityY - minH, minW / 2 - 1.2, minH + 4);
+            // Minaret top lantern & brass finial
+            ctx.fillStyle = isDark ? '#3c363e' : '#dcd5c6';
+            ctx.fillRect(minX - 2.2, cityY - minH - 5.5, 4.4, 5.5);
+            ctx.fillStyle = '#c89b3c';
+            ctx.fillRect(minX - 0.6, cityY - minH - 9, 1.2, 3.6);
+            if (isDark) {
+              ctx.fillStyle = 'rgba(134, 239, 172, 0.88)';
+              ctx.beginPath(); ctx.arc(minX, cityY - minH + 4, 1.4, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.restore();
 
             // Subtle rising heat shimmer waves in hot_sun
             if (scene.key === 'hot_sun') {
               ctx.save();
-              ctx.strokeStyle = 'rgba(255, 240, 195, 0.26)';
-              ctx.lineWidth = 1.8;
+              ctx.strokeStyle = 'rgba(255, 248, 224, 0.22)';
+              ctx.lineWidth = 1.6;
               for (let i = 0; i < 3; i++) {
-                const yb = baseLineY - 22 - i * 16;
+                const yb = baseLineY - 18 - i * 14;
                 ctx.beginPath();
                 for (let x = 0; x <= width; x += 14) {
-                  const y = yb + Math.sin(x * 0.028 + elapsed * 3.2 + i * 2) * 3.2;
+                  const y = yb + Math.sin(x * 0.028 + elapsed * 3.2 + i * 2) * 2.8;
                   if (x === 0) ctx.moveTo(x, y);
                   else ctx.lineTo(x, y);
                 }
@@ -4097,67 +4261,65 @@
               ctx.restore();
             }
 
-            // Rolling sand dune 1 (far) with soft sunlit crest gradient
-            const dFarGrad = ctx.createLinearGradient(0, baseLineY - 40, 0, baseLineY + 18);
-            dFarGrad.addColorStop(0, pal.duneFar);
-            dFarGrad.addColorStop(1, pal.duneMidShade);
-            ctx.fillStyle = dFarGrad;
+            // Semi-arid stony desert plain & foreground walking ridge (authentic Guelmim ground from Photos 3 & 6!)
+            const plainGrad = ctx.createLinearGradient(0, baseLineY - 24, 0, baseLineY + 12);
+            plainGrad.addColorStop(0, isDark ? '#1a2333' : isRain ? '#42494d' : '#b88f6c');
+            plainGrad.addColorStop(1, pal.duneMid);
+            ctx.fillStyle = plainGrad;
             ctx.beginPath();
             ctx.moveTo(0, height);
             ctx.lineTo(0, baseLineY - 22);
-            ctx.bezierCurveTo(width * 0.22, baseLineY - 44, width * 0.50, baseLineY + 4, width * 0.77, baseLineY - 28);
-            ctx.bezierCurveTo(width * 0.89, baseLineY - 38, width, baseLineY - 16, width, baseLineY - 14);
+            ctx.bezierCurveTo(width * 0.28, baseLineY - 26, width * 0.62, baseLineY - 16, width, baseLineY - 21);
             ctx.lineTo(width, height);
             ctx.closePath();
             ctx.fill();
 
-            // Rolling sand dune 2 (mid) with sculpted shadow slipface
-            const dMidGrad = ctx.createLinearGradient(0, baseLineY - 24, 0, height);
+            // Mid ridge
+            const dMidGrad = ctx.createLinearGradient(0, baseLineY - 12, 0, height);
             dMidGrad.addColorStop(0, pal.duneMid);
             dMidGrad.addColorStop(0.55, pal.duneMidShade);
             dMidGrad.addColorStop(1, pal.duneNearShade);
             ctx.fillStyle = dMidGrad;
             ctx.beginPath();
             ctx.moveTo(0, height);
-            ctx.lineTo(0, baseLineY - 8);
-            ctx.bezierCurveTo(width * 0.28, baseLineY - 22, width * 0.58, baseLineY + 10, width, baseLineY - 12);
+            ctx.lineTo(0, baseLineY - 7);
+            ctx.bezierCurveTo(width * 0.30, baseLineY - 16, width * 0.60, baseLineY + 4, width, baseLineY - 9);
             ctx.lineTo(width, height);
             ctx.closePath();
             ctx.fill();
 
-            // Near walking dune ridge (ground where Sahrawi person & camel walk!)
-            const dNearGrad = ctx.createLinearGradient(0, baseLineY - 8, 0, height);
+            // Near walking ground
+            const dNearGrad = ctx.createLinearGradient(0, baseLineY - 6, 0, height);
             dNearGrad.addColorStop(0, pal.duneNear);
             dNearGrad.addColorStop(0.55, pal.duneNearShade);
             dNearGrad.addColorStop(1, pal.duneNearShade);
             ctx.fillStyle = dNearGrad;
             ctx.beginPath();
             ctx.moveTo(0, height);
-            ctx.lineTo(0, baseLineY + 2);
-            ctx.bezierCurveTo(width * 0.28, baseLineY - 9, width * 0.65, baseLineY + 8, width, baseLineY - 3);
+            ctx.lineTo(0, baseLineY + 1);
+            ctx.bezierCurveTo(width * 0.28, baseLineY - 7, width * 0.65, baseLineY + 6, width, baseLineY - 2);
             ctx.lineTo(width, height);
             ctx.closePath();
             ctx.fill();
 
-            // Delicate sunlit rim & subtle wind-ripple lines on foreground sand
+            // Subtle rim light & natural desert pebbles/wind ripples
             ctx.strokeStyle = pal.duneRim;
-            ctx.globalAlpha = 0.42;
-            ctx.lineWidth = 1.25;
+            ctx.globalAlpha = 0.36;
+            ctx.lineWidth = 1.15;
             ctx.beginPath();
-            ctx.moveTo(0, baseLineY + 2);
-            ctx.bezierCurveTo(width * 0.28, baseLineY - 9, width * 0.65, baseLineY + 8, width, baseLineY - 3);
+            ctx.moveTo(0, baseLineY + 1);
+            ctx.bezierCurveTo(width * 0.28, baseLineY - 7, width * 0.65, baseLineY + 6, width, baseLineY - 2);
             ctx.stroke();
-            ctx.globalAlpha = 1;
 
-            ctx.strokeStyle = pal.duneRim;
-            ctx.globalAlpha = 0.16;
-            ctx.lineWidth = 1.1;
-            for (let r = 0; r < 3; r++) {
-              const ry = baseLineY + 10 + r * 9;
+            ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.45)' : 'rgba(92, 62, 38, 0.28)';
+            for (let p = 0; p < 18; p++) {
+              const s = Math.sin(p * 37.12 + 2.3) * 43758.5453;
+              const rx = (s - Math.floor(s)) * width;
+              const s2 = Math.sin(p * 19.7 + 7.1) * 19283.12;
+              const ry = baseLineY + 4 + (s2 - Math.floor(s2)) * 26;
               ctx.beginPath();
-              ctx.moveTo(width * 0.04, ry);
-              ctx.quadraticCurveTo(width * 0.3, ry - 4, width * 0.56, ry + 3);
-              ctx.stroke();
+              ctx.ellipse(rx, ry, 2.2 + (p % 3) * 1.1, 1.0 + (p % 2) * 0.5, 0, 0, Math.PI * 2);
+              ctx.fill();
             }
             ctx.globalAlpha = 1;
 
@@ -4165,7 +4327,7 @@
             if (scene.key === 'dust_wind') {
               const dh = ctx.createLinearGradient(0, baseLineY - 26, 0, baseLineY + 24);
               dh.addColorStop(0, 'rgba(235, 178, 108, 0)');
-              dh.addColorStop(0.55, 'rgba(222, 152, 74, 0.24)');
+              dh.addColorStop(0.55, 'rgba(222, 152, 74, 0.22)');
               dh.addColorStop(1, 'rgba(180, 110, 46, 0.08)');
               ctx.fillStyle = dh;
               ctx.fillRect(0, baseLineY - 26, width, 50);
@@ -4180,6 +4342,115 @@
               ctx.fillStyle = fg;
               ctx.fillRect(0, baseLineY - 26, width, 60);
             }
+          }
+
+          // Authentic Umbrella Acacia / Talha tree (شجر الطلح) matching user Photos 6–8!
+          function drawAcaciaTree(ax, ay, sc, swaySeed, pal, windDir, gustFactor, isNight) {
+            const sway = Math.sin(elapsed * (1.2 + gustFactor * 1.8) + swaySeed) * (1.5 + gustFactor * 4.5) * sc * windDir;
+            ctx.save();
+            // Ground cast shadow
+            ctx.fillStyle = 'rgba(0,0,0,0.18)';
+            ctx.beginPath();
+            ctx.ellipse(ax + sway * 0.4, ay + 2 * sc, 38 * sc, 4.8 * sc, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.translate(ax, ay);
+            const trunkColor = isNight ? '#1b2029' : '#4a3d31';
+            const trunkLit = isNight ? '#2c3442' : '#6c5a49';
+            const leafDeep = isNight ? '#152b22' : scene.key === 'rain' ? '#254236' : '#3a542d';
+            const leafMid = isNight ? '#1d3c2e' : scene.key === 'rain' ? '#365e4c' : '#53743d';
+            const leafLit = isNight ? '#295240' : scene.key === 'rain' ? '#4a7a63' : '#739856';
+
+            // Gnarled multi-stem Y-branching Acacia trunk
+            ctx.strokeStyle = trunkColor;
+            ctx.lineCap = 'round';
+            ctx.lineWidth = 4.2 * sc;
+            ctx.beginPath(); ctx.moveTo(-1 * sc, 0); ctx.quadraticCurveTo(-2 * sc, -18 * sc, 0 + sway * 0.25, -28 * sc); ctx.stroke();
+            ctx.lineWidth = 2.6 * sc;
+            ctx.beginPath();
+            ctx.moveTo(0 + sway * 0.2, -22 * sc); ctx.quadraticCurveTo(-14 * sc, -30 * sc, -26 * sc + sway * 0.7, -38 * sc);
+            ctx.moveTo(0 + sway * 0.2, -24 * sc); ctx.quadraticCurveTo(-4 * sc, -36 * sc, -8 * sc + sway * 0.9, -46 * sc);
+            ctx.moveTo(0 + sway * 0.2, -24 * sc); ctx.quadraticCurveTo(10 * sc, -34 * sc, 16 * sc + sway * 0.85, -44 * sc);
+            ctx.moveTo(0 + sway * 0.2, -22 * sc); ctx.quadraticCurveTo(18 * sc, -29 * sc, 30 * sc + sway * 0.7, -37 * sc);
+            ctx.stroke();
+
+            ctx.strokeStyle = trunkLit;
+            ctx.lineWidth = 1.0 * sc;
+            ctx.beginPath(); ctx.moveTo(-2.2 * sc, -2 * sc); ctx.quadraticCurveTo(-2.8 * sc, -16 * sc, -1.2 * sc + sway * 0.2, -26 * sc); ctx.stroke();
+
+            // Iconic wide flat-topped layered umbrella canopy (feathery Acacia puffs)
+            const canopy = [
+              [-28, -38, 18, 7.5, leafDeep],
+              [28, -37, 17, 7.0, leafDeep],
+              [-14, -44, 22, 8.8, leafMid],
+              [14, -43, 21, 8.4, leafMid],
+              [0, -49, 25, 9.2, leafLit],
+              [-22, -41, 14, 6.2, leafLit],
+              [21, -40, 14, 6.0, leafLit],
+            ];
+            for (const [cxOff, cyOff, rx, ry, col] of canopy) {
+              ctx.fillStyle = col;
+              ctx.beginPath();
+              ctx.ellipse(cxOff * sc + sway, cyOff * sc, rx * sc, ry * sc, 0, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+
+          // Sparse low desert scrub tufts (Photos 3 & 6 — subtle, not crowded!)
+          function drawDesertScrub(sx, sy, sc, swaySeed, windDir, gustFactor, isNight) {
+            const lean = Math.sin(elapsed * 2.2 + swaySeed) * (1.2 + gustFactor * 2.8) * windDir * sc;
+            const col1 = isNight ? '#1c2b24' : '#4a6035';
+            const col2 = isNight ? '#263b30' : '#657d47';
+            ctx.save();
+            ctx.translate(sx, sy);
+            ctx.strokeStyle = col1;
+            ctx.lineWidth = 1.4 * sc;
+            ctx.lineCap = 'round';
+            for (let i = -3; i <= 3; i++) {
+              const bx = i * 2.3 * sc;
+              const bh = (7 + (3 - Math.abs(i)) * 1.9) * sc;
+              ctx.beginPath();
+              ctx.moveTo(0, 0);
+              ctx.quadraticCurveTo(bx * 0.6 + lean * 0.5, -bh * 0.6, bx * 1.3 + lean, -bh);
+              ctx.stroke();
+            }
+            ctx.fillStyle = col2;
+            ctx.beginPath();
+            ctx.ellipse(lean * 0.4, -3.5 * sc, 7.5 * sc, 3.2 * sc, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          // Iconic curved concrete crossing arches visible at Guelmim's skyline (Photos 3 & 5!)
+          function drawGuelmimConcreteArches(ax, ay, sc, isNight) {
+            ctx.save();
+            ctx.translate(ax, ay);
+            ctx.scale(sc, sc);
+            const archLit = isNight ? '#3c4859' : scene.key === 'rain' ? '#6d757d' : '#c6bfb0';
+            const archShade = isNight ? '#242d3a' : scene.key === 'rain' ? '#4f565e' : '#9c9586';
+            // Rear crossing concrete arch
+            ctx.strokeStyle = archShade;
+            ctx.lineWidth = 7.5;
+            ctx.beginPath();
+            ctx.moveTo(-26, 0);
+            ctx.quadraticCurveTo(-4, -52, 26, 0);
+            ctx.stroke();
+            // Foreground sweeping concrete arch
+            ctx.strokeStyle = archLit;
+            ctx.lineWidth = 8.5;
+            ctx.beginPath();
+            ctx.moveTo(-36, 0);
+            ctx.quadraticCurveTo(-12, -56, 16, 0);
+            ctx.stroke();
+            // Right twin wing arch
+            ctx.strokeStyle = archLit;
+            ctx.lineWidth = 7.2;
+            ctx.beginPath();
+            ctx.moveTo(8, 0);
+            ctx.quadraticCurveTo(28, -42, 48, 0);
+            ctx.stroke();
+            ctx.restore();
           }
 
           function drawPalm(px, py, palmScale, swayOffset, pal, windDir, gustFactor) {
@@ -4498,11 +4769,26 @@
             ctx.restore();
           }
 
+          let characterMode = 'auto'; // 'auto' | 'man' | 'woman'
+          const charToggleBtn = document.getElementById('heroCharacterToggleBtn');
+          if (charToggleBtn) {
+            charToggleBtn.addEventListener('click', () => {
+              characterMode = characterMode === 'auto' ? 'woman' : characterMode === 'woman' ? 'man' : 'auto';
+              charToggleBtn.textContent =
+                characterMode === 'woman'
+                  ? 'الشخصية: امرأة بالملحفة'
+                  : characterMode === 'man'
+                    ? 'الشخصية: رجل بالدراعية'
+                    : 'تبديل: تلقائي';
+              if (prefersReducedMotion) renderFrame(0.016);
+            });
+          }
+
           function drawArticulatedCamel(cx, groundY, sc, pal, windDir, gustFactor, isNight, dt) {
             const walking = !isNight;
             const stride = walking ? walkPhase : elapsed * 0.45;
-            const bob = walking ? Math.sin(stride * 2) * 3.0 * sc : Math.sin(elapsed * 1.1) * 1.2 * sc;
-            const breath = Math.sin(elapsed * 1.9) * 1.8 * sc;
+            const bob = walking ? Math.sin(stride * 2) * 2.6 * sc : Math.sin(elapsed * 1.1) * 1.0 * sc;
+            const breath = Math.sin(elapsed * 1.8) * 1.5 * sc;
 
             // Blink cycle
             blinkTimer -= dt;
@@ -4512,35 +4798,49 @@
             }
             blinkAmount = Math.max(0, blinkAmount - dt * 5.5);
 
-            // Soft ground contact shadow
+            // Soft layered ground contact shadow
             ctx.save();
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.24)';
+            const shGrad = ctx.createRadialGradient(cx, groundY + 3 * sc, 6 * sc, cx, groundY + 3 * sc, 56 * sc);
+            shGrad.addColorStop(0, 'rgba(0,0,0,0.30)');
+            shGrad.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = shGrad;
             ctx.beginPath();
-            ctx.ellipse(cx, groundY + 3 * sc, 52 * sc, 7.2 * sc, 0, 0, Math.PI * 2);
+            ctx.ellipse(cx, groundY + 3 * sc, 56 * sc, 8.2 * sc, 0, 0, Math.PI * 2);
             ctx.fill();
 
             ctx.translate(cx, groundY + bob);
-            const lean = scene.key === 'dust_wind' ? -0.04 - gustFactor * 0.03 : 0;
+            const lean = scene.key === 'dust_wind' ? -0.035 - gustFactor * 0.025 : 0;
             ctx.rotate(lean);
 
-            // True camel pacing/ambling gait facing LEFT (-x):
-            // Both legs on the SAME side swing together (left front + left hind; right front + right hind).
-            // Front legs bend carpal knee BACK (+x) when lifted forward (-x).
-            // Hind legs have anatomical backward hock joint so legs ALWAYS look natural moving LEFT!
-            const drawCamelFrontLeg = (hipX, hipY, phase, shade, isBack) => {
-              const s = walking ? Math.sin(phase) : 0; // +1 = swinging forward LEFT (-x), -1 = pushing back RIGHT (+x)
+            // Helper: draw sculpted tapered limb segment (authentic muscular anatomy matching Photo 9!)
+            const drawTaperedBone = (x1, y1, x2, y2, r1, r2, fill) => {
+              const ang = Math.atan2(y2 - y1, x2 - x1);
+              const nx = -Math.sin(ang);
+              const ny = Math.cos(ang);
+              ctx.fillStyle = fill;
+              ctx.beginPath();
+              ctx.moveTo(x1 + nx * r1, y1 + ny * r1);
+              ctx.lineTo(x2 + nx * r2, y2 + ny * r2);
+              ctx.arc(x2, y2, r2, ang + Math.PI / 2, ang - Math.PI / 2, true);
+              ctx.lineTo(x1 - nx * r1, y1 - ny * r1);
+              ctx.arc(x1, y1, r1, ang - Math.PI / 2, ang + Math.PI / 2, true);
+              ctx.closePath();
+              ctx.fill();
+            };
+
+            // Authentic camel pacing gait facing LEFT (-x)
+            const drawCamelFrontLeg = (hipX, hipY, phase, shade, litCol, isBack) => {
+              const s = walking ? Math.sin(phase) : 0;
               const c = walking ? Math.cos(phase) : 0;
-              const lift = walking ? Math.max(0, c) : 0; // leg lifts during forward swing
-              const thighLen = 28 * sc;
-              const shinLen = 27 * sc;
+              const lift = walking ? Math.max(0, c) : 0;
+              const thighLen = 30 * sc;
+              const shinLen = 28 * sc;
 
-              // Upper arm swings forward LEFT (-x) when s > 0
-              const upperAng = -s * 0.39;
+              const upperAng = -s * 0.36;
               const kx = hipX + Math.sin(upperAng) * thighLen;
-              const ky = hipY + Math.cos(upperAng) * thighLen - lift * 6.5 * sc;
+              const ky = hipY + Math.cos(upperAng) * thighLen - lift * 6.0 * sc;
 
-              // Carpal knee folds lower shin BACK (+x) when lifted so leg never bends backwards!
-              const kneeFold = lift * 0.62;
+              const kneeFold = lift * 0.58;
               const lowerAng = upperAng + kneeFold;
               const fx = kx + Math.sin(lowerAng) * shinLen;
               const fy = Math.min(2 * sc - bob, ky + Math.cos(lowerAng) * shinLen);
@@ -4549,48 +4849,33 @@
                 dustPuffs.push({ x: cx + fx, y: groundY, vx: -windDir * rand(18, 45), vy: rand(-14, -4), r: rand(3.2, 6.2) * sc, life: 0, maxLife: 0.78 });
               }
 
-              // Upper leg (tapered shoulder/forearm)
-              ctx.strokeStyle = shade;
-              ctx.lineWidth = (isBack ? 7.6 : 8.6) * sc;
-              ctx.lineCap = 'round';
-              ctx.beginPath();
-              ctx.moveTo(hipX, hipY);
-              ctx.lineTo(kx, ky);
-              ctx.stroke();
+              // Muscular tapered forearm + slender cannon bone + broad two-toed padded foot (خُف)
+              drawTaperedBone(hipX, hipY, kx, ky, (isBack ? 6.4 : 7.4) * sc, (isBack ? 3.5 : 4.0) * sc, shade);
+              drawTaperedBone(kx, ky, fx, fy - 2.5 * sc, (isBack ? 3.2 : 3.7) * sc, (isBack ? 2.4 : 2.7) * sc, shade);
 
-              // Slender lower cannon bone
-              ctx.lineWidth = (isBack ? 5.0 : 5.6) * sc;
-              ctx.beginPath();
-              ctx.moveTo(kx, ky);
-              ctx.lineTo(fx, fy - 2 * sc);
-              ctx.stroke();
-
-              // Camel carpal knee pad
+              if (!isBack) {
+                drawTaperedBone(hipX - 1.5 * sc, hipY, kx - 1.2 * sc, ky, 3.0 * sc, 1.4 * sc, litCol);
+              }
+              // Bony carpal knee callus
               ctx.fillStyle = shade;
-              ctx.beginPath();
-              ctx.arc(kx, ky, (isBack ? 3.5 : 4.0) * sc, 0, Math.PI * 2);
-              ctx.fill();
-
-              // Padded desert foot pointed LEFT (-x)
-              ctx.beginPath();
-              ctx.ellipse(fx - 3.2 * sc, fy, 7.2 * sc, 2.9 * sc, 0, 0, Math.PI * 2);
-              ctx.fill();
+              ctx.beginPath(); ctx.ellipse(kx - 1 * sc, ky, (isBack ? 3.6 : 4.2) * sc, 3.4 * sc, 0, 0, Math.PI * 2); ctx.fill();
+              // Two-toed camel pad facing LEFT
+              ctx.fillStyle = isBack ? '#4c321c' : '#6e4929';
+              ctx.beginPath(); ctx.ellipse(fx - 3.6 * sc, fy - 0.5 * sc, 8.2 * sc, 3.2 * sc, 0, 0, Math.PI * 2); ctx.fill();
             };
 
-            const drawCamelHindLeg = (hipX, hipY, phase, shade, isBack) => {
-              const s = walking ? Math.sin(phase) : 0; // +1 = swinging forward LEFT (-x)
+            const drawCamelHindLeg = (hipX, hipY, phase, shade, litCol, isBack) => {
+              const s = walking ? Math.sin(phase) : 0;
               const c = walking ? Math.cos(phase) : 0;
               const lift = walking ? Math.max(0, c) : 0;
-              const upperLen = 28 * sc;
-              const lowerLen = 28 * sc;
+              const upperLen = 30 * sc;
+              const lowerLen = 30 * sc;
 
-              // Camel thigh slopes slightly forward, bending at rear hock (+x)
-              const thighAng = -s * 0.35 + 0.14;
+              const thighAng = -s * 0.34 + 0.16;
               const hx = hipX + Math.sin(thighAng) * upperLen;
-              const hy = hipY + Math.cos(thighAng) * upperLen - lift * 6.5 * sc;
+              const hy = hipY + Math.cos(thighAng) * upperLen - lift * 6.0 * sc;
 
-              // Lower shin swings cleanly down from rear hock with natural backward bend
-              const hockAng = thighAng - (0.30 + lift * 0.38);
+              const hockAng = thighAng - (0.34 + lift * 0.36);
               const fx = hx + Math.sin(hockAng) * lowerLen;
               const fy = Math.min(2 * sc - bob, hy + Math.cos(hockAng) * lowerLen);
 
@@ -4598,248 +4883,255 @@
                 dustPuffs.push({ x: cx + fx, y: groundY, vx: -windDir * rand(18, 45), vy: rand(-14, -4), r: rand(3.2, 6.2) * sc, life: 0, maxLife: 0.78 });
               }
 
-              // Muscular upper thigh
-              ctx.strokeStyle = shade;
-              ctx.lineWidth = (isBack ? 9.0 : 10.2) * sc;
-              ctx.lineCap = 'round';
-              ctx.beginPath();
-              ctx.moveTo(hipX, hipY);
-              ctx.lineTo(hx, hy);
-              ctx.stroke();
-
-              // Slender lower hind shin
-              ctx.lineWidth = (isBack ? 5.0 : 5.6) * sc;
-              ctx.beginPath();
-              ctx.moveTo(hx, hy);
-              ctx.lineTo(fx, fy - 2 * sc);
-              ctx.stroke();
-
-              // Hock joint
+              // Broad muscular camel thigh tapering gracefully to hock, then slender hind shin
+              drawTaperedBone(hipX, hipY, hx, hy, (isBack ? 8.2 : 9.6) * sc, (isBack ? 3.8 : 4.3) * sc, shade);
+              drawTaperedBone(hx, hy, fx, fy - 2.5 * sc, (isBack ? 3.3 : 3.8) * sc, (isBack ? 2.4 : 2.7) * sc, shade);
+              if (!isBack) {
+                drawTaperedBone(hipX - 1.5 * sc, hipY, hx - 1.2 * sc, hy, 3.6 * sc, 1.4 * sc, litCol);
+              }
               ctx.fillStyle = shade;
-              ctx.beginPath();
-              ctx.arc(hx, hy, (isBack ? 3.5 : 4.0) * sc, 0, Math.PI * 2);
-              ctx.fill();
-
-              // Padded desert foot pointed LEFT (-x)
-              ctx.beginPath();
-              ctx.ellipse(fx - 3.2 * sc, fy, 7.2 * sc, 2.9 * sc, 0, 0, Math.PI * 2);
-              ctx.fill();
+              ctx.beginPath(); ctx.ellipse(hx + 1.0 * sc, hy, (isBack ? 3.4 : 4.0) * sc, 3.2 * sc, 0, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = isBack ? '#4c321c' : '#6e4929';
+              ctx.beginPath(); ctx.ellipse(fx - 3.6 * sc, fy - 0.5 * sc, 8.2 * sc, 3.2 * sc, 0, 0, Math.PI * 2); ctx.fill();
             };
 
-            // Back-side legs (far/right pair in true pacing gait: synchronized together!)
-            drawCamelFrontLeg(-18 * sc, -52 * sc, stride + Math.PI, pal.camelShade, true);
-            drawCamelHindLeg(24 * sc, -53 * sc, stride + Math.PI, pal.camelShade, true);
+            // Back-side legs (far pair)
+            drawCamelFrontLeg(-20 * sc, -56 * sc, stride + Math.PI, pal.camelShade, pal.camelBase, true);
+            drawCamelHindLeg(24 * sc, -56 * sc, stride + Math.PI, pal.camelShade, pal.camelBase, true);
 
-            // Flowing tail with wind physics
+            // Flowing tasseled camel tail with wind physics
             const tailWhip = windDir * (10 + gustFactor * 16) + Math.sin(elapsed * 4.2) * 7;
             ctx.strokeStyle = pal.camelShade;
-            ctx.lineWidth = 3.6 * sc;
+            ctx.lineWidth = 3.2 * sc;
             ctx.lineCap = 'round';
             ctx.beginPath();
-            ctx.moveTo(35 * sc, -60 * sc);
-            ctx.quadraticCurveTo(45 * sc + tailWhip * 0.4 * sc, -42 * sc, 42 * sc + tailWhip * sc, -24 * sc);
+            ctx.moveTo(37 * sc, -66 * sc);
+            ctx.quadraticCurveTo(46 * sc + tailWhip * 0.4 * sc, -45 * sc, 43 * sc + tailWhip * sc, -25 * sc);
             ctx.stroke();
-            ctx.fillStyle = '#53351a';
+            ctx.fillStyle = '#4f3319';
             ctx.beginPath();
-            ctx.ellipse(42 * sc + tailWhip * sc, -22 * sc, 3.8 * sc, 6.2 * sc, 0.25 * windDir, 0, Math.PI * 2);
+            ctx.ellipse(43 * sc + tailWhip * sc, -22 * sc, 3.6 * sc, 6.8 * sc, 0.25 * windDir, 0, Math.PI * 2);
             ctx.fill();
 
-            // Front-side legs (near/left pair in true pacing gait: synchronized together!)
-            drawCamelFrontLeg(-15 * sc, -51 * sc, stride, pal.camelBase, false);
-            drawCamelHindLeg(28 * sc, -52 * sc, stride, pal.camelBase, false);
-
-            // Shaded torso + single dromedary hump (facing LEFT)
-            const bodyGrad = ctx.createLinearGradient(0, -104 * sc, 0, -40 * sc);
+            // Authentic deep-chested dromedary torso with tucked-up flank & rounded furry hump (matching Photo 9!)
+            const bodyGrad = ctx.createLinearGradient(0, -110 * sc, 0, -40 * sc);
             bodyGrad.addColorStop(0, pal.camelLight);
-            bodyGrad.addColorStop(0.5, pal.camelBase);
-            bodyGrad.addColorStop(1, pal.camelShade);
+            bodyGrad.addColorStop(0.45, pal.camelBase);
+            bodyGrad.addColorStop(0.88, pal.camelShade);
+            bodyGrad.addColorStop(1, '#5d3d20');
             ctx.fillStyle = bodyGrad;
             ctx.beginPath();
-            ctx.moveTo(36 * sc, -60 * sc);
-            ctx.bezierCurveTo(40 * sc, -78 * sc, 26 * sc, -82 * sc, 17 * sc, -85 * sc);
-            ctx.bezierCurveTo(9 * sc, -108 * sc, -9 * sc, -108 * sc, -15 * sc, -84 * sc);
-            ctx.bezierCurveTo(-26 * sc, -80 * sc, -35 * sc, -72 * sc, -34 * sc, -56 * sc);
-            ctx.bezierCurveTo(-25 * sc, -39 * sc, 20 * sc, -38 * sc + breath, 36 * sc, -60 * sc);
+            // Hindquarters slope down cleanly
+            ctx.moveTo(37 * sc, -65 * sc);
+            ctx.bezierCurveTo(38 * sc, -82 * sc, 25 * sc, -86 * sc, 15 * sc, -89 * sc);
+            // Smooth rounded single hump (سنام)
+            ctx.bezierCurveTo(8 * sc, -112 * sc, -10 * sc, -112 * sc, -17 * sc, -87 * sc);
+            // Withers & strong shoulder
+            ctx.bezierCurveTo(-29 * sc, -84 * sc, -38 * sc, -74 * sc, -36 * sc, -56 * sc);
+            // Deep muscular chest tapering sharply into tucked-up high flank/belly!
+            ctx.bezierCurveTo(-27 * sc, -40 * sc, -4 * sc, -43 * sc + breath, 12 * sc, -48 * sc + breath * 0.6);
+            ctx.bezierCurveTo(22 * sc, -51 * sc, 31 * sc, -56 * sc, 37 * sc, -65 * sc);
+            ctx.closePath();
             ctx.fill();
 
-            // Dark leather girth strap wrapping securely beneath camel belly
-            ctx.strokeStyle = '#4a2614';
+            // Soft sunlit fur highlight along top of hump & rump
+            ctx.strokeStyle = pal.camelRim;
+            ctx.globalAlpha = isNight ? 0.22 : 0.45;
+            ctx.lineWidth = 1.6 * sc;
+            ctx.beginPath();
+            ctx.moveTo(28 * sc, -82 * sc);
+            ctx.bezierCurveTo(18 * sc, -88 * sc, 9 * sc, -110 * sc, -9 * sc, -109 * sc);
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+
+            // Near-side sculpted legs (drawn over lower belly edge for real 3D overlap!)
+            drawCamelFrontLeg(-16 * sc, -54 * sc, stride, pal.camelBase, pal.camelLight, false);
+            drawCamelHindLeg(26 * sc, -55 * sc, stride, pal.camelBase, pal.camelLight, false);
+
+            // Leather girth strap & breast collar
+            ctx.strokeStyle = '#4a2312';
             ctx.lineWidth = 2.6 * sc;
             ctx.beginPath();
             ctx.moveTo(-2 * sc, -76 * sc);
-            ctx.lineTo(-4 * sc, -42 * sc + breath * 0.6);
+            ctx.lineTo(-4 * sc, -44 * sc + breath * 0.6);
+            ctx.moveTo(-14 * sc, -76 * sc);
+            ctx.quadraticCurveTo(-30 * sc, -68 * sc, -37 * sc, -61 * sc);
             ctx.stroke();
 
-            // Authentic Sahrawi Camel Saddle — Al-Rahla (الراحلة) closely matched to reference
+            // Traditional Yellow & Crimson Winged Sahrawi Rahla Saddle (الراحلة) — directly inspired by Photos 10 & 15!
             ctx.save();
-            ctx.translate(1 * sc, -81 * sc);
+            ctx.translate(-1 * sc, -85 * sc);
 
-            // Broad sweeping dark-trimmed rear backrest wing extending gracefully back (+x)
-            ctx.fillStyle = '#c48136';
-            ctx.strokeStyle = '#381d0e';
+            // Cream-white woolly sheepskin fleece rug (الفرْو — Photo 10!)
+            ctx.fillStyle = isNight ? '#cbd5e1' : '#f5efe1';
+            ctx.strokeStyle = isNight ? '#94a3b8' : '#d8ccb4';
+            ctx.lineWidth = 0.8 * sc;
+            ctx.beginPath();
+            ctx.ellipse(2 * sc, 6 * sc, 21 * sc, 10 * sc, 0.04, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Iconic bright GOLDEN-YELLOW butterfly-wing leather saddle panels (Photo 15!)
+            const yMain = isNight ? '#b58d1f' : '#eab308';
+            const yLit = isNight ? '#d4ad3b' : '#fde047';
+            const rTrim = isNight ? '#7f1d1d' : '#b91c1c';
+            const wTrim = '#f8fafc';
+
+            // Rear flared yellow wing
+            ctx.fillStyle = yMain;
+            ctx.strokeStyle = rTrim;
             ctx.lineWidth = 1.6 * sc;
             ctx.beginPath();
-            ctx.moveTo(4 * sc, -10 * sc);
-            ctx.quadraticCurveTo(22 * sc, -38 * sc, 33 * sc, -34 * sc);
-            ctx.quadraticCurveTo(30 * sc, -12 * sc, 15 * sc, 8 * sc);
+            ctx.moveTo(4 * sc, -6 * sc);
+            ctx.quadraticCurveTo(22 * sc, -30 * sc, 31 * sc, -24 * sc);
+            ctx.quadraticCurveTo(28 * sc, -5 * sc, 14 * sc, 10 * sc);
             ctx.closePath();
             ctx.fill();
             ctx.stroke();
-            // Dark brown inner leather recess of rear backrest
-            ctx.fillStyle = '#3b2112';
+
+            // Front flared yellow wing
+            ctx.fillStyle = yLit;
             ctx.beginPath();
-            ctx.moveTo(8 * sc, -11 * sc);
-            ctx.quadraticCurveTo(22 * sc, -32 * sc, 29 * sc, -29 * sc);
-            ctx.quadraticCurveTo(26 * sc, -12 * sc, 14 * sc, 3 * sc);
+            ctx.moveTo(-4 * sc, -6 * sc);
+            ctx.quadraticCurveTo(-22 * sc, -28 * sc, -30 * sc, -21 * sc);
+            ctx.quadraticCurveTo(-26 * sc, -4 * sc, -13 * sc, 10 * sc);
             ctx.closePath();
             ctx.fill();
+            ctx.stroke();
 
-            // Twin prominent flared cream-tan wing-ears flanking the crimson pommel
-            ctx.fillStyle = '#eed4b8';
-            ctx.strokeStyle = '#6d3e1e';
+            // Crimson-red padded inner ring & upright front pommel (القربوس)
+            ctx.fillStyle = rTrim;
+            ctx.strokeStyle = '#450a0a';
             ctx.lineWidth = 1.2 * sc;
             ctx.beginPath();
-            ctx.ellipse(-9 * sc, -19 * sc, 5.2 * sc, 10.5 * sc, -0.52, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.ellipse(5 * sc, -18 * sc, 5.0 * sc, 10.0 * sc, 0.42, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-
-            // Tall iconic upright crimson-red front pommel (القربوس) with white beaded diamond stripe!
-            ctx.fillStyle = '#a32325';
-            ctx.strokeStyle = '#5e2c14';
-            ctx.lineWidth = 1.4 * sc;
-            ctx.beginPath();
-            ctx.moveTo(-6.5 * sc, -11 * sc);
-            ctx.lineTo(-5 * sc, -32 * sc);
-            ctx.quadraticCurveTo(-0.5 * sc, -37 * sc, 4 * sc, -32 * sc);
-            ctx.lineTo(5.5 * sc, -11 * sc);
+            ctx.moveTo(-6 * sc, -4 * sc);
+            ctx.lineTo(-4.5 * sc, -24 * sc);
+            ctx.quadraticCurveTo(0, -29 * sc, 4.5 * sc, -24 * sc);
+            ctx.lineTo(6 * sc, -4 * sc);
             ctx.closePath();
             ctx.fill();
             ctx.stroke();
-            // White beaded collar + vertical center seam down pommel
-            ctx.fillStyle = '#f8fafc';
-            for (let bx = -5; bx <= 4; bx += 2.3) {
-              ctx.beginPath();
-              ctx.arc(bx * sc, -13 * sc, 0.9 * sc, 0, Math.PI * 2);
-              ctx.fill();
-            }
-            for (let by = -29; by <= -15; by += 3.2) {
-              ctx.beginPath();
-              ctx.arc(-0.5 * sc, by * sc, 1.0 * sc, 0, Math.PI * 2);
-              ctx.fill();
+            // White embroidered diamond stitch down pommel
+            ctx.fillStyle = wTrim;
+            for (let by = -22; by <= -8; by += 3.5) {
+              ctx.beginPath(); ctx.arc(0, by * sc, 0.9 * sc, 0, Math.PI * 2); ctx.fill();
             }
 
-            // Main sculpted caramel-leather arched saddle skirt hugging the hump
-            ctx.fillStyle = '#c48136';
-            ctx.strokeStyle = '#472512';
-            ctx.lineWidth = 1.5 * sc;
+            // Crimson saddle drape skirt hugging flank
+            ctx.fillStyle = rTrim;
             ctx.beginPath();
-            ctx.moveTo(-24 * sc, 24 * sc);
-            ctx.quadraticCurveTo(-20 * sc, -5 * sc, -7.5 * sc, -13 * sc);
-            ctx.lineTo(7.5 * sc, -13 * sc);
-            ctx.quadraticCurveTo(20 * sc, -4 * sc, 24 * sc, 25 * sc);
-            ctx.lineTo(14 * sc, 26 * sc);
-            ctx.quadraticCurveTo(0.5 * sc, 4 * sc, -14 * sc, 26 * sc);
+            ctx.moveTo(-18 * sc, 8 * sc);
+            ctx.quadraticCurveTo(0, -2 * sc, 18 * sc, 8 * sc);
+            ctx.lineTo(20 * sc, 21 * sc);
+            ctx.quadraticCurveTo(0, 12 * sc, -20 * sc, 21 * sc);
             ctx.closePath();
             ctx.fill();
+            ctx.strokeStyle = yLit;
+            ctx.lineWidth = 1.2 * sc;
             ctx.stroke();
 
-            // Dark brown lower leather scalloped trim hugging underside arch
-            ctx.strokeStyle = '#381d0e';
-            ctx.lineWidth = 2.8 * sc;
-            ctx.beginPath();
-            ctx.moveTo(-14 * sc, 25 * sc);
-            ctx.quadraticCurveTo(0.5 * sc, 4 * sc, 14 * sc, 25 * sc);
-            ctx.stroke();
-
-            // Signature circular crimson leather medallions with gold rings
-            ctx.fillStyle = '#9f2325';
-            ctx.strokeStyle = '#e5b869';
-            ctx.lineWidth = 1.0 * sc;
-            for (const [mx, my, mr] of [[-14, 3, 2.9], [-11, 12, 2.2], [-15, 19, 1.7], [10, 3, 3.1], [13, 12, 2.4]]) {
+            // Swinging colorful woven wool tassels/fringes (Photo 15!)
+            const fringeSwing = windDir * (2.5 + gustFactor * 5.2) + Math.sin(stride * 2) * 3.0;
+            const fringeCols = ['#b91c1c', '#1e3a8a', '#facc15', '#f8fafc', '#b91c1c', '#1e3a8a'];
+            ctx.lineWidth = 1.6 * sc;
+            ctx.lineCap = 'round';
+            for (let f = 0; f < fringeCols.length; f++) {
+              const fx0 = (-14 + f * 5.6) * sc;
+              const fy0 = 18 * sc;
+              ctx.strokeStyle = fringeCols[f];
               ctx.beginPath();
-              ctx.arc(mx * sc, my * sc, mr * sc, 0, Math.PI * 2);
-              ctx.fill();
+              ctx.moveTo(fx0, fy0);
+              ctx.quadraticCurveTo(fx0 + fringeSwing * 0.5 * sc, fy0 + 9 * sc, fx0 + fringeSwing * sc, fy0 + 18 * sc);
               ctx.stroke();
             }
-
             ctx.restore();
 
-            // Graceful tapered S-curve camel neck (polygon ribbon)
-            const headBob = Math.sin(stride + 0.5) * 5.2 * sc + (isNight ? -4 * sc : 0);
-            const neckEndX = -56 * sc;
+            // Thick graceful U/J-shaped dromedary neck descending low then sweeping up (Photo 9!)
+            const headBob = Math.sin(stride + 0.5) * 4.4 * sc + (isNight ? -4 * sc : 0);
+            const neckEndX = -59 * sc;
             const neckEndY = -102 * sc + headBob;
-            const neckGrad = ctx.createLinearGradient(-30 * sc, -70 * sc, neckEndX, neckEndY);
+            const neckGrad = ctx.createLinearGradient(-30 * sc, -66 * sc, neckEndX, neckEndY);
             neckGrad.addColorStop(0, pal.camelBase);
+            neckGrad.addColorStop(0.55, pal.camelLight);
             neckGrad.addColorStop(1, pal.camelLight);
             ctx.fillStyle = neckGrad;
             ctx.beginPath();
-            ctx.moveTo(-25 * sc, -76 * sc);
-            ctx.bezierCurveTo(-40 * sc, -76 * sc, -46 * sc, -96 * sc, neckEndX + 2 * sc, neckEndY - 5 * sc);
-            ctx.lineTo(neckEndX + 4 * sc, neckEndY + 7 * sc);
-            ctx.bezierCurveTo(-42 * sc, -72 * sc, -36 * sc, -48 * sc, -21 * sc, -54 * sc);
+            ctx.moveTo(-26 * sc, -76 * sc);
+            ctx.bezierCurveTo(-40 * sc, -66 * sc, -50 * sc, -82 * sc, neckEndX + 4 * sc, neckEndY - 5 * sc);
+            ctx.lineTo(neckEndX + 6 * sc, neckEndY + 8 * sc);
+            ctx.bezierCurveTo(-48 * sc, -50 * sc, -36 * sc, -42 * sc, -22 * sc, -52 * sc);
             ctx.closePath();
             ctx.fill();
 
-            // Sculpted camel head facing left
+            // Soft fuzzy throat wool tuft (وبر العنق) beneath lower jaw curve
+            ctx.strokeStyle = pal.camelShade;
+            ctx.globalAlpha = 0.45;
+            ctx.lineWidth = 2.6 * sc;
+            ctx.beginPath();
+            ctx.moveTo(-49 * sc, -64 * sc + headBob * 0.35);
+            ctx.quadraticCurveTo(-53 * sc, -72 * sc + headBob * 0.6, -53 * sc, -84 * sc + headBob * 0.8);
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+
+            // Realistic sculpted dromedary head facing LEFT (Photo 9!)
             ctx.save();
             ctx.translate(neckEndX, neckEndY);
-            ctx.rotate((isNight ? -0.18 : 0.05) + Math.sin(stride) * 0.07);
+            ctx.rotate((isNight ? -0.14 : 0.04) + Math.sin(stride) * 0.055);
             ctx.fillStyle = pal.camelLight;
             ctx.beginPath();
-            ctx.ellipse(-6 * sc, 2 * sc, 13.5 * sc, 7.2 * sc, 0.08, 0, Math.PI * 2);
+            ctx.ellipse(-6 * sc, 1.5 * sc, 14.5 * sc, 7.6 * sc, 0.06, 0, Math.PI * 2);
             ctx.fill();
-            // Soft muzzle & lower jaw
+            // Brow ridge & rounded cheek shadow
+            ctx.fillStyle = pal.camelShade;
+            ctx.globalAlpha = 0.32;
+            ctx.beginPath();
+            ctx.ellipse(-2 * sc, 5.0 * sc, 8.2 * sc, 3.6 * sc, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+            // Raised expressive muzzle & split lower lip
             ctx.fillStyle = pal.camelBase;
             ctx.beginPath();
-            ctx.ellipse(-18 * sc, 5 * sc, 5.8 * sc, 4.6 * sc, 0.12, 0, Math.PI * 2);
+            ctx.ellipse(-19 * sc, 4.2 * sc, 6.4 * sc, 4.8 * sc, 0.1, 0, Math.PI * 2);
             ctx.fill();
+            ctx.strokeStyle = '#5c3c20';
+            ctx.lineWidth = 1.0 * sc;
+            ctx.beginPath(); ctx.moveTo(-24 * sc, 5.5 * sc); ctx.quadraticCurveTo(-19 * sc, 7.2 * sc, -14 * sc, 5.6 * sc); ctx.stroke();
             // Nostril
-            ctx.fillStyle = '#4a2e16';
-            ctx.beginPath();
-            ctx.ellipse(-20 * sc, 4 * sc, 1.4 * sc, 0.9 * sc, 0.3, 0, Math.PI * 2);
-            ctx.fill();
-            // Ear flick
+            ctx.fillStyle = '#3d2410';
+            ctx.beginPath(); ctx.ellipse(-21 * sc, 3.0 * sc, 1.5 * sc, 0.95 * sc, 0.28, 0, Math.PI * 2); ctx.fill();
+            // Small rounded camel ear set back
             ctx.fillStyle = pal.camelShade;
             ctx.beginPath();
-            ctx.ellipse(4 * sc, -6.5 * sc, 3.3 * sc, 5.4 * sc, -0.35 + Math.sin(elapsed * 2.5) * 0.16, 0, Math.PI * 2);
+            ctx.ellipse(5.5 * sc, -6.2 * sc, 3.1 * sc, 5.0 * sc, -0.35 + Math.sin(elapsed * 2.4) * 0.14, 0, Math.PI * 2);
             ctx.fill();
-            // Expressive blinking eye
+            // Alert blinking dark eye with glossy highlight
             ctx.fillStyle = '#1e1b18';
             if (blinkAmount > 0.55) {
-              ctx.fillRect(-10 * sc, -0.5 * sc, 3.8 * sc, 1.1 * sc);
+              ctx.fillRect(-10.5 * sc, -1.0 * sc, 3.9 * sc, 1.1 * sc);
             } else {
-              ctx.beginPath();
-              ctx.arc(-8 * sc, -0.5 * sc, 1.8 * sc, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.fillStyle = 'rgba(255,255,255,0.6)';
-              ctx.beginPath();
-              ctx.arc(-8.6 * sc, -1.1 * sc, 0.6 * sc, 0, Math.PI * 2);
-              ctx.fill();
+              ctx.beginPath(); ctx.arc(-8.5 * sc, -1.0 * sc, 1.9 * sc, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = 'rgba(255,255,255,0.75)';
+              ctx.beginPath(); ctx.arc(-9.1 * sc, -1.6 * sc, 0.65 * sc, 0, Math.PI * 2); ctx.fill();
             }
-            // Halter leather strap
-            ctx.strokeStyle = '#6b2719';
+            // Traditional braided leather halter + brass ring
+            ctx.strokeStyle = '#7c2d12';
             ctx.lineWidth = 2.0 * sc;
             ctx.beginPath();
-            ctx.moveTo(-15 * sc, 0.5 * sc);
-            ctx.lineTo(-15 * sc, 9.5 * sc);
-            ctx.moveTo(-15 * sc, 4 * sc);
-            ctx.lineTo(-1 * sc, 2 * sc);
+            ctx.moveTo(-16 * sc, 0.5 * sc);
+            ctx.lineTo(-16 * sc, 9.8 * sc);
+            ctx.moveTo(-16 * sc, 3.5 * sc);
+            ctx.lineTo(-1 * sc, 1.5 * sc);
+            ctx.moveTo(-1 * sc, 1.5 * sc);
+            ctx.lineTo(3 * sc, 8.2 * sc);
             ctx.stroke();
-            ctx.fillStyle = '#d4af37';
-            ctx.beginPath();
-            ctx.arc(-15 * sc, 9.5 * sc, 2.0 * sc, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.fillStyle = '#facc15';
+            ctx.beginPath(); ctx.arc(-16 * sc, 9.8 * sc, 2.2 * sc, 0, Math.PI * 2); ctx.fill();
 
             ctx.restore();
             ctx.restore();
 
-            // Accurate world coordinates for halter ring so lead rope connects cleanly
-            const localHX = (neckEndX - 15 * sc);
-            const localHY = (neckEndY + 9.5 * sc);
+            const localHX = (neckEndX - 16 * sc);
+            const localHY = (neckEndY + 9.8 * sc);
             return {
               x: cx + localHX * Math.cos(lean) - localHY * Math.sin(lean),
               y: groundY + bob + localHX * Math.sin(lean) + localHY * Math.cos(lean),
@@ -4847,7 +5139,11 @@
           }
 
           function drawSahrawiPerson(px, groundY, sc, windDir, gustFactor, dt) {
-            const isWoman = scene.key === 'cloudy' || scene.key === 'rain';
+            // Auto-alternate naturally between Sahrawi Woman in Melhfa & Sahrawi Man in Daraa!
+            const slotHour = slotMetrics && typeof slotMetrics.hour === 'number' ? Math.floor(slotMetrics.hour) : 12;
+            const autoIsWoman = (slotHour % 2 === 1) || scene.key === 'cloudy' || scene.key === 'rain';
+            const isWoman = characterMode === 'woman' ? true : characterMode === 'man' ? false : autoIsWoman;
+
             const isNight = scene.celestial ? scene.celestial.isDark : scene.key === 'clear_night';
             const isCalmNight = scene.key === 'clear_night';
             const isDust = scene.key === 'dust_wind';
@@ -4855,39 +5151,49 @@
             const isRain = scene.key === 'rain';
             const walking = !isCalmNight;
             const stride = walking ? walkPhase + 0.35 : elapsed * 0.5;
-            const bob = walking ? Math.abs(Math.sin(stride)) * 4.0 * sc : Math.sin(elapsed * 1.1) * 1.1 * sc;
+            const bob = walking ? Math.abs(Math.sin(stride)) * 3.4 * sc : Math.sin(elapsed * 1.1) * 1.0 * sc;
 
-            // Authentic Guelmim / Sahrawi wardrobe palettes matching the attached sky-blue Daraa!
-            const robeMain = isRain ? '#0f766e' : isWoman ? '#4f377b' : isDust ? '#2c5da0' : isHot ? '#f4f6f9' : isNight ? '#1d366e' : '#85bcf0';
-            const robeLight = isRain ? '#1b998b' : isWoman ? '#6b4ca3' : isDust ? '#4f82c4' : isHot ? '#ffffff' : isNight ? '#335596' : '#b7d9f9';
-            const robeShade = isRain ? '#0b4f4a' : isWoman ? '#332055' : isDust ? '#183768' : isHot ? '#cfd6e0' : isNight ? '#101f44' : '#5890c9';
-            const robeRim = isRain ? '#99f6e4' : isWoman ? '#ddd6fe' : isDust ? '#bfdbfe' : isHot ? '#ffffff' : isNight ? '#93c5fd' : '#e6f3ff';
-            // Signature caramel-brown Sahrawi embroidery from reference photo
-            const embBrown = isNight ? '#9c663b' : '#b36b38';
-            const skin = '#b4764c';
-            const headWrap = isDust ? '#132852' : isHot ? '#fff8e6' : isRain ? '#0f766e' : isWoman ? '#4f377b' : '#f8fafc';
+            // Authentic Guelmim Sahrawi palettes directly inspired by Photos 10–14!
+            // - Man: Vivid Royal Cobalt Blue Daraa (Photo 10!) or Crisp White Daraa in heat, black Letham turban
+            // - Woman: Traditional Black Translucent Melhfa over White or Soft Sky-Blue Skirt (Photos 11–14!)
+            const robeMain = isWoman
+              ? (isHot ? '#e2f1fc' : '#f1f5f9')
+              : (isHot ? '#f8fafc' : isNight ? '#1e3a8a' : '#2563eb');
+            const robeLight = isWoman
+              ? (isHot ? '#f0f9ff' : '#ffffff')
+              : (isHot ? '#ffffff' : isNight ? '#3b5fbf' : '#60a5fa');
+            const robeShade = isWoman
+              ? (isHot ? '#93c5fd' : '#cbd5e1')
+              : (isHot ? '#cbd5e1' : isNight ? '#0f1f4d' : '#1d4ed8');
+            const robeRim = isWoman ? '#ffffff' : (isHot ? '#ffffff' : '#bfdbfe');
+            const embGold = '#d4af37';
+            const skin = '#b57b52';
+            const melhfaBlack = isNight ? '#111827' : '#18181b';
+            const melhfaSheen = isNight ? '#273043' : '#3f3f46';
+            const headWrap = isWoman ? melhfaBlack : (isHot ? '#0f172a' : '#18181b');
 
-            // Person ALWAYS leads forward facing LEFT (-x) into the weather!
-            const forwardLean = isDust ? -0.14 - gustFactor * 0.07 : isRain ? -0.06 : isNight ? 0.02 : -0.04;
+            const forwardLean = isDust ? -0.12 - gustFactor * 0.06 : isRain ? -0.05 : isNight ? 0.02 : -0.035;
 
-            // Soft ground shadow
             ctx.save();
-            ctx.fillStyle = 'rgba(0,0,0,0.26)';
+            const shGrad = ctx.createRadialGradient(px, groundY + 3 * sc, 4 * sc, px, groundY + 3 * sc, 28 * sc);
+            shGrad.addColorStop(0, 'rgba(0,0,0,0.28)');
+            shGrad.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = shGrad;
             ctx.beginPath();
-            ctx.ellipse(px, groundY + 3 * sc, 28 * sc, 5.2 * sc, 0, 0, Math.PI * 2);
+            ctx.ellipse(px, groundY + 3 * sc, 28 * sc, 5.4 * sc, 0, 0, Math.PI * 2);
             ctx.fill();
 
             ctx.translate(px, groundY - bob);
             ctx.rotate(forwardLean);
 
-            // Bold visible stepping legs + desert sandals POINTING LEFT (-x)!
-            const legA = walking ? -Math.sin(stride) * 14 * sc : -3 * sc; // negative = forward LEFT
-            const legB = walking ? Math.sin(stride) * 14 * sc : 4 * sc;
-            const liftA = walking ? Math.max(0, Math.cos(stride)) * 5 * sc : 0;
-            const liftB = walking ? Math.max(0, Math.cos(stride + Math.PI)) * 5 * sc : 0;
+            // Stepping legs + leather sandals pointing LEFT (-x)
+            const legA = walking ? -Math.sin(stride) * 13 * sc : -3 * sc;
+            const legB = walking ? Math.sin(stride) * 13 * sc : 4 * sc;
+            const liftA = walking ? Math.max(0, Math.cos(stride)) * 4.5 * sc : 0;
+            const liftB = walking ? Math.max(0, Math.cos(stride + Math.PI)) * 4.5 * sc : 0;
 
             ctx.strokeStyle = '#382012';
-            ctx.lineWidth = 6.0 * sc;
+            ctx.lineWidth = 5.6 * sc;
             ctx.lineCap = 'round';
             ctx.beginPath();
             ctx.moveTo(4 * sc, -26 * sc);
@@ -4896,240 +5202,275 @@
             ctx.lineTo(-4 * sc + legA, -2 * sc - liftA);
             ctx.stroke();
 
-            // Sandals facing LEFT (-x)
             ctx.fillStyle = '#5c341d';
             ctx.beginPath();
-            ctx.ellipse(1 * sc + legB, -1 * sc - liftB, 6.2 * sc, 2.4 * sc, 0, 0, Math.PI * 2);
-            ctx.ellipse(-7 * sc + legA, -1 * sc - liftA, 6.2 * sc, 2.4 * sc, 0, 0, Math.PI * 2);
+            ctx.ellipse(1 * sc + legB, -1 * sc - liftB, 6.0 * sc, 2.3 * sc, 0, 0, Math.PI * 2);
+            ctx.ellipse(-7 * sc + legA, -1 * sc - liftA, 6.0 * sc, 2.3 * sc, 0, 0, Math.PI * 2);
             ctx.fill();
 
             if (walking && !isRain && Math.abs(Math.sin(stride)) > 0.9 && Math.random() < 0.28) {
               dustPuffs.push({ x: px + legA, y: groundY, vx: -windDir * rand(18, 42), vy: rand(-12, -3), r: rand(3, 5.6) * sc, life: 0, maxLife: 0.72 });
             }
 
-            // Flowing voluminous billow drifting RIGHT (+x) behind walking figure!
-            const backBillow = (12 + gustFactor * 26 + (windDir < 0 ? 8 : -2)) * sc;
-            const ripple = Math.sin(elapsed * (4.0 + gustFactor * 4.8)) * (3.5 + gustFactor * 7.5) * sc;
+            const backBillow = (12 + gustFactor * 24 + (windDir < 0 ? 7 : -2)) * sc;
+            const ripple = Math.sin(elapsed * (3.8 + gustFactor * 4.5)) * (3.2 + gustFactor * 6.8) * sc;
 
-            // Back flowing wing-sleeve & cape drape (classic wide Sahrawi Daraa silhouette!)
-            const wingGrad = ctx.createLinearGradient(-22 * sc, -80 * sc, 28 * sc + backBillow, -14 * sc);
-            wingGrad.addColorStop(0, robeLight);
-            wingGrad.addColorStop(0.55, robeMain);
-            wingGrad.addColorStop(1, robeShade);
-            ctx.fillStyle = wingGrad;
-            ctx.beginPath();
-            ctx.moveTo(-14 * sc, -80 * sc);
-            ctx.lineTo(14 * sc, -80 * sc);
-            // Wide rectangular trailing wing-sleeve opening billowing back (+x)
-            ctx.quadraticCurveTo(30 * sc + backBillow * 0.45, -62 * sc, 34 * sc + backBillow * 0.65, -42 * sc + ripple * 0.4);
-            ctx.lineTo(22 * sc + backBillow * 0.4, -39 * sc + ripple * 0.3);
-            ctx.quadraticCurveTo(22 * sc + backBillow * 0.9, -24 * sc, 24 * sc + backBillow * 1.05 + ripple * 0.4, -12 * sc);
-            // Full wide pleated bottom hem
-            ctx.quadraticCurveTo(2 * sc + backBillow * 0.35, -8 * sc - ripple * 0.2, -22 * sc, -12 * sc);
-            // Front wing-sleeve sweeping down into skirt folds
-            ctx.quadraticCurveTo(-24 * sc, -30 * sc, -26 * sc, -42 * sc);
-            ctx.lineTo(-30 * sc, -44 * sc);
-            ctx.quadraticCurveTo(-27 * sc, -66 * sc, -14 * sc, -80 * sc);
-            ctx.closePath();
-            ctx.fill();
-
-            // Subtle vertical woven sheen folds mirroring the real Daraa drape
-            ctx.strokeStyle = robeShade;
-            ctx.globalAlpha = 0.28;
-            ctx.lineWidth = 1.4 * sc;
-            for (const fx of [-10, -2, 7, 15]) {
+            if (isWoman) {
+              // AUTHENTIC SAHRAWI WOMAN (Guelmim Melhfa — Photos 11–14!)
+              // 1. Flowing layered white/light-blue pleated lower skirt billowing behind!
+              const skGrad = ctx.createLinearGradient(-20 * sc, -58 * sc, 26 * sc + backBillow, -10 * sc);
+              skGrad.addColorStop(0, robeLight);
+              skGrad.addColorStop(0.55, robeMain);
+              skGrad.addColorStop(1, robeShade);
+              ctx.fillStyle = skGrad;
               ctx.beginPath();
-              ctx.moveTo(fx * sc, -76 * sc);
-              ctx.quadraticCurveTo((fx + 3) * sc + backBillow * 0.14, -44 * sc, (fx + 4) * sc + backBillow * 0.3, -13 * sc);
-              ctx.stroke();
-            }
-            ctx.globalAlpha = 1;
-
-            // Sunlit rim highlight along front leading shoulder edge
-            ctx.strokeStyle = robeRim;
-            ctx.lineWidth = 1.5 * sc;
-            ctx.beginPath();
-            ctx.moveTo(-14 * sc, -80 * sc);
-            ctx.quadraticCurveTo(-27 * sc, -66 * sc, -30 * sc, -44 * sc);
-            ctx.stroke();
-
-            // Signature Sahrawi Daraa Caramel-Brown Embroidery (from reference photo!)
-            if (!isWoman) {
-              // Deep V-neck slit bordered in thick brown
-              ctx.fillStyle = embBrown;
-              ctx.beginPath();
-              ctx.moveTo(-7.5 * sc, -80 * sc);
-              ctx.lineTo(-2.5 * sc, -56 * sc);
-              ctx.lineTo(1.5 * sc, -56 * sc);
-              ctx.lineTo(5.5 * sc, -80 * sc);
-              ctx.lineTo(3.2 * sc, -80 * sc);
-              ctx.lineTo(-0.5 * sc, -60 * sc);
-              ctx.lineTo(-5.0 * sc, -80 * sc);
+              ctx.moveTo(-14 * sc, -58 * sc);
+              ctx.lineTo(13 * sc, -58 * sc);
+              ctx.quadraticCurveTo(22 * sc + backBillow * 0.75, -34 * sc, 26 * sc + backBillow * 1.1 + ripple * 0.4, -10 * sc);
+              ctx.quadraticCurveTo(2 * sc + backBillow * 0.35, -6 * sc - ripple * 0.2, -23 * sc, -10 * sc);
+              ctx.quadraticCurveTo(-20 * sc, -34 * sc, -14 * sc, -58 * sc);
               ctx.closePath();
               ctx.fill();
 
-              // Iconic asymmetric chest yoke panel dropping cleanly toward waist
-              ctx.beginPath();
-              ctx.moveTo(-7.5 * sc, -80 * sc);
-              ctx.lineTo(-9.2 * sc, -49 * sc);
-              ctx.lineTo(2.5 * sc, -41 * sc);
-              ctx.lineTo(-2.8 * sc, -50 * sc);
-              ctx.lineTo(-2.5 * sc, -56 * sc);
-              ctx.lineTo(-5.0 * sc, -80 * sc);
-              ctx.closePath();
-              ctx.fill();
-
-              // Horizontal chest cross-band linking to sleeve seam
-              ctx.fillRect(-6.5 * sc, -61.5 * sc, 20 * sc, 2.4 * sc);
-
-              // Ornate diamond-quatrefoil brown medallions with vertical finials (matching Daraa reference!)
-              const drawMedallion = (mx, my, ms) => {
+              // Crisp diagonal skirt pleats
+              ctx.strokeStyle = robeShade;
+              ctx.globalAlpha = 0.45;
+              ctx.lineWidth = 1.3 * sc;
+              for (const fx of [-10, -2, 6, 13]) {
                 ctx.beginPath();
-                ctx.moveTo(mx, my - 7.8 * ms);
-                ctx.lineTo(mx + 1.0 * ms, my - 3.6 * ms);
-                ctx.lineTo(mx + 4.4 * ms, my);
-                ctx.lineTo(mx + 1.0 * ms, my + 3.6 * ms);
-                ctx.lineTo(mx, my + 7.8 * ms);
-                ctx.lineTo(mx - 1.0 * ms, my + 3.6 * ms);
-                ctx.lineTo(mx - 4.4 * ms, my);
-                ctx.lineTo(mx - 1.0 * ms, my - 3.6 * ms);
-                ctx.closePath();
-                ctx.fill();
-              };
-              drawMedallion(5.6 * sc, -70.5 * sc, 0.86 * sc);
-              drawMedallion(3.0 * sc, -52.5 * sc, 0.92 * sc);
-            } else {
-              // Subtle vertical gold/lavender Melhfa trim for woman
-              ctx.strokeStyle = robeRim;
-              ctx.globalAlpha = 0.55;
-              ctx.lineWidth = 1.6 * sc;
-              ctx.beginPath();
-              ctx.moveTo(-5 * sc, -78 * sc);
-              ctx.quadraticCurveTo(-4 * sc, -46 * sc, -3 * sc + backBillow * 0.14, -14 * sc);
-              ctx.stroke();
+                ctx.moveTo(fx * sc, -56 * sc);
+                ctx.quadraticCurveTo((fx + 3) * sc + backBillow * 0.18, -32 * sc, (fx + 5) * sc + backBillow * 0.36, -11 * sc);
+                ctx.stroke();
+              }
               ctx.globalAlpha = 1;
+
+              // 2. Draped translucent-black/charcoal upper Melhfa shawl (النيلة) billowing gracefully over shoulders!
+              const mGrad = ctx.createLinearGradient(-18 * sc, -84 * sc, 28 * sc + backBillow, -38 * sc);
+              mGrad.addColorStop(0, melhfaSheen);
+              mGrad.addColorStop(0.45, melhfaBlack);
+              mGrad.addColorStop(1, '#09090b');
+              ctx.fillStyle = mGrad;
+              ctx.beginPath();
+              ctx.moveTo(-13 * sc, -80 * sc);
+              ctx.lineTo(12 * sc, -80 * sc);
+              ctx.quadraticCurveTo(28 * sc + backBillow * 0.55, -64 * sc, 32 * sc + backBillow * 0.85 + ripple * 0.45, -36 * sc);
+              ctx.quadraticCurveTo(10 * sc + backBillow * 0.28, -42 * sc, -6 * sc, -48 * sc);
+              ctx.quadraticCurveTo(-18 * sc, -44 * sc, -24 * sc, -50 * sc);
+              ctx.quadraticCurveTo(-22 * sc, -68 * sc, -13 * sc, -80 * sc);
+              ctx.closePath();
+              ctx.fill();
+
+              // Shimmering gold & dark-bead Sahrawi chest necklace (اللبّة — Photos 11, 13, 14!)
+              ctx.strokeStyle = embGold;
+              ctx.lineWidth = 1.4 * sc;
+              ctx.beginPath();
+              ctx.arc(-1 * sc, -76 * sc, 8.2 * sc, 0.25, Math.PI - 0.25);
+              ctx.stroke();
+              ctx.fillStyle = embGold;
+              for (const dx of [-5, -2.5, 0, 2.5, 5]) {
+                ctx.beginPath(); ctx.arc((-1 + dx) * sc, (-76 + Math.sqrt(Math.max(0, 67 - dx * dx))) * sc, 1.0 * sc, 0, Math.PI * 2); ctx.fill();
+              }
+            } else {
+              // AUTHENTIC SAHRAWI MAN (Royal Cobalt Blue / White Daraa — Photo 10!)
+              const wingGrad = ctx.createLinearGradient(-22 * sc, -82 * sc, 28 * sc + backBillow, -14 * sc);
+              wingGrad.addColorStop(0, robeLight);
+              wingGrad.addColorStop(0.5, robeMain);
+              wingGrad.addColorStop(1, robeShade);
+              ctx.fillStyle = wingGrad;
+              ctx.beginPath();
+              ctx.moveTo(-14 * sc, -81 * sc);
+              ctx.lineTo(14 * sc, -81 * sc);
+              ctx.quadraticCurveTo(30 * sc + backBillow * 0.45, -62 * sc, 34 * sc + backBillow * 0.65, -42 * sc + ripple * 0.4);
+              ctx.lineTo(22 * sc + backBillow * 0.4, -39 * sc + ripple * 0.3);
+              ctx.quadraticCurveTo(22 * sc + backBillow * 0.9, -24 * sc, 24 * sc + backBillow * 1.05 + ripple * 0.4, -12 * sc);
+              ctx.quadraticCurveTo(2 * sc + backBillow * 0.35, -8 * sc - ripple * 0.2, -22 * sc, -12 * sc);
+              ctx.quadraticCurveTo(-24 * sc, -30 * sc, -26 * sc, -42 * sc);
+              ctx.lineTo(-30 * sc, -44 * sc);
+              ctx.quadraticCurveTo(-27 * sc, -66 * sc, -14 * sc, -81 * sc);
+              ctx.closePath();
+              ctx.fill();
+
+              // Rich woven Daraa sheen folds
+              ctx.strokeStyle = robeShade;
+              ctx.globalAlpha = 0.32;
+              ctx.lineWidth = 1.4 * sc;
+              for (const fx of [-10, -2, 7, 15]) {
+                ctx.beginPath();
+                ctx.moveTo(fx * sc, -76 * sc);
+                ctx.quadraticCurveTo((fx + 3) * sc + backBillow * 0.14, -44 * sc, (fx + 4) * sc + backBillow * 0.3, -13 * sc);
+                ctx.stroke();
+              }
+              ctx.globalAlpha = 1;
+
+              // Sunlit highlight along leading shoulder
+              ctx.strokeStyle = robeRim;
+              ctx.lineWidth = 1.5 * sc;
+              ctx.beginPath();
+              ctx.moveTo(-14 * sc, -81 * sc);
+              ctx.quadraticCurveTo(-27 * sc, -66 * sc, -30 * sc, -44 * sc);
+              ctx.stroke();
+
+              // Gold-amber chest embroidery + black neck scarf (matching Photo 10!)
+              ctx.fillStyle = isHot ? '#b36b38' : '#d4af37';
+              ctx.beginPath();
+              ctx.moveTo(-6.5 * sc, -81 * sc);
+              ctx.lineTo(-2 * sc, -58 * sc);
+              ctx.lineTo(1.5 * sc, -58 * sc);
+              ctx.lineTo(5 * sc, -81 * sc);
+              ctx.closePath();
+              ctx.fill();
+              // Draped dark indigo scarf loop across chest (Photo 10!)
+              ctx.strokeStyle = headWrap;
+              ctx.lineWidth = 4.2 * sc;
+              ctx.beginPath();
+              ctx.moveTo(-6 * sc, -79 * sc);
+              ctx.quadraticCurveTo(0, -64 * sc, 7 * sc, -76 * sc);
+              ctx.stroke();
             }
 
-            // Back/trailing arm reaching RIGHT (+x) gripping the camel's lead rope!
-            const ropeHandLocalX = 28 * sc + (walking ? Math.sin(stride) * 4.5 * sc : 0);
-            const ropeHandLocalY = -50 * sc + (walking ? Math.cos(stride) * 3.5 * sc : 0);
-            ctx.strokeStyle = robeShade;
-            ctx.lineWidth = 5.4 * sc;
+            // Back/trailing arm gripping camel lead rope
+            const ropeHandLocalX = 28 * sc + (walking ? Math.sin(stride) * 4.2 * sc : 0);
+            const ropeHandLocalY = -50 * sc + (walking ? Math.cos(stride) * 3.2 * sc : 0);
+            ctx.strokeStyle = isWoman ? melhfaBlack : robeShade;
+            ctx.lineWidth = 5.2 * sc;
             ctx.lineCap = 'round';
             ctx.beginPath();
-            ctx.moveTo(14 * sc, -66 * sc);
+            ctx.moveTo(13 * sc, -67 * sc);
             ctx.quadraticCurveTo(22 * sc, -56 * sc, ropeHandLocalX, ropeHandLocalY);
             ctx.stroke();
+            if (isWoman) {
+              ctx.strokeStyle = embGold;
+              ctx.lineWidth = 1.8 * sc;
+              ctx.beginPath(); ctx.arc(ropeHandLocalX - 1.5 * sc, ropeHandLocalY, 2.8 * sc, 0, Math.PI * 2); ctx.stroke();
+            }
             ctx.fillStyle = skin;
-            ctx.beginPath();
-            ctx.arc(ropeHandLocalX, ropeHandLocalY, 3.2 * sc, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.beginPath(); ctx.arc(ropeHandLocalX, ropeHandLocalY, 3.1 * sc, 0, Math.PI * 2); ctx.fill();
 
-            // Front/leading arm facing LEFT (-x) with clear weather-reactive action!
+            // Front/leading arm facing LEFT (-x) with weather gesture
             let frontHandX = -22 * sc;
             let frontHandY = -48 * sc;
             if (isDust || isHot) {
-              // Lifts front hand forward/up to shield eyes facing the LEFT weather!
-              const shieldLift = isHot ? 0.92 + 0.08 * Math.sin(elapsed * 1.4) : 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(elapsed * 2.2));
+              const shieldLift = isHot ? 0.90 + 0.08 * Math.sin(elapsed * 1.4) : 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(elapsed * 2.2));
               frontHandX = (-24 + shieldLift * 14) * sc;
               frontHandY = (-50 - shieldLift * 41) * sc;
             } else if (isRain) {
-              // Holds Navy umbrella cleanly forward and lifted above face!
               frontHandX = -18 * sc;
               frontHandY = -72 * sc;
             } else {
-              const armSwing = walking ? -Math.sin(stride) * 11 * sc : 0;
+              const armSwing = walking ? -Math.sin(stride) * 10 * sc : 0;
               frontHandX = (-22 + armSwing) * sc;
-              frontHandY = (-49 - Math.abs(Math.sin(stride)) * 3.5) * sc;
+              frontHandY = (-49 - Math.abs(Math.sin(stride)) * 3.0) * sc;
             }
 
-            ctx.strokeStyle = robeMain;
-            ctx.lineWidth = 5.6 * sc;
+            ctx.strokeStyle = isWoman ? melhfaBlack : robeMain;
+            ctx.lineWidth = 5.4 * sc;
             ctx.beginPath();
-            ctx.moveTo(-14 * sc, -68 * sc);
+            ctx.moveTo(-13 * sc, -69 * sc);
             ctx.quadraticCurveTo(-22 * sc, -58 * sc, frontHandX, frontHandY);
             ctx.stroke();
+            if (isWoman) {
+              ctx.strokeStyle = embGold;
+              ctx.lineWidth = 1.8 * sc;
+              ctx.beginPath(); ctx.arc(frontHandX + 1 * sc, frontHandY, 2.8 * sc, 0, Math.PI * 2); ctx.stroke();
+            }
             ctx.fillStyle = skin;
-            ctx.beginPath();
-            ctx.arc(frontHandX, frontHandY, 3.2 * sc, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.beginPath(); ctx.arc(frontHandX, frontHandY, 3.1 * sc, 0, Math.PI * 2); ctx.fill();
 
-            // Head & expressive LEFT-facing gaze looking forward into the weather!
-            const headTilt = isNight ? 0.28 : scene.key === 'cloudy' ? 0.14 : isDust ? -0.14 : 0;
+            // Sculpted Head with authentic headdress
+            const headTilt = isNight ? 0.20 : scene.key === 'cloudy' ? 0.10 : isDust ? -0.12 : 0;
             ctx.save();
             ctx.translate(-1 * sc, -91 * sc);
             ctx.rotate(headTilt);
 
-            // Lush tapered waving Letham scarf tail trailing RIGHT (+x) behind head!
-            if (isDust || !isWoman) {
-              const segs = 10;
-              const sLen = (isDust ? 48 : 24) * (0.7 + gustFactor * 0.65);
-              const upper = [];
-              const lower = [];
-              for (let n = 0; n <= segs; n++) {
-                const nt = n / segs;
-                const sx = (4 + nt * sLen) * sc; // ALWAYS trails behind (+x)
-                const wave = Math.sin(elapsed * (5.2 + gustFactor * 6.8) - n * 0.72) * (isDust ? 7.5 : 3.4) * nt * sc;
-                const sy = (2 + nt * (isDust ? 10 : 18)) * sc + wave;
-                const halfW = (4.8 * (1 - nt * 0.72)) * sc;
-                upper.push([sx, sy - halfW]);
-                lower.push([sx, sy + halfW]);
-              }
-              ctx.fillStyle = headWrap;
-              ctx.beginPath();
-              ctx.moveTo(upper[0][0], upper[0][1]);
-              for (let n = 1; n <= segs; n++) ctx.lineTo(upper[n][0], upper[n][1]);
-              for (let n = segs; n >= 0; n--) ctx.lineTo(lower[n][0], lower[n][1]);
-              ctx.closePath();
-              ctx.fill();
+            // Trailing wind-blown Letham tail (Man) or flowing Melhfa scarf (Woman)
+            const segs = 10;
+            const sLen = (isWoman ? 34 : isDust ? 46 : 24) * (0.7 + gustFactor * 0.65);
+            const upper = [];
+            const lower = [];
+            for (let n = 0; n <= segs; n++) {
+              const nt = n / segs;
+              const sx = (4 + nt * sLen) * sc;
+              const wave = Math.sin(elapsed * (4.8 + gustFactor * 6.0) - n * 0.7) * (isDust ? 7.0 : 3.5) * nt * sc;
+              const sy = (2 + nt * (isWoman ? 26 : isDust ? 10 : 18)) * sc + wave;
+              const halfW = ((isWoman ? 7.5 : 4.8) * (1 - nt * 0.6)) * sc;
+              upper.push([sx, sy - halfW]);
+              lower.push([sx, sy + halfW]);
             }
-
-            // Head / warm skin tone
-            ctx.fillStyle = skin;
-            ctx.beginPath();
-            ctx.arc(0, 0, 9.2 * sc, 0, Math.PI * 2);
-            ctx.fill();
-
-            // Layered turban / Melhfa hood wrap
             ctx.fillStyle = headWrap;
             ctx.beginPath();
-            ctx.arc(0.5 * sc, -2.5 * sc, 10.2 * sc, Math.PI * 0.82, Math.PI * 2.18);
+            ctx.moveTo(upper[0][0], upper[0][1]);
+            for (let n = 1; n <= segs; n++) ctx.lineTo(upper[n][0], upper[n][1]);
+            for (let n = segs; n >= 0; n--) ctx.lineTo(lower[n][0], lower[n][1]);
+            ctx.closePath();
             ctx.fill();
-            if (isDust) {
-              // Lower Letham veil covering mouth & nose facing LEFT
+
+            // Warm sculpted face profile facing LEFT
+            ctx.fillStyle = skin;
+            ctx.beginPath();
+            ctx.arc(0, 0, 9.0 * sc, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (isWoman) {
+              // Black Melhfa hood wrapping head cleanly
+              ctx.fillStyle = melhfaBlack;
+              ctx.beginPath();
+              ctx.arc(1.2 * sc, -1.8 * sc, 10.4 * sc, Math.PI * 0.78, Math.PI * 2.24);
+              ctx.fill();
+              // Iconic bejeweled GOLDEN Sahrawi forehead crown (العكّة — Photos 12–14!)
+              ctx.strokeStyle = embGold;
+              ctx.lineWidth = 2.4 * sc;
+              ctx.beginPath();
+              ctx.arc(-1.8 * sc, -2.5 * sc, 8.2 * sc, Math.PI * 0.96, Math.PI * 1.62);
+              ctx.stroke();
+              // Tiny dangling gold coins & emerald/ruby dots
+              for (let c = 0; c < 4; c++) {
+                const a = Math.PI * (1.04 + c * 0.16);
+                const cxD = -1.8 * sc + Math.cos(a) * 8.0 * sc;
+                const cyD = -2.5 * sc + Math.sin(a) * 8.0 * sc + 1.2 * sc;
+                ctx.fillStyle = c === 1 ? '#dc2626' : c === 2 ? '#16a34a' : '#facc15';
+                ctx.beginPath(); ctx.arc(cxD, cyD, 1.3 * sc, 0, Math.PI * 2); ctx.fill();
+              }
+              // Gentle eye looking forward LEFT
+              ctx.fillStyle = '#1e1b18';
+              ctx.beginPath(); ctx.arc(-5.6 * sc, -0.4 * sc, 1.15 * sc, 0, Math.PI * 2); ctx.fill();
+              // Subtle dark kohl line / lip hint
+              ctx.fillStyle = '#7c2d12';
+              ctx.beginPath(); ctx.arc(-6.4 * sc, 4.1 * sc, 0.9 * sc, 0, Math.PI * 2); ctx.fill();
+            } else {
+              // Authentic Black Letham turban (Photo 10!)
               ctx.fillStyle = headWrap;
               ctx.beginPath();
-              ctx.ellipse(-2.8 * sc, 4.4 * sc, 7.8 * sc, 5.4 * sc, 0, 0, Math.PI * 2);
+              ctx.arc(0.5 * sc, -2.5 * sc, 10.4 * sc, Math.PI * 0.80, Math.PI * 2.20);
               ctx.fill();
-              // Eye peeking forward LEFT (-x)
-              ctx.fillStyle = skin;
-              ctx.fillRect(-7.2 * sc, -2 * sc, 6.2 * sc, 2.8 * sc);
-              ctx.fillStyle = '#1e1b18';
-              ctx.beginPath();
-              ctx.arc(-5.2 * sc, -0.5 * sc, 1.15 * sc, 0, Math.PI * 2);
-              ctx.fill();
-            } else if (isWoman) {
-              // Flowing Melhfa headscarf trailing RIGHT (+x) over back shoulder
-              const mw = (14 + gustFactor * 16) * sc;
-              const mr = Math.sin(elapsed * 4.5) * 4 * sc;
-              ctx.beginPath();
-              ctx.moveTo(9 * sc, -2 * sc);
-              ctx.quadraticCurveTo(20 * sc + mw * 0.6, 10 * sc + mr * 0.4, 20 * sc + mw * 1.1, 32 * sc + mr);
-              ctx.quadraticCurveTo(6 * sc + mw * 0.4, 24 * sc, 2 * sc, 11 * sc);
-              ctx.closePath();
-              ctx.fill();
+              if (isDust) {
+                ctx.fillStyle = headWrap;
+                ctx.beginPath();
+                ctx.ellipse(-2.8 * sc, 4.4 * sc, 7.8 * sc, 5.4 * sc, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = skin;
+                ctx.fillRect(-7.2 * sc, -2 * sc, 6.2 * sc, 2.8 * sc);
+                ctx.fillStyle = '#1e1b18';
+                ctx.beginPath(); ctx.arc(-5.2 * sc, -0.5 * sc, 1.15 * sc, 0, Math.PI * 2); ctx.fill();
+              } else {
+                // Neat Sahrawi jaw-line beard strap (Photo 10!) & alert eye
+                ctx.fillStyle = '#27272a';
+                ctx.beginPath();
+                ctx.arc(-1.8 * sc, 2.2 * sc, 7.8 * sc, Math.PI * 0.48, Math.PI * 0.96);
+                ctx.lineTo(-4.0 * sc, 5.0 * sc);
+                ctx.closePath();
+                ctx.fill();
+                ctx.fillStyle = '#1e1b18';
+                ctx.beginPath(); ctx.arc(-5.5 * sc, -0.8 * sc, 1.15 * sc, 0, Math.PI * 2); ctx.fill();
+              }
             }
 
-            // Cold breath vapor puff drifting forward LEFT (-x) when temp < 12°C
             if (scene.effects.frost && elapsed >= nextBreathTime) {
-              const bx = px - 10 * sc;
-              const by = groundY - bob - 88 * sc;
-              breathPuffs.push({ x: bx, y: by, vx: -18, vy: -14, r: 2.8 * sc, life: 0, maxLife: 1.5 });
+              breathPuffs.push({ x: px - 10 * sc, y: groundY - bob - 88 * sc, vx: -18, vy: -14, r: 2.8 * sc, life: 0, maxLife: 1.5 });
               nextBreathTime = elapsed + rand(2.0, 3.2);
             }
             ctx.restore();
 
-            // Articulated ribbed Navy Umbrella in rain with live bouncing splash sparks!
+            // Articulated ribbed Navy Umbrella in rain
             let umbrellaDomeWorld = null;
             if (isRain) {
               const uTilt = -windDir * 0.22 + Math.sin(elapsed * 2.8) * 0.06;
@@ -5138,10 +5479,7 @@
               ctx.rotate(uTilt);
               ctx.strokeStyle = '#1e293b';
               ctx.lineWidth = 2.8 * sc;
-              ctx.beginPath();
-              ctx.moveTo(0, 7 * sc);
-              ctx.lineTo(0, -50 * sc);
-              ctx.stroke();
+              ctx.beginPath(); ctx.moveTo(0, 7 * sc); ctx.lineTo(0, -50 * sc); ctx.stroke();
 
               const ug = ctx.createLinearGradient(-36 * sc, -50 * sc, 36 * sc, -50 * sc);
               ug.addColorStop(0, '#0f2342');
@@ -5401,16 +5739,23 @@
             drawSkyAndCelestial(pal, dt);
             drawTerrain(pal, groundY);
 
-            // Guelmim iconic city entrance gate on the mid-horizon ridge!
+            // Authentic real-proportion Guelmim architecture (Bab Sahra curved arches + gate) & sparse Acacia Talha desert flora!
             if (isMob) {
-              drawGuelmimGate(width * 0.50, groundY - 24, 0.58, pal, isDark);
-              drawPalm(width * 0.08, groundY - 8, 0.78, 0.0, pal, windDir, gustFactor);
-              drawPalm(width * 0.93, groundY - 10, 0.68, 1.4, pal, windDir, gustFactor);
+              drawGuelmimConcreteArches(width * 0.87, groundY - 22, 0.50, isDark);
+              drawGuelmimGate(width * 0.52, groundY - 24, 0.36, pal, isDark);
+              drawAcaciaTree(width * 0.14, groundY - 12, 0.72, 0.2, pal, windDir, gustFactor, isDark);
+              drawAcaciaTree(width * 0.86, groundY - 10, 0.58, 1.9, pal, windDir, gustFactor, isDark);
+              drawDesertScrub(width * 0.08, groundY + 12, 0.85, 0.5, windDir, gustFactor, isDark);
+              drawDesertScrub(width * 0.62, groundY + 14, 0.75, 2.1, windDir, gustFactor, isDark);
             } else {
-              drawGuelmimGate(width * 0.73, groundY - 4, 0.86, pal, isDark);
-              drawPalm(width * 0.055, groundY - 10, 0.92, 0.0, pal, windDir, gustFactor);
-              drawPalm(width * 0.53, groundY - 16, 0.58, 1.6, pal, windDir, gustFactor);
-              drawPalm(width * 0.935, groundY - 12, 0.78, 2.8, pal, windDir, gustFactor);
+              drawGuelmimConcreteArches(width * 0.90, groundY - 20, 0.72, isDark);
+              drawGuelmimGate(width * 0.72, groundY - 20, 0.48, pal, isDark);
+              drawAcaciaTree(width * 0.58, groundY - 12, 0.78, 0.4, pal, windDir, gustFactor, isDark);
+              drawAcaciaTree(width * 0.85, groundY - 14, 0.64, 2.1, pal, windDir, gustFactor, isDark);
+              drawPalm(width * 0.048, groundY - 12, 0.76, 0.0, pal, windDir, gustFactor);
+              drawDesertScrub(width * 0.27, groundY + 14, 0.92, 0.7, windDir, gustFactor, isDark);
+              drawDesertScrub(width * 0.54, groundY + 12, 0.82, 1.8, windDir, gustFactor, isDark);
+              drawDesertScrub(width * 0.94, groundY + 10, 0.78, 3.1, windDir, gustFactor, isDark);
             }
 
             // Clean separation between Sahrawi figure (left) and camel (right) with sagging catenary lead rope
