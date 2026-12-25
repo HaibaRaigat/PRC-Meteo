@@ -414,15 +414,111 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 28px;
-        height: 28px;
+        width: 30px;
+        height: 30px;
         border-radius: 9999px;
         font-weight: 800;
-        font-size: 11px;
+        font-size: 12px;
         color: #fff;
-        border: 2.5px solid #fff;
-        box-shadow: 0 3px 10px rgba(15, 23, 42, 0.28);
+        border: 3px solid #fff;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.34);
         font-family: 'Cairo', 'Tajawal', system-ui, sans-serif;
+      }
+
+      /* inDrive-style concentric pulsing pickup & destination pins */
+      .indrive-pin {
+        position: relative;
+        width: 28px;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .indrive-pin-pulse {
+        position: absolute;
+        inset: 0;
+        border-radius: 9999px;
+        opacity: 0.34;
+        animation: indrivePulse 1.8s ease-out infinite;
+      }
+
+      .indrive-pin-core {
+        position: relative;
+        width: 18px;
+        height: 18px;
+        border-radius: 9999px;
+        border: 3px solid #ffffff;
+        box-shadow: 0 3px 10px rgba(15, 23, 42, 0.38);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .indrive-pin-dot {
+        width: 5px;
+        height: 5px;
+        border-radius: 9999px;
+        background: #ffffff;
+      }
+
+      @keyframes indrivePulse {
+        0% {
+          transform: scale(0.75);
+          opacity: 0.55;
+        }
+        100% {
+          transform: scale(1.75);
+          opacity: 0;
+        }
+      }
+
+      .indrive-eta-badge {
+        background: #15803d;
+        color: #ffffff;
+        border: 2px solid #ffffff;
+        border-radius: 9999px;
+        padding: 3px 10px;
+        font-size: 11px;
+        font-weight: 800;
+        white-space: nowrap;
+        box-shadow: 0 4px 14px -2px rgba(21, 128, 61, 0.48);
+        font-family: 'Cairo', 'Tajawal', system-ui, sans-serif;
+        direction: rtl;
+      }
+
+      .day-pill {
+        transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, transform 120ms ease;
+      }
+
+      .day-pill:active {
+        transform: scale(0.97);
+      }
+
+      .day-pill-active {
+        background: #0f172a;
+        color: #ffffff;
+        border-color: #0f172a;
+        box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.34);
+      }
+
+      .day-pill-idle {
+        background: #f8fafc;
+        color: #334155;
+        border-color: #e2e8f0;
+      }
+
+      .day-pill-idle:hover {
+        background: #f1f5f9;
+        border-color: #cbd5e1;
+      }
+
+      .map-ctrl-btn {
+        transition: background-color 120ms ease, color 120ms ease, transform 100ms ease;
+      }
+
+      .map-ctrl-btn:active {
+        transform: scale(0.93);
       }
 
       .route-card-item {
@@ -814,54 +910,74 @@
           </article>
         </section>
 
-        <!-- 2. TRIP PLANNER: Presets + 48h Slider -->
+        <!-- 2. TRIP PLANNER: Full 7-Day Week + Exact Hour & Minute Picker (NO fixed presets) -->
         <section class="card-surface p-5 sm:p-6" aria-label="تخطيط مشوارك في كلميم">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">تخطيط مشوارك في كلميم</h2>
-            <p class="text-xs sm:text-sm text-slate-600 tabular">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-slate-900">تخطيط مشوارك في كلميم</h2>
+              <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">توقعات أسبوع كامل (7 أيام) مع تحديد دقيق بالساعة والدقيقة</p>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 tabular bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 self-start sm:self-auto">
               الوقت المختار:
-              <strong id="plannerSelectedLabel" class="font-bold text-slate-900">—</strong>
+              <strong id="plannerSelectedLabel" class="font-extrabold text-slate-900">—</strong>
             </p>
           </div>
 
-          <!-- Quick Preset Buttons -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-5" role="group" aria-label="أوقات سريعة للخروج">
-            <button type="button" data-preset="now" aria-pressed="true" class="preset-btn preset-btn-active border rounded-xl px-3 text-sm font-bold whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">
-              الآن
-            </button>
-            <button type="button" data-preset="today17" aria-pressed="false" class="preset-btn preset-btn-idle border rounded-xl px-3 text-sm font-bold whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">
-              اليوم 5 مساءً
-            </button>
-            <button type="button" data-preset="tomorrow08" aria-pressed="false" class="preset-btn preset-btn-idle border rounded-xl px-3 text-sm font-bold whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">
-              غداً 8 صباحاً
-            </button>
-            <button type="button" data-preset="tomorrow14" aria-pressed="false" class="preset-btn preset-btn-idle border rounded-xl px-3 text-sm font-bold whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">
-              غداً 2 ظهراً
-            </button>
+          <!-- 7-Day Selector Strip (Starting from Today -> +6 days) -->
+          <div class="mb-4">
+            <span class="block text-[11px] font-bold text-slate-600 mb-2">اختر اليوم (أسبوع كامل انطلاقاً من اليوم)</span>
+            <div id="plannerDaysStrip" class="flex gap-2 overflow-x-auto pb-1.5 snap-x" role="group" aria-label="اختيار يوم من الأسبوع القادم"></div>
           </div>
 
-          <!-- Hourly Slider (48 hours: Today 00:00 -> Tomorrow 23:00) -->
-          <div class="relative">
-            <label for="hourSlider" class="sr-only">اختر ساعة الخروج خلال اليوم أو الغد</label>
-            <input
-              id="hourSlider"
-              type="range"
-              min="0"
-              max="47"
-              step="1"
-              value="0"
-              class="hour-slider"
-            />
-            <!-- Dynamic "Now" tick marker -->
-            <div id="nowTickWrap" class="hidden absolute top-[32px] pointer-events-none flex flex-col items-center -translate-x-1/2" style="right: 0%;">
-              <span class="w-1 h-2 rounded-full bg-sky-600"></span>
+          <!-- Exact Hour & Minute Picker + Minute-Precision Day Slider (00:00 -> 23:59) -->
+          <div class="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3.5 sm:p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <label for="plannerTimeInput" class="text-xs font-extrabold text-slate-700 whitespace-nowrap">
+                  الساعة والدقيقة:
+                </label>
+                <div class="inline-flex items-center gap-1.5" dir="ltr">
+                  <input
+                    id="plannerTimeInput"
+                    type="time"
+                    step="60"
+                    value="12:00"
+                    aria-label="تحديد الوقت بالساعة والدقيقة"
+                    class="h-10 rounded-xl border border-slate-300 bg-white px-3 text-sm font-extrabold text-slate-900 tabular shadow-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+                  />
+                  <button id="plannerMinus15Btn" type="button" title="إنقاص 15 دقيقة" class="h-10 px-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 tabular transition">-15د</button>
+                  <button id="plannerPlus15Btn" type="button" title="إضافة 15 دقيقة" class="h-10 px-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 tabular transition">+15د</button>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 tabular">
+                <span>اسحب الشريط أو اختر</span>
+                <span class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700 font-bold" id="plannerExactClockBadge">00:00</span>
+              </div>
             </div>
-            <div class="flex items-center justify-between text-[11px] sm:text-xs font-medium text-slate-500 tabular mt-0.5 px-0.5">
-              <span>اليوم 00:00</span>
-              <span class="hidden sm:inline">اليوم 12:00</span>
-              <span>غداً 00:00</span>
-              <span class="hidden sm:inline">غداً 12:00</span>
-              <span>غداً 23:00</span>
+
+            <!-- Minute-Precision Slider (selected day 00:00 -> 23:59, 1440 steps) -->
+            <div class="relative">
+              <label for="hourSlider" class="sr-only">اختر الساعة والدقيقة لليوم المختار</label>
+              <input
+                id="hourSlider"
+                type="range"
+                min="0"
+                max="1439"
+                step="1"
+                value="720"
+                class="hour-slider"
+              />
+              <!-- Dynamic "Now" tick marker -->
+              <div id="nowTickWrap" class="hidden absolute top-[32px] pointer-events-none flex flex-col items-center -translate-x-1/2" style="right: 0%;">
+                <span class="w-1.5 h-2.5 rounded-full bg-sky-600 ring-2 ring-white"></span>
+              </div>
+              <div class="flex items-center justify-between text-[11px] sm:text-xs font-medium text-slate-500 tabular mt-0.5 px-0.5">
+                <span>00:00</span>
+                <span>06:00</span>
+                <span>12:00</span>
+                <span>18:00</span>
+                <span>23:59</span>
+              </div>
             </div>
           </div>
 
@@ -953,31 +1069,55 @@
               </div>
             </div>
 
-            <!-- Click-on-map pick helpers + live status -->
+            <!-- Click-on-map inDrive 2-tap pick helpers + live status (NO A/B labels!) -->
             <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
               <div class="flex flex-wrap items-center gap-1.5">
-                <button id="pickOriginBtn" type="button" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-700 font-semibold hover:bg-slate-50 transition">
-                  انقر لتحديد الانطلاق (أ)
+                <button id="pickOriginBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-bold hover:bg-slate-50 inline-flex items-center gap-1.5 transition">
+                  <span class="w-2.5 h-2.5 rounded-full bg-slate-900 inline-block" aria-hidden="true"></span>
+                  الضغطة الأولى: الانطلاق
                 </button>
-                <button id="pickDestBtn" type="button" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-700 font-semibold hover:bg-slate-50 transition">
-                  انقر لتحديد الوجهة (ب)
+                <button id="pickDestBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-bold hover:bg-slate-50 inline-flex items-center gap-1.5 transition">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block" aria-hidden="true"></span>
+                  الضغطة الثانية: الوجهة
                 </button>
-                <span class="hidden sm:inline text-slate-400">· يمكنك أيضاً سحب الدبوسين لأي شارع</span>
+                <button id="resetRouteBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-600 font-semibold hover:bg-slate-100 hover:text-slate-900 transition">
+                  مسح وتحديد جديد
+                </button>
               </div>
-              <span id="routeMapStatus" class="text-slate-600 font-medium" aria-live="polite">انقر في أي مكان داخل خريطة كلميم أو ابحث بالاسم</span>
+              <span id="routeMapStatus" class="text-slate-700 font-semibold bg-emerald-50/70 border border-emerald-200/80 rounded-lg px-2.5 py-1" aria-live="polite">الضغطة الأولى لتحديد الانطلاق · الضغطة الثانية لإيجاد المسار الأخضر</span>
             </div>
 
-            <!-- Map Wrapper with lightweight solid Wind Direction Badge (no backdrop-blur for 60fps pan/zoom) -->
+            <!-- Map Wrapper: Wind Badge on RIGHT + Zoom/Pan Controls on LEFT (zero overlap!) -->
             <div class="relative">
               <div id="guelmimRouteMap" role="application" aria-label="خريطة المسار الآمن داخل مدينة كلميم"></div>
 
-              <div class="pointer-events-none absolute top-3 left-3 z-[400] rounded-xl bg-white/95 border border-slate-200 shadow-sm px-2.5 py-1.5 flex items-center gap-2 text-[11px]">
+              <!-- Wind Direction Badge (Top RIGHT, never covers Zoom/Pan controls!) -->
+              <div class="pointer-events-none absolute top-3 right-3 z-[400] rounded-xl bg-white/95 border border-slate-200 shadow-md px-2.5 py-1.5 flex items-center gap-2 text-[11px] max-w-[195px]">
                 <svg id="mapWindArrow" width="18" height="18" viewBox="0 0 24 24" fill="none" class="shrink-0" style="transform: rotate(0deg);" aria-hidden="true">
                   <path d="M12 3l4.5 14L12 14.2 7.5 17 12 3z" fill="#0284C7" stroke="#0369A1" stroke-width="1" stroke-linejoin="round" />
                 </svg>
-                <div class="leading-tight">
-                  <span id="mapWindLabel" class="block font-extrabold text-slate-800 tabular">-- كم/س</span>
-                  <span id="mapWadiRiskLabel" class="block text-[10px] font-semibold text-emerald-700">الوديان: جافة حالياً</span>
+                <div class="leading-tight min-w-0">
+                  <span id="mapWindLabel" class="block font-extrabold text-slate-800 tabular truncate">-- كم/س</span>
+                  <span id="mapWadiRiskLabel" class="block text-[10px] font-semibold text-emerald-700 truncate">الوديان: جافة حالياً</span>
+                </div>
+              </div>
+
+              <!-- Custom Zoom In / Zoom Out + 4-Way Pan Pad (Top LEFT, completely clear of right wind badge) -->
+              <div class="absolute top-3 left-3 z-[400] flex flex-col items-start gap-1.5" dir="ltr">
+                <div class="flex flex-col rounded-xl bg-white/95 border border-slate-200 shadow-md overflow-hidden">
+                  <button id="mapZoomInBtn" type="button" title="تكبير الخريطة (Zoom In)" aria-label="تكبير الخريطة" class="map-ctrl-btn w-9 h-9 flex items-center justify-center text-slate-800 hover:bg-slate-100 font-extrabold text-lg border-b border-slate-200">+</button>
+                  <button id="mapZoomOutBtn" type="button" title="تصغير الخريطة (Zoom Out)" aria-label="تصغير الخريطة" class="map-ctrl-btn w-9 h-9 flex items-center justify-center text-slate-800 hover:bg-slate-100 font-extrabold text-lg">−</button>
+                </div>
+                <div class="grid grid-cols-3 gap-0.5 p-1 rounded-xl bg-white/95 border border-slate-200 shadow-md w-[88px]" role="group" aria-label="أزرار تحريك الخريطة">
+                  <span></span>
+                  <button id="mapPanUpBtn" type="button" title="تحرك للأعلى" aria-label="تحرك للأعلى" class="map-ctrl-btn w-6 h-6 rounded-md flex items-center justify-center text-slate-700 hover:bg-slate-100 text-[11px] font-bold">▲</button>
+                  <span></span>
+                  <button id="mapPanLeftBtn" type="button" title="تحرك لليسار" aria-label="تحرك لليسار" class="map-ctrl-btn w-6 h-6 rounded-md flex items-center justify-center text-slate-700 hover:bg-slate-100 text-[11px] font-bold">◀</button>
+                  <button id="mapCenterBtn" type="button" title="توسيط مدينة كلميم" aria-label="توسيط الخريطة" class="map-ctrl-btn w-6 h-6 rounded-md flex items-center justify-center text-emerald-700 hover:bg-emerald-50 text-[11px] font-bold">◎</button>
+                  <button id="mapPanRightBtn" type="button" title="تحرك لليمين" aria-label="تحرك لليمين" class="map-ctrl-btn w-6 h-6 rounded-md flex items-center justify-center text-slate-700 hover:bg-slate-100 text-[11px] font-bold">▶</button>
+                  <span></span>
+                  <button id="mapPanDownBtn" type="button" title="تحرك للأسفل" aria-label="تحرك للأسفل" class="map-ctrl-btn w-6 h-6 rounded-md flex items-center justify-center text-slate-700 hover:bg-slate-100 text-[11px] font-bold">▼</button>
+                  <span></span>
                 </div>
               </div>
             </div>
@@ -1198,23 +1338,33 @@
           </div>
         </section>
 
-        <!-- 5. INTERACTIVE 48-HOUR TREND CHART -->
-        <section class="card-surface p-5 sm:p-6" aria-label="توقعات 48 ساعة">
+        <!-- 5. INTERACTIVE 7-DAY / DAILY TREND CHART -->
+        <section class="card-surface p-5 sm:p-6" aria-label="توقعات الأسبوع والساعات">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
             <div>
-              <h2 class="text-base sm:text-lg font-extrabold text-slate-900">مسار اليوم والغد (48 ساعة)</h2>
+              <h2 id="chartSectionTitle" class="text-base sm:text-lg font-extrabold text-slate-900">مسار اليوم المختار (24 ساعة)</h2>
               <p class="text-xs text-slate-500 mt-0.5">اضغط على أي ساعة لتحديث قرار الخروج فوراً</p>
             </div>
-            <div class="inline-flex items-center p-1 bg-slate-100 rounded-xl self-start sm:self-auto" role="tablist" aria-label="اختيار مؤشر الرسم البياني">
-              <button type="button" role="tab" data-chart="pm10" aria-selected="true" class="chart-tab px-3 py-1.5 text-xs font-bold rounded-lg bg-white text-slate-900 shadow-sm whitespace-nowrap">
-                الغبار PM10
-              </button>
-              <button type="button" role="tab" data-chart="temp" aria-selected="false" class="chart-tab px-3 py-1.5 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 whitespace-nowrap">
-                الحرارة °C
-              </button>
-              <button type="button" role="tab" data-chart="gusts" aria-selected="false" class="chart-tab px-3 py-1.5 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 whitespace-nowrap">
-                هبات الرياح
-              </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex items-center p-1 bg-slate-100 rounded-xl" role="group" aria-label="نطاق الرسم البياني">
+                <button type="button" data-chart-range="day" aria-pressed="true" class="chart-tab px-2.5 py-1.5 text-xs font-bold rounded-lg bg-white text-slate-900 shadow-sm whitespace-nowrap">
+                  اليوم المختار
+                </button>
+                <button type="button" data-chart-range="week" aria-pressed="false" class="chart-tab px-2.5 py-1.5 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 whitespace-nowrap">
+                  7 أيام
+                </button>
+              </div>
+              <div class="inline-flex items-center p-1 bg-slate-100 rounded-xl self-start sm:self-auto" role="tablist" aria-label="اختيار مؤشر الرسم البياني">
+                <button type="button" role="tab" data-chart="pm10" aria-selected="true" class="chart-tab px-3 py-1.5 text-xs font-bold rounded-lg bg-white text-slate-900 shadow-sm whitespace-nowrap">
+                  الغبار PM10
+                </button>
+                <button type="button" role="tab" data-chart="temp" aria-selected="false" class="chart-tab px-3 py-1.5 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 whitespace-nowrap">
+                  الحرارة °C
+                </button>
+                <button type="button" role="tab" data-chart="gusts" aria-selected="false" class="chart-tab px-3 py-1.5 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 whitespace-nowrap">
+                  هبات الرياح
+                </button>
+              </div>
             </div>
           </div>
 
@@ -1251,9 +1401,9 @@
         model: 'ecmwf_ifs',
         modelLabel: 'ECMWF IFS 9 كم',
         weatherUrl:
-          'https://api.open-meteo.com/v1/forecast?latitude=28.9870&longitude=-10.0574&models=ecmwf_ifs&wind_speed_unit=kmh&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code,uv_index,is_day,precipitation,cloud_cover&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,uv_index,precipitation_probability,weather_code,is_day,cloud_cover&daily=sunrise,sunset&timezone=Africa%2FCasablanca&forecast_days=3',
+          'https://api.open-meteo.com/v1/forecast?latitude=28.9870&longitude=-10.0574&models=ecmwf_ifs&wind_speed_unit=kmh&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code,uv_index,is_day,precipitation,cloud_cover&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,uv_index,precipitation_probability,weather_code,is_day,cloud_cover&daily=sunrise,sunset&timezone=Africa%2FCasablanca&forecast_days=7',
         airQualityUrl:
-          'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=28.9870&longitude=-10.0574&current=pm10,pm2_5,us_aqi,european_aqi,dust,uv_index&hourly=pm10,pm2_5,us_aqi,european_aqi,dust,uv_index&timezone=Africa%2FCasablanca&forecast_days=3',
+          'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=28.9870&longitude=-10.0574&current=pm10,pm2_5,us_aqi,european_aqi,dust,uv_index&hourly=pm10,pm2_5,us_aqi,european_aqi,dust,uv_index&timezone=Africa%2FCasablanca&forecast_days=7',
       };
 
       function safeNum(val, fallback) {
@@ -1709,9 +1859,9 @@
           weatherCode >= 95 ||
           precipProb > 50;
         const isDustWind =
-          pm10 >= 50 ||
-          windGusts >= 45 ||
-          windSpeed >= 25 ||
+          pm10 >= 120 ||
+          windGusts >= 50 ||
+          windSpeed >= 32 ||
           weatherCode === 45 ||
           weatherCode === 48;
         const isCloudy = weatherCode === 2 || weatherCode === 3 || celestial.cloudCover >= 65;
@@ -1787,7 +1937,7 @@
         }
 
         const wd = (weatherJson && weatherJson.daily) || {};
-        const times = Array.isArray(wh.time) ? wh.time.slice(0, 48) : [];
+        const times = Array.isArray(wh.time) ? wh.time.slice(0, 168) : [];
         const hourly = times.map((timeStr, i) => {
           const dayIdx = Math.floor(i / 24);
           const aqIdx = aqIndexByTime.has(timeStr) ? aqIndexByTime.get(timeStr) : -1;
@@ -2506,8 +2656,12 @@
           hourly: [],
           nowIndex: 0,
           selectedIndex: 0,
+          selectedDayOffset: 0,
+          selectedMinuteOfDay: 720,
+          nowMinuteOfDay: 720,
           presets: { now: 0, today17: 17, tomorrow08: 32, tomorrow14: 38 },
           chartMetric: 'pm10',
+          chartRange: 'day',
           lastUpdated: null,
           dataMeta: null,
           isLoading: false,
@@ -2554,6 +2708,12 @@
           calmLayerNote: document.getElementById('calmLayerNote'),
           clothingWindNote: document.getElementById('clothingWindNote'),
           plannerSelectedLabel: document.getElementById('plannerSelectedLabel'),
+          plannerDaysStrip: document.getElementById('plannerDaysStrip'),
+          plannerTimeInput: document.getElementById('plannerTimeInput'),
+          plannerMinus15Btn: document.getElementById('plannerMinus15Btn'),
+          plannerPlus15Btn: document.getElementById('plannerPlus15Btn'),
+          plannerExactClockBadge: document.getElementById('plannerExactClockBadge'),
+          chartSectionTitle: document.getElementById('chartSectionTitle'),
           hourSlider: document.getElementById('hourSlider'),
           nowTickWrap: document.getElementById('nowTickWrap'),
           accessoriesGrid: document.getElementById('accessoriesGrid'),
@@ -2605,18 +2765,107 @@
           }).format(date);
         }
 
-        function formatHour12Ar(hour24) {
-          const h = hour24 % 24;
+        function getCasablancaNowClock() {
+          const now = new Date();
+          const parts = new Intl.DateTimeFormat('en-CA', {
+            timeZone: GUELMIM_CONFIG.timezone,
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            hourCycle: 'h23',
+          }).formatToParts(now);
+          const map = {};
+          for (const p of parts) map[p.type] = p.value;
+          const hr = map.hour === '24' ? 0 : parseInt(map.hour, 10) || 0;
+          const mn = parseInt(map.minute, 10) || 0;
+          return { hour: hr, minute: mn, minuteOfDay: hr * 60 + mn };
+        }
+
+        function formatDayHeaderAr(dayOffset, dateIso) {
+          if (dayOffset === 0) return 'اليوم';
+          if (dayOffset === 1) return 'غداً';
+          if (typeof dateIso === 'string' && dateIso.length >= 10) {
+            const dt = new Date(dateIso.slice(0, 10) + 'T12:00:00Z');
+            if (!Number.isNaN(dt.getTime())) {
+              return new Intl.DateTimeFormat('ar-MA', { weekday: 'long', timeZone: 'UTC' }).format(dt);
+            }
+          }
+          return 'يوم ' + (dayOffset + 1);
+        }
+
+        function formatShortDateAr(dateIso) {
+          if (typeof dateIso !== 'string' || dateIso.length < 10) return '';
+          return dateIso.slice(8, 10) + '/' + dateIso.slice(5, 7);
+        }
+
+        function formatClock24(minuteOfDay) {
+          const clamped = Math.max(0, Math.min(1439, Math.round(minuteOfDay)));
+          const hh = Math.floor(clamped / 60);
+          const mm = clamped % 60;
+          return String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+        }
+
+        function lerpAngleDeg(a, b, t) {
+          const diff = ((((b - a) % 360) + 540) % 360) - 180;
+          return ((a + diff * t) % 360 + 360) % 360;
+        }
+
+        function getInterpolatedSlot(dayOffset, minuteOfDay) {
+          if (!state.hourly.length) return null;
+          const clampedMin = Math.max(0, Math.min(1439, Math.round(minuteOfDay)));
+          const baseHour = Math.floor(clampedMin / 60);
+          const minute = clampedMin % 60;
+          const frac = minute / 60;
+          const idxA = Math.max(0, Math.min(state.hourly.length - 1, dayOffset * 24 + baseHour));
+          const idxB = Math.max(0, Math.min(state.hourly.length - 1, idxA + 1));
+          const a = state.hourly[idxA];
+          const b = state.hourly[idxB];
+          if (!a) return null;
+          if (!b || frac < 0.001 || idxA === idxB) {
+            return { ...a, minute, minuteOfDay: clampedMin, hour: a.hour + frac, exactHourInt: a.hour };
+          }
+          const lerp = (x, y) => x + (y - x) * frac;
+          const interpHour = a.hour + frac;
+          return {
+            ...a,
+            minute,
+            minuteOfDay: clampedMin,
+            hour: interpHour,
+            exactHourInt: baseHour,
+            temp: lerp(a.temp, b.temp),
+            feelsLike: lerp(a.feelsLike, b.feelsLike),
+            humidity: lerp(a.humidity, b.humidity),
+            windSpeed: lerp(a.windSpeed, b.windSpeed),
+            windGusts: lerp(a.windGusts, b.windGusts),
+            windDirection: lerpAngleDeg(a.windDirection, b.windDirection, frac),
+            uv: lerp(a.uv, b.uv),
+            precipProb: lerp(a.precipProb, b.precipProb),
+            cloudCover: lerp(a.cloudCover, b.cloudCover),
+            pm10: lerp(a.pm10, b.pm10),
+            pm25: lerp(a.pm25, b.pm25),
+            aqi: lerp(a.aqi, b.aqi),
+            dust: lerp(a.dust, b.dust),
+            isDay: interpHour >= a.sunriseHour && interpHour < a.sunsetHour,
+          };
+        }
+
+        function formatHour12Ar(hour24, minute) {
+          const totalMin = Math.round(hour24) * 60 + (minute || 0);
+          const h = Math.floor((totalMin % 1440) / 60);
+          const m = minute !== undefined ? minute : Math.round((hour24 - Math.floor(hour24)) * 60) % 60;
           const period = h < 12 ? 'صباحاً' : 'مساءً';
           const h12 = h === 0 ? 12 : h > 12 ? h - 12 : h;
-          return h12 + ':00 ' + period;
+          return h12 + ':' + String(m).padStart(2, '0') + ' ' + period;
         }
 
         function formatSelectedLabel(slot) {
-          const dayName = slot.dayOffset === 0 ? 'اليوم' : 'غداً';
-          const isNow = slot.index === state.nowIndex;
-          const timeText = formatHour12Ar(slot.hour);
-          return isNow ? 'الآن · ' + timeText : dayName + ' · ' + timeText;
+          const dayName = formatDayHeaderAr(slot.dayOffset, slot.time);
+          const datePart = slot.dayOffset >= 2 ? ' ' + formatShortDateAr(slot.time) : '';
+          const mn = typeof slot.minute === 'number' ? slot.minute : 0;
+          const timeText = formatClock24(Math.floor(slot.exactHourInt !== undefined ? slot.exactHourInt : slot.hour) * 60 + mn);
+          return dayName + datePart + ' · ' + timeText;
         }
 
         function updateSliderTrackVisual(val, max) {
@@ -2628,13 +2877,44 @@
         }
 
         function renderPresetButtons() {
-          const buttons = document.querySelectorAll('[data-preset]');
-          buttons.forEach((btn) => {
-            const key = btn.getAttribute('data-preset');
-            const isActive = state.presets[key] === state.selectedIndex;
-            btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-            btn.classList.toggle('preset-btn-active', isActive);
-            btn.classList.toggle('preset-btn-idle', !isActive);
+          if (!el.plannerDaysStrip || !state.hourly.length) return;
+          const totalDays = Math.max(1, Math.ceil(state.hourly.length / 24));
+          let html = '';
+          for (let d = 0; d < totalDays; d++) {
+            const sampleSlot = state.hourly[d * 24];
+            if (!sampleSlot) continue;
+            // Midday representative temp/high-low for each day pill
+            let minT = Infinity;
+            let maxT = -Infinity;
+            for (let h = 0; h < 24; h++) {
+              const s = state.hourly[d * 24 + h];
+              if (!s) continue;
+              if (s.temp < minT) minT = s.temp;
+              if (s.temp > maxT) maxT = s.temp;
+            }
+            const active = d === state.selectedDayOffset;
+            const title = formatDayHeaderAr(d, sampleSlot.time);
+            const dateStr = formatShortDateAr(sampleSlot.time);
+            const tempStr = Number.isFinite(maxT) && Number.isFinite(minT)
+              ? Math.round(maxT) + '°/' + Math.round(minT) + '°'
+              : '';
+            html +=
+              '<button type="button" data-day-offset="' + d + '" aria-pressed="' + (active ? 'true' : 'false') + '" ' +
+              'class="day-pill snap-start shrink-0 min-w-[92px] sm:flex-1 rounded-xl border px-2.5 py-2 text-center ' +
+              (active ? 'day-pill-active' : 'day-pill-idle') + '">' +
+              '<span class="block text-xs font-extrabold whitespace-nowrap">' + title + '</span>' +
+              '<span class="block text-[10px] tabular mt-0.5 ' + (active ? 'text-sky-200' : 'text-slate-500') + '">' + dateStr + '</span>' +
+              '<span class="block text-[10px] font-bold tabular mt-0.5 ' + (active ? 'text-white' : 'text-slate-700') + '">' + tempStr + '</span>' +
+              '</button>';
+          }
+          el.plannerDaysStrip.innerHTML = html;
+          el.plannerDaysStrip.querySelectorAll('[data-day-offset]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const d = parseInt(btn.getAttribute('data-day-offset'), 10);
+              if (!Number.isNaN(d)) {
+                selectDayAndMinute(d, state.selectedMinuteOfDay);
+              }
+            });
           });
         }
 
@@ -2684,13 +2964,26 @@
         function renderChart() {
           if (!state.hourly.length) return;
           const metric = state.chartMetric;
-          const data = state.hourly;
+          const isWeek = state.chartRange === 'week';
+          const dayStart = state.selectedDayOffset * 24;
+          const dayData = state.hourly.slice(dayStart, dayStart + 24);
+          const data = isWeek ? state.hourly : (dayData.length ? dayData : state.hourly.slice(0, 24));
+          if (el.chartSectionTitle) {
+            if (isWeek) {
+              el.chartSectionTitle.textContent = 'توقعات الأسبوع الكامل (7 أيام)';
+            } else {
+              const first = data[0];
+              el.chartSectionTitle.textContent =
+                'مسار ' + formatDayHeaderAr(state.selectedDayOffset, first && first.time) + ' (24 ساعة)';
+            }
+          }
+
           const width = 760;
-          const height = 190;
-          const padTop = 26;
-          const padBottom = 30;
+          const height = 195;
+          const padTop = 28;
+          const padBottom = 32;
           const padLeft = 28;
-          const padRight = 32;
+          const padRight = 34;
           const plotW = width - padLeft - padRight;
           const plotH = height - padTop - padBottom;
 
@@ -2705,14 +2998,14 @@
           if (yMax <= yMin) yMax = yMin + 10;
 
           const barSlot = plotW / data.length;
-          const barW = Math.max(5, barSlot - 3.5);
+          const barW = Math.max(2.2, isWeek ? barSlot - 1 : barSlot - 6);
 
           const toY = (v) => padTop + plotH - ((v - yMin) / (yMax - yMin)) * plotH;
 
-          // Build RTL x: index 0 on the right, index 47 on the left
+          // Build RTL x: index 0 on the right, last index on the left
           const toX = (i) => width - padRight - (i + 1) * barSlot + (barSlot - barW) / 2;
 
-          let svg = '<svg viewBox="0 0 ' + width + ' ' + height + '" direction="ltr" class="w-full h-auto block select-none" role="img" aria-label="رسم بياني للتوقعات خلال 48 ساعة">';
+          let svg = '<svg viewBox="0 0 ' + width + ' ' + height + '" direction="ltr" class="w-full h-auto block select-none" role="img" aria-label="رسم بياني للتوقعات">';
 
           // Threshold lines aligned with Morocco DGM 4-level vigilance
           const refLines =
@@ -2741,20 +3034,29 @@
             }
           });
 
-          // Day separator line at index 24 (RTL: Today is right side, Tomorrow is left side)
-          const sepX = width - padRight - 24 * barSlot;
-          svg +=
-            '<line x1="' + sepX + '" y1="' + (padTop - 8) + '" x2="' + sepX + '" y2="' + (height - padBottom + 6) + '" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="2 3" />' +
-            '<text x="' + (sepX + 10) + '" y="14" text-anchor="start" font-size="11" font-weight="700" fill="#475569">اليوم</text>' +
-            '<text x="' + (sepX - 10) + '" y="14" text-anchor="end" font-size="11" font-weight="700" fill="#475569">غداً</text>';
+          if (isWeek) {
+            const totalDays = Math.ceil(data.length / 24);
+            for (let d = 0; d < totalDays; d++) {
+              const startI = d * 24;
+              const endI = Math.min(data.length, (d + 1) * 24);
+              const midX = width - padRight - ((startI + endI) / 2) * barSlot;
+              const dLabel = formatDayHeaderAr(d, data[startI] && data[startI].time);
+              svg += '<text x="' + midX + '" y="14" text-anchor="middle" font-size="10" font-weight="700" fill="' + (d === state.selectedDayOffset ? '#0f172a' : '#64748b') + '">' + dLabel + '</text>';
+              if (d > 0) {
+                const sepX = width - padRight - startI * barSlot;
+                svg += '<line x1="' + sepX + '" y1="' + (padTop - 8) + '" x2="' + sepX + '" y2="' + (height - padBottom + 6) + '" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="2 3" />';
+              }
+            }
+          }
 
           // Bars
           data.forEach((slot, i) => {
+            const globalIdx = slot.index;
             const val = values[i];
-            const barH = Math.max(4, padTop + plotH - toY(val));
+            const barH = Math.max(3, padTop + plotH - toY(val));
             const x = toX(i);
             const y = padTop + plotH - barH;
-            const isSelected = i === state.selectedIndex;
+            const isSelected = globalIdx === state.selectedIndex;
 
             let fill = '#0284C7';
             if (metric === 'pm10') {
@@ -2765,25 +3067,30 @@
               fill = val > 25 ? '#EA580C' : val < 12 ? '#0284C7' : '#0EA5E9';
             }
 
-            const opacity = isSelected ? '1' : '0.45';
-            const dayName = slot.dayOffset === 0 ? 'اليوم' : 'غداً';
+            const opacity = isSelected ? '1' : isWeek ? '0.6' : '0.48';
+            const dayName = formatDayHeaderAr(slot.dayOffset, slot.time);
             const unit = metric === 'pm10' ? 'µg/m³' : metric === 'temp' ? '°C' : 'كم/س';
 
             svg +=
-              '<g class="chart-bar-btn" data-chart-index="' + i + '" role="button" tabindex="0" aria-label="' + dayName + ' ' + slot.hour + ':00 — ' + Math.round(val) + ' ' + unit + '">' +
-              '<rect x="' + (x - 1.5) + '" y="' + padTop + '" width="' + (barW + 3) + '" height="' + plotH + '" fill="transparent" />' +
-              '<rect x="' + x + '" y="' + y + '" width="' + barW + '" height="' + barH + '" rx="3.5" fill="' + fill + '" opacity="' + opacity + '" />' +
+              '<g class="chart-bar-btn" data-chart-index="' + globalIdx + '" role="button" tabindex="0" aria-label="' + dayName + ' ' + slot.hour + ':00 — ' + Math.round(val) + ' ' + unit + '">' +
+              '<rect x="' + (x - (isWeek ? 0.5 : 2)) + '" y="' + padTop + '" width="' + (barW + (isWeek ? 1 : 4)) + '" height="' + plotH + '" fill="transparent" />' +
+              '<rect x="' + x + '" y="' + y + '" width="' + barW + '" height="' + barH + '" rx="' + (isWeek ? '1.2' : '4') + '" fill="' + fill + '" opacity="' + opacity + '" />' +
               (isSelected
-                ? '<rect x="' + (x - 1) + '" y="' + (y - 2) + '" width="' + (barW + 2) + '" height="' + (barH + 2) + '" rx="4" fill="none" stroke="#0F172A" stroke-width="1.8" />' +
+                ? '<rect x="' + (x - 1) + '" y="' + (y - 2) + '" width="' + (barW + 2) + '" height="' + (barH + 2) + '" rx="' + (isWeek ? '1.5' : '4.5') + '" fill="none" stroke="#0F172A" stroke-width="1.8" />' +
                   '<text x="' + (x + barW / 2) + '" y="' + (y - 6) + '" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + Math.round(val) + (metric === 'temp' ? '°' : '') + '</text>'
                 : '') +
               '</g>';
 
-            // X-axis labels every 6 hours
-            if (slot.hour % 6 === 0) {
+            // X-axis labels
+            if (!isWeek && slot.hour % 3 === 0) {
               svg +=
                 '<text x="' + (x + barW / 2) + '" y="' + (height - 10) + '" text-anchor="middle" font-size="10" fill="#64748B" font-weight="600">' +
-                String(slot.hour).padStart(2, '0') +
+                String(slot.hour).padStart(2, '0') + ':00' +
+                '</text>';
+            } else if (isWeek && slot.hour === 12) {
+              svg +=
+                '<text x="' + (x + barW / 2) + '" y="' + (height - 10) + '" text-anchor="middle" font-size="9" fill="#64748B" font-weight="600">' +
+                formatShortDateAr(slot.time) +
                 '</text>';
             }
           });
@@ -2854,6 +3161,9 @@
           let ripples = [];
           let stars = [];
           let clouds = [];
+          let cirrus = [];
+          let birds = [];
+          let windStreams = [];
           let motes = [];
           let dustPuffs = [];
           let umbrellaSparks = [];
@@ -2873,8 +3183,8 @@
 
           const PALETTES = {
             clear_day: {
-              sky: ['#1666b0', '#3ca0dc', '#8dd3ef', '#f6dfc2'],
-              haze: 'rgba(246, 224, 192, 0.28)',
+              sky: ['#0b56a8', '#2c88d8', '#78bff2', '#d6ecfc'],
+              haze: 'rgba(218, 238, 252, 0.24)',
               mesaFar: '#b87662',
               mesaFarLit: '#d89b80',
               mesaMid: '#9f5744',
@@ -2897,8 +3207,8 @@
               scrimMob: 'linear-gradient(to bottom, rgba(8, 28, 56, 0.48) 0%, rgba(8, 28, 56, 0.14) 30%, rgba(8, 28, 56, 0.0) 52%, rgba(10, 18, 30, 0.34) 100%)',
             },
             hot_sun: {
-              sky: ['#1f79b5', '#62b0d4', '#edd094', '#f8d594'],
-              haze: 'rgba(255, 226, 168, 0.36)',
+              sky: ['#0b4d9a', '#247cc8', '#68b7ed', '#d4ecfc'],
+              haze: 'rgba(222, 240, 254, 0.28)',
               mesaFar: '#c87e52',
               mesaFarLit: '#e8a674',
               mesaMid: '#b05b34',
@@ -2945,8 +3255,8 @@
               scrimMob: 'linear-gradient(to bottom, rgba(52, 24, 6, 0.48) 0%, rgba(52, 24, 6, 0.14) 30%, rgba(52, 24, 6, 0.0) 54%, rgba(28, 12, 4, 0.36) 100%)',
             },
             cloudy: {
-              sky: ['#3e5875', '#5d7a98', '#8ba4bc', '#c8d4df'],
-              haze: 'rgba(200, 212, 224, 0.26)',
+              sky: ['#537ea8', '#83a9cc', '#bad0e4', '#eef3f8'],
+              haze: 'rgba(232, 240, 248, 0.30)',
               mesaFar: '#596373',
               mesaFarLit: '#798598',
               mesaMid: '#454e5e',
@@ -3053,26 +3363,26 @@
 
           const TIME_TINTS = {
             dawn: {
-              sky: ['#1f2a57', '#7b4c7a', '#e28f72', '#f7cca0'],
-              mesaFar: '#7d4d58',
-              mesaFarLit: '#b57268',
-              mesaMid: '#633742',
-              mesaMidLit: '#945452',
-              duneFar: '#c88c6c',
-              duneMid: '#a66948',
-              duneMidShade: '#7d4830',
-              duneNear: '#8b4e32',
-              duneNearShade: '#5d301d',
-              camelBase: '#b87c54',
-              camelLight: '#dda37c',
-              camelShade: '#72462d',
+              sky: ['#163a70', '#326da8', '#72addb', '#d4e8f8'],
+              mesaFar: '#73586a',
+              mesaFarLit: '#a88492',
+              mesaMid: '#5c4352',
+              mesaMidLit: '#8c6b74',
+              duneFar: '#cfa17c',
+              duneMid: '#b5845a',
+              duneMidShade: '#8a5d3b',
+              duneNear: '#9b683e',
+              duneNearShade: '#6e4324',
+              camelBase: '#be8557',
+              camelLight: '#dfab7c',
+              camelShade: '#794e2f',
             },
             afternoon: {
-              sky: ['#1a5c9e', '#4c8dc4', '#e5b884', '#f8d29c'],
-              mesaFar: '#b56e54',
-              mesaFarLit: '#dd9470',
-              mesaMid: '#984e38',
-              mesaMidLit: '#c97252',
+              sky: ['#105ba6', '#3388ce', '#7fc0ee', '#d4eaf9'],
+              mesaFar: '#b57258',
+              mesaFarLit: '#dd9876',
+              mesaMid: '#98523c',
+              mesaMidLit: '#c97658',
               duneFar: '#dfab68',
               duneMid: '#c68340',
               duneMidShade: '#995c26',
@@ -3166,13 +3476,40 @@
             const isRain = sceneObj.key === 'rain';
             const isCloudy = sceneObj.key === 'cloudy';
 
-            // Apply daytime time-of-day atmospheric color shifts (dawn / afternoon / sunset)
+            // Apply daytime time-of-day atmospheric color shifts (blue morning & afternoon, sunset only in evening!)
             if (cel.phase === 'dawn') {
-              pal = blendPaletteColors(pal, TIME_TINTS.dawn, isRain ? 0.25 : isDust ? 0.42 : 0.68);
+              pal = blendPaletteColors(pal, TIME_TINTS.dawn, isRain ? 0.20 : isDust ? 0.30 : 0.62);
             } else if (cel.phase === 'afternoon' && !isRain) {
-              pal = blendPaletteColors(pal, TIME_TINTS.afternoon, isCloudy ? 0.25 : isDust ? 0.28 : 0.46);
+              pal = blendPaletteColors(pal, TIME_TINTS.afternoon, isCloudy ? 0.22 : isDust ? 0.24 : 0.42);
             } else if (cel.phase === 'sunset') {
-              pal = blendPaletteColors(pal, TIME_TINTS.sunset, isRain ? 0.32 : isDust ? 0.46 : 0.72);
+              pal = blendPaletteColors(pal, TIME_TINTS.sunset, isRain ? 0.32 : isDust ? 0.44 : 0.72);
+            }
+
+            // Dynamic daytime sky tint strictly by real cloud cover (blue -> light blue -> white overcast)
+            if (!cel.isDark && !isRain && cel.phase !== 'sunset') {
+              const cc = safeNum(cel.cloudCover, 15);
+              if (isDust) {
+                const pm = safeNum(slotMetrics && slotMetrics.pm10, 120);
+                // Mild/moderate haze keeps a natural hazy pale-blue sky instead of harsh yellow!
+                if (pm < 260) {
+                  const hazeAmt = Math.max(0, Math.min(1, (pm - 80) / 180));
+                  const hazyBlueSky = ['#4c82b5', '#82b0d4', '#bdd4e6', '#e6e4dc'];
+                  pal = {
+                    ...pal,
+                    sky: pal.sky.map((c, i) => lerpHex(hazyBlueSky[i], c, hazeAmt * 0.52)),
+                  };
+                }
+              } else if (cc >= 22) {
+                const lightBlueSky = { sky: ['#2a77bd', '#65aadf', '#acd6f2', '#e5f2fb'] };
+                const whiteOvercastSky = { sky: ['#688eb3', '#96b5d0', '#ccdde9', '#f3f7fa'] };
+                if (cc <= 65) {
+                  const t = (cc - 22) / 43;
+                  pal = { ...pal, sky: pal.sky.map((c, i) => lerpHex(c, lightBlueSky.sky[i], t * 0.85)) };
+                } else {
+                  const t = Math.min(1, (cc - 65) / 35);
+                  pal = { ...pal, sky: lightBlueSky.sky.map((c, i) => lerpHex(c, whiteOvercastSky.sky[i], t)) };
+                }
+              }
             }
 
             // Apply true darkness at twilight & night across EVERY weather state (no bright daytime orange at 2 AM!)
@@ -3223,6 +3560,9 @@
             ripples = [];
             stars = [];
             clouds = [];
+            cirrus = [];
+            birds = [];
+            windStreams = [];
             motes = [];
             dustPuffs = [];
             umbrellaSparks = [];
@@ -3287,17 +3627,67 @@
               }
             }
 
-            // Clouds strictly driven by real Open-Meteo cloud_cover (0% -> spotless sky, 100% -> full overcast!)
+            // High-altitude wispy cirrus clouds + layered volumetric cumulus driven by real cloud_cover
             const cc = safeNum(cel.cloudCover, 0);
-            const cloudCount = cc < 8 ? 0 : Math.min(10, Math.max(1, Math.round((cc / 100) * 10)));
-            for (let i = 0; i < cloudCount; i++) {
-              clouds.push({
-                x: rand(-width * 0.15, width * 1.12),
-                y: rand(height * 0.08, height * 0.40),
-                scale: rand(0.65, 1.28) * (0.75 + (cc / 100) * 0.38),
-                speed: rand(8, 25) * (0.65 + fx.windStrength * 0.72),
-                alpha: (nextScene.key === 'rain' ? rand(0.32, 0.54) : rand(0.28, 0.64)) * (0.55 + (cc / 100) * 0.45),
+            const wsLive = safeNum(slotMetrics && slotMetrics.windSpeed, 10);
+            const cirrusCount = nextScene.key === 'rain' ? 0 : (cc >= 10 ? Math.min(6, Math.max(2, Math.round(cc / 18))) : 2);
+            for (let i = 0; i < cirrusCount; i++) {
+              cirrus.push({
+                x: rand(-width * 0.2, width * 1.15),
+                y: rand(height * 0.06, height * 0.30),
+                w: rand(110, 240),
+                h: rand(8, 16),
+                speed: rand(5, 13) * (0.65 + fx.windStrength * 0.7),
+                alpha: cc < 10 ? rand(0.08, 0.16) : rand(0.14, 0.32),
+                tilt: rand(-0.08, 0.08),
               });
+            }
+
+            const cloudCount = cc < 12 ? (cel.isDark ? 0 : 2) : Math.min(11, Math.max(2, Math.round((cc / 100) * 11)));
+            for (let i = 0; i < cloudCount; i++) {
+              const depthLayer = i % 3 === 0 ? 0.72 : i % 3 === 1 ? 0.96 : 1.2;
+              clouds.push({
+                x: rand(-width * 0.2, width * 1.15),
+                y: rand(height * 0.08, height * 0.41),
+                scale: rand(0.58, 1.18) * depthLayer * (0.72 + (cc / 100) * 0.36),
+                speed: rand(7, 22) * depthLayer * (0.65 + fx.windStrength * 0.78),
+                alpha: (nextScene.key === 'rain' ? rand(0.45, 0.72) : cc < 15 ? rand(0.24, 0.44) : rand(0.48, 0.86)),
+                puffs: 4 + Math.floor(rand(0, 3)),
+                seed: rand(0, 100),
+              });
+            }
+
+            // Graceful wind airflow streamlines across ANY breezy day (including bright blue mornings!)
+            if (wsLive >= 4 || fx.windStrength >= 0.18) {
+              const wsCount = Math.min(10, Math.max(4, Math.round(3 + (wsLive / 10))));
+              for (let i = 0; i < wsCount; i++) {
+                windStreams.push({
+                  x: rand(-width * 0.25, width * 1.2),
+                  y: rand(height * 0.14, height * 0.76),
+                  len: rand(95, 220),
+                  amp: rand(6, 16),
+                  speed: rand(90, 210) * (0.55 + fx.windStrength * 0.85),
+                  alpha: nextScene.key === 'dust_wind' ? rand(0.16, 0.34) : rand(0.10, 0.24),
+                  width: rand(1.0, 2.1),
+                  phase: rand(0, Math.PI * 2),
+                });
+              }
+            }
+
+            // Soaring desert birds on clear / light-cloudy daytime skies
+            if (!cel.isDark && nextScene.key !== 'rain' && nextScene.key !== 'dust_wind') {
+              const bCount = width < 640 ? 3 : 5;
+              for (let i = 0; i < bCount; i++) {
+                birds.push({
+                  x: rand(width * 0.08, width * 0.92),
+                  y: rand(height * 0.12, height * 0.34),
+                  speed: rand(16, 30),
+                  wingPhase: rand(0, Math.PI * 2),
+                  wingSpeed: rand(3.5, 5.2),
+                  size: rand(4.5, 8.2),
+                  bobAmp: rand(3, 8),
+                });
+              }
             }
 
             // Always seed starfield — opacity is strictly controlled by cel.starVisibility (100% weather-linked!)
@@ -3488,33 +3878,138 @@
               ctx.fill();
             }
 
-            // Drifting sculpted clouds tinted dynamically by time of day & darkness
+            // Atmospheric sky glow horizon mist (cool crystalline blue mist in daylight, warm only at sunset)
+            const horizonGlow = ctx.createLinearGradient(0, height * 0.42, 0, height * 0.78);
+            if (cel.isDark) {
+              horizonGlow.addColorStop(0, 'rgba(30, 58, 108, 0)');
+              horizonGlow.addColorStop(1, 'rgba(56, 98, 158, 0.14)');
+            } else if (cel.phase === 'sunset') {
+              horizonGlow.addColorStop(0, 'rgba(248, 185, 106, 0)');
+              horizonGlow.addColorStop(1, 'rgba(255, 200, 145, 0.24)');
+            } else {
+              horizonGlow.addColorStop(0, 'rgba(255, 255, 255, 0)');
+              horizonGlow.addColorStop(1, 'rgba(235, 246, 255, 0.34)');
+            }
+            ctx.fillStyle = horizonGlow;
+            ctx.fillRect(0, height * 0.42, width, height * 0.36);
+
+            // High-altitude wispy cirrus streaks drifting softly across the sky
+            if (cirrus.length) {
+              const dir = scene.effects.windFromEast ? -1 : 1;
+              ctx.save();
+              for (const ci of cirrus) {
+                ci.x += dir * ci.speed * dt;
+                if (dir < 0 && ci.x < -ci.w) ci.x = width + ci.w * 0.6;
+                if (dir > 0 && ci.x > width + ci.w) ci.x = -ci.w * 0.6;
+                ctx.save();
+                ctx.translate(ci.x, ci.y);
+                ctx.rotate(ci.tilt);
+                const cg = ctx.createLinearGradient(-ci.w / 2, 0, ci.w / 2, 0);
+                const crgb = cel.isDark ? '148,184,224,' : cel.phase === 'sunset' ? '255,214,190,' : '255,255,255,';
+                cg.addColorStop(0, 'rgba(' + crgb + '0)');
+                cg.addColorStop(0.35, 'rgba(' + crgb + ci.alpha.toFixed(3) + ')');
+                cg.addColorStop(0.68, 'rgba(' + crgb + (ci.alpha * 0.85).toFixed(3) + ')');
+                cg.addColorStop(1, 'rgba(' + crgb + '0)');
+                ctx.fillStyle = cg;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, ci.w * 0.5, ci.h * 0.45, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+              }
+              ctx.restore();
+            }
+
+            // Drifting multi-layered volumetric cumulus clouds with sunlit crown + shaded belly
             if (clouds.length) {
               const dir = scene.effects.windFromEast ? -1 : 1;
               for (const c of clouds) {
                 c.x += dir * c.speed * dt;
-                if (dir < 0 && c.x < -140 * c.scale) c.x = width + 140 * c.scale;
-                if (dir > 0 && c.x > width + 140 * c.scale) c.x = -140 * c.scale;
+                if (dir < 0 && c.x < -170 * c.scale) c.x = width + 170 * c.scale;
+                if (dir > 0 && c.x > width + 170 * c.scale) c.x = -170 * c.scale;
                 ctx.save();
                 ctx.translate(c.x, c.y);
                 ctx.scale(c.scale, c.scale);
-                ctx.fillStyle = cel.isDark
-                  ? (scene.key === 'rain' ? 'rgba(22, 34, 48, ' + c.alpha.toFixed(3) + ')' : 'rgba(38, 54, 78, ' + (c.alpha * 0.85).toFixed(3) + ')')
-                  : scene.key === 'rain'
-                    ? 'rgba(54, 78, 98, ' + c.alpha.toFixed(3) + ')'
-                    : cel.phase === 'sunset' || cel.phase === 'dawn'
-                      ? 'rgba(246, 198, 172, ' + (c.alpha * 0.85).toFixed(3) + ')'
-                      : scene.key === 'cloudy'
-                        ? 'rgba(226, 234, 242, ' + c.alpha.toFixed(3) + ')'
-                        : 'rgba(255, 255, 255, ' + c.alpha.toFixed(3) + ')';
+                ctx.globalAlpha = c.alpha;
+
+                // Soft sunlit top -> cool shaded underside gradient
+                const cloudGrad = ctx.createLinearGradient(0, -34, 0, 18);
+                if (cel.isDark) {
+                  if (scene.key === 'rain') {
+                    cloudGrad.addColorStop(0, '#364d63');
+                    cloudGrad.addColorStop(1, '#162230');
+                  } else {
+                    cloudGrad.addColorStop(0, '#4f6c91');
+                    cloudGrad.addColorStop(1, '#1f304a');
+                  }
+                } else if (scene.key === 'rain') {
+                  cloudGrad.addColorStop(0, '#7c96ab');
+                  cloudGrad.addColorStop(0.55, '#4b6880');
+                  cloudGrad.addColorStop(1, '#2d4459');
+                } else if (cel.phase === 'sunset') {
+                  cloudGrad.addColorStop(0, '#ffe8d6');
+                  cloudGrad.addColorStop(0.6, '#f4bfa3');
+                  cloudGrad.addColorStop(1, '#b88286');
+                } else if (scene.key === 'cloudy') {
+                  cloudGrad.addColorStop(0, '#ffffff');
+                  cloudGrad.addColorStop(0.65, '#e6eef5');
+                  cloudGrad.addColorStop(1, '#b9c9d9');
+                } else {
+                  cloudGrad.addColorStop(0, '#ffffff');
+                  cloudGrad.addColorStop(0.68, '#f1f7fd');
+                  cloudGrad.addColorStop(1, '#c8ddef');
+                }
+
+                // Under-shadow rim for 3D volumetric depth
+                ctx.fillStyle = cel.isDark ? 'rgba(10, 18, 32, 0.35)' : scene.key === 'rain' ? 'rgba(26, 44, 62, 0.28)' : 'rgba(116, 152, 188, 0.22)';
                 ctx.beginPath();
-                ctx.ellipse(0, 0, 52, 16, 0, 0, Math.PI * 2);
-                ctx.ellipse(-26, -8, 28, 16, 0, 0, Math.PI * 2);
-                ctx.ellipse(10, -14, 32, 20, 0, 0, Math.PI * 2);
-                ctx.ellipse(36, -4, 22, 14, 0, 0, Math.PI * 2);
+                ctx.ellipse(2, 6, 62, 13, 0, 0, Math.PI * 2);
                 ctx.fill();
+
+                ctx.fillStyle = cloudGrad;
+                ctx.beginPath();
+                ctx.ellipse(-42, 0, 26, 13, 0, 0, Math.PI * 2);
+                ctx.ellipse(-18, -10, 30, 19, 0, 0, Math.PI * 2);
+                ctx.ellipse(10, -18, 34, 23, 0, 0, Math.PI * 2);
+                ctx.ellipse(38, -7, 26, 16, 0, 0, Math.PI * 2);
+                ctx.ellipse(54, 2, 18, 10, 0, 0, Math.PI * 2);
+                ctx.ellipse(0, 3, 58, 13, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Delicate bright sunlit top crown highlight
+                if (!cel.isDark && scene.key !== 'rain') {
+                  ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+                  ctx.beginPath();
+                  ctx.ellipse(-16, -18, 18, 6.5, -0.1, 0, Math.PI * 2);
+                  ctx.ellipse(11, -26, 22, 8, 0.05, 0, Math.PI * 2);
+                  ctx.ellipse(36, -14, 14, 5, 0.14, 0, Math.PI * 2);
+                  ctx.fill();
+                }
+
                 ctx.restore();
               }
+            }
+
+            // Graceful soaring desert birds across blue / partly-cloudy skies
+            if (birds.length) {
+              ctx.save();
+              ctx.strokeStyle = cel.phase === 'sunset' ? 'rgba(62, 32, 42, 0.65)' : 'rgba(20, 48, 82, 0.52)';
+              ctx.lineWidth = 1.4;
+              ctx.lineCap = 'round';
+              for (const b of birds) {
+                b.x -= b.speed * dt;
+                const by = b.y + Math.sin(elapsed * 0.8 + b.wingPhase) * b.bobAmp;
+                if (b.x < -30) {
+                  b.x = width + rand(20, 90);
+                  b.y = rand(height * 0.10, height * 0.34);
+                }
+                const flap = Math.sin(elapsed * b.wingSpeed + b.wingPhase) * b.size * 0.62;
+                ctx.beginPath();
+                ctx.moveTo(b.x - b.size, by + flap);
+                ctx.quadraticCurveTo(b.x - b.size * 0.4, by - b.size * 0.35 + flap * 0.3, b.x, by);
+                ctx.quadraticCurveTo(b.x + b.size * 0.4, by - b.size * 0.35 + flap * 0.3, b.x + b.size, by + flap);
+                ctx.stroke();
+              }
+              ctx.restore();
             }
           }
 
@@ -4834,6 +5329,41 @@
               }
               ctx.restore();
             } else {
+              // Translucent breeze streamlines on clear/cloudy windy mornings too!
+              if (windStreams.length) {
+                ctx.save();
+                ctx.lineCap = 'round';
+                const streamColor = scene.celestial && scene.celestial.isDark ? '186,230,253,' : '255,255,255,';
+                for (const ws of windStreams) {
+                  ws.x += windDir * ws.speed * Math.max(0.5, gustFactor) * dt;
+                  if (windDir < 0 && ws.x + ws.len < -40) {
+                    ws.x = width + rand(20, 120);
+                    ws.y = rand(height * 0.14, height * 0.72);
+                  } else if (windDir > 0 && ws.x > width + 40) {
+                    ws.x = -ws.len - rand(20, 120);
+                    ws.y = rand(height * 0.14, height * 0.72);
+                  }
+                  const sg = ctx.createLinearGradient(ws.x, ws.y, ws.x + ws.len, ws.y);
+                  sg.addColorStop(0, 'rgba(' + streamColor + '0)');
+                  sg.addColorStop(0.5, 'rgba(' + streamColor + ws.alpha.toFixed(3) + ')');
+                  sg.addColorStop(1, 'rgba(' + streamColor + '0)');
+                  ctx.strokeStyle = sg;
+                  ctx.lineWidth = ws.width;
+                  ctx.beginPath();
+                  ctx.moveTo(ws.x, ws.y);
+                  ctx.bezierCurveTo(
+                    ws.x + ws.len * 0.35,
+                    ws.y + Math.sin(elapsed * 2.1 + ws.phase) * ws.amp,
+                    ws.x + ws.len * 0.65,
+                    ws.y - Math.cos(elapsed * 1.7 + ws.phase) * ws.amp * 0.7,
+                    ws.x + ws.len,
+                    ws.y
+                  );
+                  ctx.stroke();
+                }
+                ctx.restore();
+              }
+
               // Sunlit motes
               for (const m of motes) {
                 m.x += m.vx * dt;
@@ -4956,7 +5486,7 @@
         }
 
         function renderSelectedHour() {
-          const slot = state.hourly[state.selectedIndex];
+          const slot = getInterpolatedSlot(state.selectedDayOffset, state.selectedMinuteOfDay) || state.hourly[state.selectedIndex];
           if (!slot) return;
 
           const result = evaluateGuelmimDecision(slot);
@@ -5045,16 +5575,27 @@
             el.clothingWindNote.textContent = 'رياح ' + windDirName + ' (' + Math.round(slot.windSpeed) + ' كم/س)';
           }
 
-          // Slider sync
-          const maxIdx = Math.max(0, state.hourly.length - 1);
-          el.hourSlider.max = String(maxIdx);
-          el.hourSlider.value = String(state.selectedIndex);
-          updateSliderTrackVisual(state.selectedIndex, maxIdx);
+          // Minute-precision day slider + exact HH:MM time input sync
+          el.hourSlider.min = '0';
+          el.hourSlider.max = '1439';
+          el.hourSlider.step = '1';
+          el.hourSlider.value = String(state.selectedMinuteOfDay);
+          updateSliderTrackVisual(state.selectedMinuteOfDay, 1439);
 
-          if (maxIdx > 0) {
-            const nowPct = (state.nowIndex / maxIdx) * 100;
+          const clockStr = formatClock24(state.selectedMinuteOfDay);
+          if (el.plannerTimeInput && el.plannerTimeInput.value !== clockStr) {
+            el.plannerTimeInput.value = clockStr;
+          }
+          if (el.plannerExactClockBadge) {
+            el.plannerExactClockBadge.textContent = clockStr;
+          }
+
+          if (state.selectedDayOffset === Math.floor(state.nowIndex / 24)) {
+            const nowPct = (state.nowMinuteOfDay / 1439) * 100;
             el.nowTickWrap.style.right = nowPct + '%';
             el.nowTickWrap.classList.remove('hidden');
+          } else {
+            el.nowTickWrap.classList.add('hidden');
           }
 
           renderPresetButtons();
@@ -5091,10 +5632,23 @@
           }
         }
 
+        function selectDayAndMinute(dayOffset, minuteOfDay) {
+          const maxDay = Math.max(0, Math.ceil(state.hourly.length / 24) - 1);
+          const d = Math.max(0, Math.min(maxDay, dayOffset));
+          const m = Math.max(0, Math.min(1439, Math.round(minuteOfDay)));
+          state.selectedDayOffset = d;
+          state.selectedMinuteOfDay = m;
+          const idx = d * 24 + Math.floor(m / 60);
+          state.selectedIndex = Math.max(0, Math.min(state.hourly.length - 1, idx));
+          renderSelectedHour();
+        }
+
         function selectIndex(idx) {
           const clamped = Math.max(0, Math.min(state.hourly.length - 1, idx));
-          state.selectedIndex = clamped;
-          renderSelectedHour();
+          const dayOffset = Math.floor(clamped / 24);
+          const hourInDay = clamped % 24;
+          const currentMin = state.selectedMinuteOfDay % 60;
+          selectDayAndMinute(dayOffset, hourInDay * 60 + currentMin);
         }
 
         function setLoadingUi(loading) {
@@ -5145,10 +5699,15 @@
             state.dataMeta = merged.meta || null;
             state.lastUpdated = new Date();
 
+            const nowClock = getCasablancaNowClock();
+            state.nowMinuteOfDay = nowClock.minuteOfDay;
             if (!isManualRefresh) {
               state.selectedIndex = merged.nowIndex;
+              state.selectedDayOffset = Math.floor(merged.nowIndex / 24);
+              state.selectedMinuteOfDay = (merged.nowIndex % 24) * 60 + nowClock.minute;
             } else {
               state.selectedIndex = Math.max(0, Math.min(merged.hourly.length - 1, state.selectedIndex));
+              state.selectedDayOffset = Math.floor(state.selectedIndex / 24);
             }
 
             const formattedFetchTime = formatLiveUpdateTime(state.lastUpdated);
@@ -5194,21 +5753,74 @@
           }
         }
 
-        // Bind Controls
-        document.querySelectorAll('[data-preset]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const key = btn.getAttribute('data-preset');
-            if (state.presets[key] !== undefined && state.hourly.length) {
-              selectIndex(state.presets[key]);
-            }
-          });
-        });
-
+        // Bind Planner Controls (7-day strip + exact HH:MM input + minute slider + ±15m buttons)
         el.hourSlider.addEventListener('input', (e) => {
           const val = parseInt(e.target.value, 10);
           if (!Number.isNaN(val)) {
-            selectIndex(val);
+            selectDayAndMinute(state.selectedDayOffset, val);
           }
+        });
+
+        if (el.plannerTimeInput) {
+          const applyTimeInput = () => {
+            const parts = String(el.plannerTimeInput.value || '').split(':');
+            if (parts.length !== 2) return;
+            const hh = parseInt(parts[0], 10);
+            const mm = parseInt(parts[1], 10);
+            if (!Number.isNaN(hh) && !Number.isNaN(mm)) {
+              selectDayAndMinute(state.selectedDayOffset, hh * 60 + mm);
+            }
+          };
+          el.plannerTimeInput.addEventListener('input', applyTimeInput);
+          el.plannerTimeInput.addEventListener('change', applyTimeInput);
+        }
+
+        if (el.plannerMinus15Btn) {
+          el.plannerMinus15Btn.addEventListener('click', () => {
+            let nextMin = state.selectedMinuteOfDay - 15;
+            let nextDay = state.selectedDayOffset;
+            if (nextMin < 0) {
+              if (nextDay > 0) {
+                nextDay -= 1;
+                nextMin += 1440;
+              } else {
+                nextMin = 0;
+              }
+            }
+            selectDayAndMinute(nextDay, nextMin);
+          });
+        }
+
+        if (el.plannerPlus15Btn) {
+          el.plannerPlus15Btn.addEventListener('click', () => {
+            const maxDay = Math.max(0, Math.ceil(state.hourly.length / 24) - 1);
+            let nextMin = state.selectedMinuteOfDay + 15;
+            let nextDay = state.selectedDayOffset;
+            if (nextMin >= 1440) {
+              if (nextDay < maxDay) {
+                nextDay += 1;
+                nextMin -= 1440;
+              } else {
+                nextMin = 1439;
+              }
+            }
+            selectDayAndMinute(nextDay, nextMin);
+          });
+        }
+
+        document.querySelectorAll('[data-chart-range]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.chartRange = btn.getAttribute('data-chart-range') || 'day';
+            document.querySelectorAll('[data-chart-range]').forEach((b) => {
+              const active = b === btn;
+              b.setAttribute('aria-pressed', active ? 'true' : 'false');
+              b.classList.toggle('bg-white', active);
+              b.classList.toggle('text-slate-900', active);
+              b.classList.toggle('shadow-sm', active);
+              b.classList.toggle('text-slate-600', !active);
+            });
+            renderChart();
+          });
         });
 
         document.querySelectorAll('[data-chart]').forEach((tab) => {
@@ -5250,6 +5862,7 @@
           computeBtn: document.getElementById('routeComputeBtn'),
           pickOriginBtn: document.getElementById('pickOriginBtn'),
           pickDestBtn: document.getElementById('pickDestBtn'),
+          resetRouteBtn: document.getElementById('resetRouteBtn'),
           status: document.getElementById('routeMapStatus'),
           cardsWrap: document.getElementById('routeCardsWrap'),
           floodWatchPanel: document.getElementById('floodWatchPanel'),
@@ -5266,22 +5879,12 @@
           markersLayerGroup: null,
           originMarker: null,
           destMarker: null,
-          origin: {
-            street: 'شارع محمد السادس',
-            area: 'وسط المدينة، كلميم',
-            label: 'وسط المدينة — شارع محمد السادس',
-            lat: 28.98724,
-            lon: -10.05796,
-          },
-          dest: {
-            street: 'شارع الحسن الثاني',
-            area: 'المدرسة العليا للتكنولوجيا (EST كلميم)',
-            label: 'المدرسة العليا للتكنولوجيا (EST كلميم)',
-            lat: 29.00140,
-            lon: -10.08288,
-          },
+          // Start clean like inDrive: 1st click places Pickup, 2nd click places Destination & computes green route!
+          origin: null,
+          dest: null,
           mode: 'driving',
           pickTarget: null, // null | 'origin' | 'dest'
+          lastClickMeta: { time: 0, lat: 0, lon: 0 },
           rawRoutes: [],
           classifiedRoutes: [],
           focusedRank: 0,
@@ -5416,7 +6019,14 @@
           if (routeState.origin && routeState.dest) {
             fetchAndRenderGuelmimRoutes();
           } else {
-            routeEl.status.textContent = target === 'origin' ? 'الآن انقر على الخريطة أو ابحث لتحديد الوجهة (ب)' : 'الآن حدّد نقطة الانطلاق (أ)';
+            routeState.rawRoutes = [];
+            routeState.classifiedRoutes = [];
+            if (routeState.routesLayerGroup) routeState.routesLayerGroup.clearLayers();
+            if (routeEl.cardsWrap) routeEl.cardsWrap.innerHTML = '';
+            routeEl.status.textContent =
+              target === 'origin'
+                ? 'تم تحديد الانطلاق — الآن اضغط على الخريطة لتحديد الوجهة وإيجاد المسار الأخضر'
+                : 'تم تحديد الوجهة — الآن اضغط لتحديد نقطة الانطلاق';
           }
         }
 
@@ -5425,14 +6035,33 @@
           routeEl.pickOriginBtn.classList.toggle('route-pick-active', routeState.pickTarget === 'origin');
           routeEl.pickDestBtn.classList.toggle('route-pick-active', routeState.pickTarget === 'dest');
           if (routeState.pickTarget === 'origin') {
-            routeEl.status.textContent = 'انقر في أي شارع داخل خريطة كلميم لتحديد الانطلاق (أ)';
+            routeEl.status.textContent = 'الضغطة الأولى: اضغط في أي شارع بكلميم لتحديد الانطلاق';
           } else if (routeState.pickTarget === 'dest') {
-            routeEl.status.textContent = 'انقر في أي شارع داخل خريطة كلميم لتحديد الوجهة (ب)';
+            routeEl.status.textContent = 'الضغطة الثانية: اضغط في أي شارع بكلميم لتحديد الوجهة';
           } else {
             routeEl.status.textContent = routeState.classifiedRoutes.length
-              ? 'تم عرض ' + routeState.classifiedRoutes.length + ' مسارات داخل كلميم'
-              : 'انقر في أي مكان داخل خريطة كلميم أو ابحث بالاسم';
+              ? 'تم إيجاد ' + routeState.classifiedRoutes.length + ' مسار' + (routeState.classifiedRoutes.length > 1 ? 'ات' : '') + ' داخل كلميم'
+              : 'الضغطة الأولى لتحديد الانطلاق · الضغطة الثانية لإيجاد المسار الأخضر';
           }
+        }
+
+        function resetRouteSelection() {
+          if (routeState.routeAbort) {
+            routeState.routeAbort.abort();
+            routeState.routeAbort = null;
+          }
+          routeState.origin = null;
+          routeState.dest = null;
+          routeState.rawRoutes = [];
+          routeState.classifiedRoutes = [];
+          routeState.pickTarget = null;
+          routeEl.pickOriginBtn.classList.remove('route-pick-active');
+          routeEl.pickDestBtn.classList.remove('route-pick-active');
+          if (routeState.routesLayerGroup) routeState.routesLayerGroup.clearLayers();
+          updateOriginDestMarkers();
+          syncPointInputsUI();
+          if (routeEl.cardsWrap) routeEl.cardsWrap.innerHTML = '';
+          routeEl.status.textContent = 'تم المسح — اضغط أولاً لتحديد الانطلاق ثم ثانياً للوجهة';
         }
 
         function ensureRouteMapInit() {
@@ -5450,21 +6079,40 @@
             [GUELMIM_BOUNDS.north, GUELMIM_BOUNDS.east]
           );
 
-          // Ultra-fast Canvas renderer (avoids slow SVG DOM reflows while panning/zooming!)
+          // Ultra-fast Canvas renderer + custom Zoom/Pan controls (LEFT) clear of Wind badge (RIGHT)
           const map = L.map('guelmimRouteMap', {
-            center: [28.992, -10.060],
-            zoom: 13,
+            center: [28.9905, -10.059],
+            zoom: 14,
             minZoom: 12,
-            maxZoom: 18,
+            maxZoom: 19,
             maxBounds: bounds,
             maxBoundsViscosity: 0.85,
             preferCanvas: true,
-            scrollWheelZoom: false,
+            scrollWheelZoom: true,
+            doubleClickZoom: false, // Prevents accidental zoom jump on rapid 2-tap pinning!
+            touchZoom: true,
             zoomAnimation: true,
             fadeAnimation: false,
             markerZoomAnimation: false,
-            zoomControl: true,
+            zoomControl: false,
           });
+
+          // Wire custom Zoom In / Zoom Out + 4-Way Pan Pad controls
+          const bindMapBtn = (id, fn) => {
+            const node = document.getElementById(id);
+            if (!node) return;
+            node.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              fn();
+            });
+          };
+          bindMapBtn('mapZoomInBtn', () => map.zoomIn());
+          bindMapBtn('mapZoomOutBtn', () => map.zoomOut());
+          bindMapBtn('mapPanUpBtn', () => map.panBy([0, -140], { animate: true, duration: 0.22 }));
+          bindMapBtn('mapPanDownBtn', () => map.panBy([0, 140], { animate: true, duration: 0.22 }));
+          bindMapBtn('mapPanLeftBtn', () => map.panBy([-140, 0], { animate: true, duration: 0.22 }));
+          bindMapBtn('mapPanRightBtn', () => map.panBy([140, 0], { animate: true, duration: 0.22 }));
+          bindMapBtn('mapCenterBtn', () => map.setView([28.9905, -10.059], 14, { animate: true }));
 
           L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '&copy; OpenStreetMap | كلميم فقط',
@@ -5500,9 +6148,36 @@
               routeEl.status.textContent = 'يُرجى النقر داخل حدود مدينة كلميم فقط.';
               return;
             }
+            // Ignore accidental duplicate double-tap on exact same spot (< 14m within 350ms)
+            const nowMs = Date.now();
+            if (
+              nowMs - routeState.lastClickMeta.time < 350 &&
+              haversineMeters(lat, lon, routeState.lastClickMeta.lat, routeState.lastClickMeta.lon) < 14
+            ) {
+              return;
+            }
+            routeState.lastClickMeta = { time: nowMs, lat, lon };
+
+            // True inDrive 2-tap flow:
+            //   1st click -> set Pickup (clear old dest & route)
+            //   2nd click -> set Destination & immediately compute green route
+            //   3rd click -> start a new Pickup point cleanly
             let target = routeState.pickTarget;
             if (!target) {
-              target = !routeState.origin ? 'origin' : !routeState.dest ? 'dest' : 'dest';
+              if (!routeState.origin) {
+                target = 'origin';
+              } else if (!routeState.dest) {
+                target = 'dest';
+              } else {
+                // Both already placed -> fresh 1st click!
+                routeState.dest = null;
+                routeState.rawRoutes = [];
+                routeState.classifiedRoutes = [];
+                if (routeState.routesLayerGroup) routeState.routesLayerGroup.clearLayers();
+                syncPointInputsUI('dest');
+                if (routeEl.cardsWrap) routeEl.cardsWrap.innerHTML = '';
+                target = 'origin';
+              }
             }
             setPickTarget(null);
             setPointFromMap(target, lat, lon);
@@ -5513,10 +6188,14 @@
           return true;
         }
 
-        function createPinIcon(text, bg) {
+        function createInDrivePinIcon(bg, pulseColor) {
           return L.divIcon({
             className: '',
-            html: '<div class="route-pin-badge" style="background:' + bg + ';">' + text + '</div>',
+            html:
+              '<div class="indrive-pin">' +
+              '<span class="indrive-pin-pulse" style="background:' + pulseColor + ';"></span>' +
+              '<span class="indrive-pin-core" style="background:' + bg + ';"><span class="indrive-pin-dot"></span></span>' +
+              '</div>',
             iconSize: [28, 28],
             iconAnchor: [14, 14],
             popupAnchor: [0, -14],
@@ -5529,7 +6208,7 @@
           if (routeState.origin) {
             if (!routeState.originMarker) {
               routeState.originMarker = L.marker([routeState.origin.lat, routeState.origin.lon], {
-                icon: createPinIcon('أ', '#0f172a'),
+                icon: createInDrivePinIcon('#0f172a', '#334155'),
                 draggable: true,
               }).addTo(routeState.markersLayerGroup);
               routeState.originMarker.on('dragend', (ev) => {
@@ -5555,7 +6234,7 @@
           if (routeState.dest) {
             if (!routeState.destMarker) {
               routeState.destMarker = L.marker([routeState.dest.lat, routeState.dest.lon], {
-                icon: createPinIcon('ب', '#0284c7'),
+                icon: createInDrivePinIcon('#16a34a', '#22c55e'),
                 draggable: true,
               }).addTo(routeState.markersLayerGroup);
               routeState.destMarker.on('dragend', (ev) => {
@@ -5721,13 +6400,15 @@
           return names.slice(0, 3);
         }
 
-        async function fetchOsrmRoutes(coordsList, signal) {
-          const coordStr = coordsList.map((pt) => pt.lon.toFixed(5) + ',' + pt.lat.toFixed(5)).join(';');
-          // overview=simplified cuts vertex count ~80% for ultra-fast Canvas rendering & scoring
+        async function fetchSingleOsrmEngine(baseUrl, profile, coordsList, signal) {
+          const coordStr = coordsList.map((pt) => pt.lon.toFixed(6) + ',' + pt.lat.toFixed(6)).join(';');
           const url =
-            'https://router.project-osrm.org/route/v1/driving/' +
+            baseUrl +
+            '/' +
+            profile +
+            '/' +
             coordStr +
-            '?alternatives=3&overview=simplified&geometries=geojson&steps=true';
+            '?alternatives=3&overview=full&geometries=geojson&steps=true';
           const res = await fetch(url, { signal, cache: 'no-store' });
           if (!res.ok) throw new Error('OSRM ' + res.status);
           const json = await res.json();
@@ -5735,9 +6416,62 @@
           return json.routes.map((rt) => ({
             distance: rt.distance || 0,
             drivingDuration: rt.duration || 0,
+            profileUsed: profile,
             coords: rt.geometry.coordinates.map((c) => [c[1], c[0]]),
             streets: extractStreetSummary(rt),
           }));
+        }
+
+        async function fetchOsrmRoutes(coordsList, signal, forceProfile) {
+          const profile = forceProfile || routeState.mode || 'driving';
+          const engines =
+            profile === 'foot'
+              ? [
+                  { base: 'https://routing.openstreetmap.de/routed-foot/route/v1', prof: 'foot' },
+                  { base: 'https://router.project-osrm.org/route/v1', prof: 'driving' },
+                ]
+              : [
+                  { base: 'https://router.project-osrm.org/route/v1', prof: 'driving' },
+                  { base: 'https://routing.openstreetmap.de/routed-car/route/v1', prof: 'driving' },
+                ];
+
+          let lastErr = null;
+          for (let i = 0; i < engines.length; i++) {
+            try {
+              const list = await fetchSingleOsrmEngine(engines[i].base, engines[i].prof, coordsList, signal);
+              if (list && list.length) return list;
+            } catch (err) {
+              if (err && err.name === 'AbortError') throw err;
+              lastErr = err;
+            }
+          }
+          if (lastErr) throw lastErr;
+          return [];
+        }
+
+        function buildLocalDirectFallback(origin, dest, straightDist) {
+          // Graceful interpolated street-aware fallback if external routing APIs time out
+          const steps = Math.max(4, Math.min(18, Math.round(straightDist / 65)));
+          const coords = [];
+          for (let i = 0; i <= steps; i++) {
+            const t = i / steps;
+            coords.push([
+              origin.lat + (dest.lat - origin.lat) * t,
+              origin.lon + (dest.lon - origin.lon) * t,
+            ]);
+          }
+          const estDist = Math.round(straightDist * 1.15);
+          return [
+            {
+              distance: estDist,
+              drivingDuration: Math.max(25, Math.round(estDist / 7.5)),
+              profileUsed: 'local',
+              coords,
+              streets: ['مسار مباشر تقديري داخل كلميم'],
+              hint: 'مباشر',
+              isFallback: true,
+            },
+          ];
         }
 
         async function fetchAndRenderGuelmimRoutes() {
@@ -5752,8 +6486,15 @@
             return;
           }
 
-          if (haversineMeters(routeState.origin.lat, routeState.origin.lon, routeState.dest.lat, routeState.dest.lon) < 40) {
-            routeEl.status.textContent = 'اختر نقطتين مختلفتين داخل كلميم.';
+          const straightDist = haversineMeters(
+            routeState.origin.lat,
+            routeState.origin.lon,
+            routeState.dest.lat,
+            routeState.dest.lon
+          );
+
+          if (straightDist < 15) {
+            routeEl.status.textContent = 'اختر نقطتين متباعدتين بـ 15 متراً على الأقل داخل كلميم.';
             routeState.rawRoutes = [];
             routeState.classifiedRoutes = [];
             routeState.routesLayerGroup.clearLayers();
@@ -5766,19 +6507,68 @@
           }
           const controller = new AbortController();
           routeState.routeAbort = controller;
-          const timer = setTimeout(() => controller.abort(), 9000);
+          const timer = setTimeout(() => controller.abort(), 9500);
 
           const seq = ++routeState.fetchSeq;
           routeState.isFetching = true;
-          routeEl.status.textContent = 'جاري حساب المسارات داخل شوارع كلميم...';
+          routeEl.status.textContent = 'جاري تحليل المسار الأذكى داخل شوارع كلميم...';
 
           try {
-            const direct = await fetchOsrmRoutes([routeState.origin, routeState.dest], controller.signal);
+            // Very close taps (< 65m): combine exact direct precision with street snapping so they NEVER jump far!
+            let direct = [];
+            try {
+              direct = await fetchOsrmRoutes([routeState.origin, routeState.dest], controller.signal);
+            } catch (e) {
+              if (e && e.name === 'AbortError') throw e;
+              direct = [];
+            }
             if (seq !== routeState.fetchSeq) return;
+
+            // Smart Close-Point Detour Anomaly Guard:
+            // If two close points return an absurd one-way driving loop (e.g. >3.2x straight distance),
+            // query the pedestrian/direct street graph so the route stays tight and accurate!
+            const bestDirect = direct.length ? direct.reduce((a, b) => (a.distance <= b.distance ? a : b)) : null;
+            const snapStartErr = bestDirect && bestDirect.coords.length
+              ? haversineMeters(routeState.origin.lat, routeState.origin.lon, bestDirect.coords[0][0], bestDirect.coords[0][1])
+              : 0;
+            const snapEndErr = bestDirect && bestDirect.coords.length
+              ? haversineMeters(routeState.dest.lat, routeState.dest.lon, bestDirect.coords[bestDirect.coords.length - 1][0], bestDirect.coords[bestDirect.coords.length - 1][1])
+              : 0;
+
+            const hasWildDetour =
+              !bestDirect ||
+              (straightDist < 700 && bestDirect.distance > Math.max(380, straightDist * 3.1)) ||
+              (straightDist < 400 && (snapStartErr > 160 || snapEndErr > 160));
+
+            if (hasWildDetour && routeState.mode !== 'foot') {
+              try {
+                const footAlt = await fetchOsrmRoutes([routeState.origin, routeState.dest], controller.signal, 'foot');
+                if (seq !== routeState.fetchSeq) return;
+                const bestFoot = footAlt.length ? footAlt.reduce((a, b) => (a.distance <= b.distance ? a : b)) : null;
+                if (bestFoot && (!bestDirect || bestFoot.distance < bestDirect.distance * 0.65)) {
+                  direct = footAlt.map((r) => ({ ...r, hint: 'أقصر مسار مباشر' })).concat(direct.slice(0, 1));
+                }
+              } catch (_) {
+                // Keep existing driving results if foot engine times out
+              }
+            }
+
+            if (!direct.length) {
+              direct = buildLocalDirectFallback(routeState.origin, routeState.dest, straightDist);
+            }
 
             const candidates = [];
             const seenFp = {};
             const pushUnique = (rt, hint) => {
+              // Discard extreme bogus detours when a much tighter route already exists
+              if (
+                candidates.length &&
+                straightDist < 800 &&
+                rt.distance > candidates[0].distance * 2.8 &&
+                rt.distance > 900
+              ) {
+                return;
+              }
               const fp = computeRouteFingerprint(rt.coords);
               if (seenFp[fp]) return;
               for (let i = 0; i < candidates.length; i++) {
@@ -5786,7 +6576,7 @@
                 const distDiff = Math.abs(other.distance - rt.distance);
                 const m1 = other.coords[Math.floor(other.coords.length / 2)];
                 const m2 = rt.coords[Math.floor(rt.coords.length / 2)];
-                if (distDiff < 110 && haversineMeters(m1[0], m1[1], m2[0], m2[1]) < 130) {
+                if (distDiff < 90 && haversineMeters(m1[0], m1[1], m2[0], m2[1]) < 110) {
                   return;
                 }
               }
@@ -5794,30 +6584,36 @@
               candidates.push({ ...rt, hint });
             };
 
-            direct.forEach((rt, idx) => pushUnique(rt, idx === 0 ? 'مباشر' : 'بديل ' + idx));
+            direct
+              .slice()
+              .sort((a, b) => a.distance - b.distance)
+              .forEach((rt, idx) => pushUnique(rt, rt.hint || (idx === 0 ? 'مباشر' : 'بديل ' + idx)));
 
-            // Add up to 2 strategic Guelmim alternatives (central/Qods/Massira/ring road) when < 3 routes
-            if (candidates.length < 3) {
+            // Only explore distant Guelmim strategic corridor alternatives for MEDIUM/LONG trips (> 900m)!
+            if (candidates.length < 3 && straightDist >= 900) {
               const viaOptions = [
                 { lat: 28.98724, lon: -10.05796, hint: 'عبر وسط المدينة' },
                 { lat: 29.00138, lon: -10.05402, hint: 'عبر حي القدس' },
                 { lat: 28.99045, lon: -10.04292, hint: 'عبر تيرت' },
                 { lat: 28.96965, lon: -10.04740, hint: 'عبر الطريق المدارية' },
-              ].filter(
-                (v) =>
-                  haversineMeters(v.lat, v.lon, routeState.origin.lat, routeState.origin.lon) > 450 &&
-                  haversineMeters(v.lat, v.lon, routeState.dest.lat, routeState.dest.lon) > 450
-              );
+              ].filter((v) => {
+                const d1 = haversineMeters(v.lat, v.lon, routeState.origin.lat, routeState.origin.lon);
+                const d2 = haversineMeters(v.lat, v.lon, routeState.dest.lat, routeState.dest.lon);
+                // Only use vias that are reasonably close to the trip corridor (no crazy cross-city detours)
+                return d1 > 350 && d2 > 350 && d1 + d2 <= straightDist * 1.9;
+              });
 
-              const extras = await Promise.all(
-                viaOptions.slice(0, 2).map((v) =>
-                  fetchOsrmRoutes([routeState.origin, v, routeState.dest], controller.signal)
-                    .then((list) => list.map((r) => ({ ...r, hint: v.hint })))
-                    .catch(() => [])
-                )
-              );
-              if (seq !== routeState.fetchSeq) return;
-              extras.flat().forEach((rt) => pushUnique(rt, rt.hint));
+              if (viaOptions.length) {
+                const extras = await Promise.all(
+                  viaOptions.slice(0, 2).map((v) =>
+                    fetchOsrmRoutes([routeState.origin, v, routeState.dest], controller.signal)
+                      .then((list) => list.map((r) => ({ ...r, hint: v.hint })))
+                      .catch(() => [])
+                  )
+                );
+                if (seq !== routeState.fetchSeq) return;
+                extras.flat().forEach((rt) => pushUnique(rt, rt.hint));
+              }
             }
 
             routeState.rawRoutes = candidates.slice(0, 3);
@@ -5826,7 +6622,11 @@
             updateRouteMapForCurrentWeather();
           } catch (err) {
             if (seq !== routeState.fetchSeq || (err && err.name === 'AbortError')) return;
-            routeEl.status.textContent = 'تعذّر الاتصال بخدمة المسارات (OSRM) حالياً — حاول مجدداً بعد لحظات.';
+            // Smart offline fallback so user still gets an instant accurate direct route!
+            routeState.rawRoutes = buildLocalDirectFallback(routeState.origin, routeState.dest, straightDist);
+            routeState.focusedRank = 0;
+            routeState.hasInitialFit = false;
+            updateRouteMapForCurrentWeather();
           } finally {
             clearTimeout(timer);
             if (seq === routeState.fetchSeq) {
@@ -5844,7 +6644,7 @@
         }
 
         function updateRouteMapForCurrentWeather() {
-          const slot = state.hourly[state.selectedIndex];
+          const slot = getInterpolatedSlot(state.selectedDayOffset, state.selectedMinuteOfDay) || state.hourly[state.selectedIndex];
           if (!slot) return;
 
           if (routeEl.mapWindArrow) {
@@ -5970,18 +6770,58 @@
                 renderRouteCards();
               });
 
+              // Draw exact dashed walk-to-road connectors if tapped pins sit slightly off road centerline (inDrive style!)
+              if (rt.rank === 0 && rt.coords.length >= 2) {
+                const startSnap = haversineMeters(routeState.origin.lat, routeState.origin.lon, rt.coords[0][0], rt.coords[0][1]);
+                if (startSnap > 10 && startSnap < 400) {
+                  L.polyline([[routeState.origin.lat, routeState.origin.lon], rt.coords[0]], {
+                    color: '#0f172a',
+                    weight: 2.5,
+                    opacity: 0.72,
+                    dashArray: '4 6',
+                    interactive: false,
+                  }).addTo(routeState.routesLayerGroup);
+                }
+                const lastC = rt.coords[rt.coords.length - 1];
+                const endSnap = haversineMeters(routeState.dest.lat, routeState.dest.lon, lastC[0], lastC[1]);
+                if (endSnap > 10 && endSnap < 400) {
+                  L.polyline([lastC, [routeState.dest.lat, routeState.dest.lon]], {
+                    color: '#16a34a',
+                    weight: 2.5,
+                    opacity: 0.75,
+                    dashArray: '4 6',
+                    interactive: false,
+                  }).addTo(routeState.routesLayerGroup);
+                }
+
+                // inDrive-style floating green ETA + distance pill right on the recommended route midpoint!
+                const midIdx = Math.floor(rt.coords.length / 2);
+                const midPt = rt.coords[midIdx];
+                const distLabel = rt.distance < 1000 ? Math.round(rt.distance) + ' م' : (rt.distance / 1000).toFixed(1) + ' كم';
+                const etaLabel = formatDurationAr(rt.distance, rt.drivingDuration);
+                L.marker(midPt, {
+                  icon: L.divIcon({
+                    className: '',
+                    html: '<div class="indrive-eta-badge">' + distLabel + ' · ' + etaLabel + '</div>',
+                    iconSize: [96, 26],
+                    iconAnchor: [48, 13],
+                  }),
+                  interactive: false,
+                }).addTo(routeState.routesLayerGroup);
+              }
+
               rt.coords.forEach((c) => allBounds.extend(c));
             });
 
           updateOriginDestMarkers();
 
           if (!routeState.hasInitialFit && allBounds.isValid()) {
-            routeState.map.fitBounds(allBounds, { padding: [34, 34], maxZoom: 15, animate: false });
+            routeState.map.fitBounds(allBounds, { paddingTopLeft: [108, 42], paddingBottomRight: [48, 42], maxZoom: 17, animate: true });
             routeState.hasInitialFit = true;
           }
 
           routeEl.status.textContent =
-            'تم تحليل ' + classified.length + ' مسار' + (classified.length > 1 ? 'ات' : '') + ' حسب طقس كلميم (' + formatHour12Ar(slot.hour) + ')';
+            'تم إيجاد ' + classified.length + ' مسار' + (classified.length > 1 ? 'ات' : '') + ' · طقس كلميم (' + formatClock24(state.selectedMinuteOfDay) + ')';
 
           renderRouteCards();
         }
@@ -5996,7 +6836,7 @@
 
           routeEl.cardsWrap.innerHTML = list
             .map((rt) => {
-              const distKm = (rt.distance / 1000).toFixed(1);
+              const distText = rt.distance < 1000 ? Math.round(rt.distance) + ' م' : (rt.distance / 1000).toFixed(1) + ' كم';
               const durText = formatDurationAr(rt.distance, rt.drivingDuration);
               const isFocused = rt.rank === routeState.focusedRank;
               const borderCls =
@@ -6020,7 +6860,7 @@
                 '<button type="button" data-route-rank="' + rt.rank + '" class="route-card-item text-right rounded-2xl border p-3.5 flex flex-col justify-between gap-2 ' + borderCls + focusRing + '">' +
                 '<div class="flex items-start justify-between gap-2 w-full">' +
                 '<span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold whitespace-nowrap ' + badgeCls + '">' + rt.label + '</span>' +
-                '<span class="text-xs font-extrabold text-slate-800 tabular whitespace-nowrap">' + distKm + ' كم · ' + durText + '</span>' +
+                '<span class="text-xs font-extrabold text-slate-800 tabular whitespace-nowrap">' + distText + ' · ' + durText + '</span>' +
                 '</div>' +
                 '<p class="text-[11px] font-bold text-slate-800 leading-snug">' + streetsText + '</p>' +
                 '<p class="text-[11px] text-slate-600 leading-relaxed">' + rt.reason + '</p>' +
@@ -6041,7 +6881,7 @@
               if (!rt || !routeState.map) return;
               routeState.focusedRank = rank;
               renderRouteCards();
-              routeState.map.fitBounds(L.latLngBounds(rt.coords), { padding: [38, 38], maxZoom: 16, animate: false });
+              routeState.map.fitBounds(L.latLngBounds(rt.coords), { paddingTopLeft: [108, 42], paddingBottomRight: [48, 42], maxZoom: 17, animate: true });
             });
           });
         }
@@ -6114,6 +6954,9 @@
 
           routeEl.pickOriginBtn.addEventListener('click', () => setPickTarget('origin'));
           routeEl.pickDestBtn.addEventListener('click', () => setPickTarget('dest'));
+          if (routeEl.resetRouteBtn) {
+            routeEl.resetRouteBtn.addEventListener('click', () => resetRouteSelection());
+          }
 
           document.addEventListener('click', (ev) => {
             if (!ev.target.closest('#safeRouteSection')) {
@@ -6123,14 +6966,20 @@
 
           document.querySelectorAll('[data-route-mode]').forEach((btn) => {
             btn.addEventListener('click', () => {
-              routeState.mode = btn.getAttribute('data-route-mode');
+              const nextMode = btn.getAttribute('data-route-mode');
+              if (nextMode === routeState.mode) return;
+              routeState.mode = nextMode;
               document.querySelectorAll('[data-route-mode]').forEach((b) => {
                 const active = b === btn;
                 b.setAttribute('aria-pressed', active ? 'true' : 'false');
                 b.classList.toggle('route-mode-btn-active', active);
                 b.classList.toggle('route-mode-btn-idle', !active);
               });
-              renderRouteCards();
+              if (routeState.origin && routeState.dest) {
+                fetchAndRenderGuelmimRoutes();
+              } else {
+                renderRouteCards();
+              }
             });
           });
         }
